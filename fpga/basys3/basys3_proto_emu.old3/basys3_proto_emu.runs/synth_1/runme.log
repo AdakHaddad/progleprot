@@ -1,0 +1,52 @@
+
+*** Running vivado
+    with args -log basys3_protocol_emu.vds -m64 -product Vivado -mode batch -messageDb vivado.pb -notrace -source basys3_protocol_emu.tcl
+
+
+****** Vivado v2024.2 (64-bit)
+  **** SW Build 5239630 on Fri Nov 08 22:34:34 MST 2024
+  **** IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+  **** SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+  **** Start of session at: Mon Nov 23 16:15:11 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source basys3_protocol_emu.tcl -notrace
+create_project: Time (s): cpu = 00:00:07 ; elapsed = 00:00:07 . Memory (MB): peak = 1364.746 ; gain = 0.027 ; free physical = 5545 ; free virtual = 14536
+Command: synth_design -top basys3_protocol_emu -part xc7a35tcpg236-1 -directive AreaOptimized_high -control_set_opt_threshold 1
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xc7a35t'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7a35t'
+INFO: [Device 21-403] Loading part xc7a35tcpg236-1
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 7 processes.
+INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
+INFO: [Synth 8-7075] Helper process launched with PID 40307
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:11 ; elapsed = 00:00:14 . Memory (MB): peak = 1907.961 ; gain = 427.801 ; free physical = 4905 ; free virtual = 13893
+---------------------------------------------------------------------------------
+ERROR: [Synth 8-2577] procedural assignment to a non-register host_wr_en is not permitted, left-hand side should be reg/integer/time/genvar [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:122]
+ERROR: [Synth 8-2577] procedural assignment to a non-register host_wr_addr is not permitted, left-hand side should be reg/integer/time/genvar [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:123]
+ERROR: [Synth 8-2577] procedural assignment to a non-register host_wr_data is not permitted, left-hand side should be reg/integer/time/genvar [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:124]
+ERROR: [Synth 8-2577] procedural assignment to a non-register host_seq_start is not permitted, left-hand side should be reg/integer/time/genvar [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:125]
+ERROR: [Synth 8-2577] procedural assignment to a non-register host_seq_prog_len is not permitted, left-hand side should be reg/integer/time/genvar [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:126]
+ERROR: [Synth 8-2577] procedural assignment to a non-register host_wr_en is not permitted, left-hand side should be reg/integer/time/genvar [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:128]
+ERROR: [Synth 8-2577] procedural assignment to a non-register host_seq_start is not permitted, left-hand side should be reg/integer/time/genvar [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:129]
+ERROR: [Synth 8-2577] procedural assignment to a non-register host_wr_en is not permitted, left-hand side should be reg/integer/time/genvar [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:155]
+ERROR: [Synth 8-2577] procedural assignment to a non-register host_wr_addr is not permitted, left-hand side should be reg/integer/time/genvar [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:156]
+ERROR: [Synth 8-2577] procedural assignment to a non-register host_wr_data is not permitted, left-hand side should be reg/integer/time/genvar [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:157]
+ERROR: [Synth 8-2577] procedural assignment to a non-register host_seq_start is not permitted, left-hand side should be reg/integer/time/genvar [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:160]
+ERROR: [Synth 8-2577] procedural assignment to a non-register host_seq_prog_len is not permitted, left-hand side should be reg/integer/time/genvar [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:161]
+INFO: [Synth 8-10285] module 'basys3_protocol_emu' is ignored due to previous errors [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:257]
+INFO: [Synth 8-10285] module 'uart_rx' is ignored due to previous errors [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:326]
+INFO: [Synth 8-10285] module 'uart_tx' is ignored due to previous errors [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:387]
+INFO: [Synth 8-9084] Verilog file '/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v' ignored due to errors
+ERROR: [Synth 8-12188] Failed to read verilog '/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v'
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:00:14 ; elapsed = 00:00:19 . Memory (MB): peak = 1978.930 ; gain = 498.770 ; free physical = 4721 ; free virtual = 13710
+---------------------------------------------------------------------------------
+RTL Elaboration failed
+INFO: [Common 17-83] Releasing license: Synthesis
+10 Infos, 0 Warnings, 0 Critical Warnings and 14 Errors encountered.
+synth_design failed
+ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details
+INFO: [Common 17-206] Exiting Vivado at Mon Nov 23 16:15:54 2026...

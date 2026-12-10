@@ -1,0 +1,17 @@
+(copy_files# ../hc/edge_interval.ml)
+(copy_files# ../hc/log_bucket.ml)
+(copy_files# ../hc/async_framer.ml)
+(copy_files# ../hc/clock_infer.ml)
+(copy_files# ../hc/pin_role_infer.ml)
+
+(library
+ (name hc_blocks)
+ (modules edge_interval log_bucket async_framer clock_infer pin_role_infer)
+ (libraries core hardcaml)
+ (preprocess
+  (pps ppx_hardcaml)))
+
+(tests
+ (names test_m1_hc test_a1_a2_hc test_a3_hc)
+ (modules test_m1_hc test_a1_a2_hc test_a3_hc)
+ (libraries core hardcaml hc_blocks))

@@ -11,6 +11,14 @@ add_files -norecurse \
     ../../rtl/pin_matrix.v \
     ../../rtl/host_if.v \
     ../../rtl/prog_ram.v \
+    ../../rtl/disc_top.v \
+    ../../rtl/histogram.v \
+    ../../rtl/peak_detect.v \
+    ../../rtl/gen/edge_interval.v \
+    ../../rtl/gen/log_bucket.v \
+    ../../rtl/gen/async_framer.v \
+    ../../rtl/gen/clock_infer.v \
+    ../../rtl/gen/pin_role_infer.v \
     ./basys3_protocol_emu.v \
     ./axi_lite_wrapper.v
 

@@ -1,0 +1,18 @@
+# Yosys script for STA with liberty file
+
+read_verilog /workspace/synth_emu_top_ihp_sta.v
+
+# Read liberty file for timing
+read_liberty -lib /workspace/ihp_extracted/IHP-Open-PDK-main/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
+
+# Run STA
+hierarchy -top emu_top_ihp
+
+# Create clock
+# clk is 50MHz = 20ns period
+# We need to specify the clock port and period
+
+sta -clk clk -period 20 -setup -hold
+
+# Write timing report
+write_timing_report /workspace/timing_report.txt

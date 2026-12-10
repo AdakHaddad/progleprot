@@ -1,153 +1,85 @@
-# Protocol Emulator ASIC — Project Plan (Tiny Tapeout IHP)
+# plan.md — Protocol Discovery + Emulator (Tiny Tapeout IHP challenge)
 
-## Goal
-Open-source, standalone protocol emulator ASIC: a tiny CPU + hardware timer/pin engine that runs firmware to implement **any digital protocol** with cycle-accurate timing. Target: IHP 130nm CMOS5L via Tiny Tapeout, 8x4 tiles (March 2027 shuttle).
+Status: v0.4. Deadline confirmed from the competition page: **January 18th, 2027**. Plan to submit by Jan 16 for buffer. Hardcaml adopted on a go/no-go basis (see hardcaml.md).
 
-## Pitch
-> "One chip, any protocol." Firmware implements UART, SPI, I2C, CAN, USB-LS, Manchester, or proprietary — with hardware timing precision. Built-in capture buffer for reverse engineering. Fully open RTL + firmware + toolchain.
+## Positioning
+Nuntius speaks protocols you program. This chip figures out the ones you don't know, then speaks them.
+Do not compete on protocol count, formal proofs, or engine design; compete on discovery, real-hardware proof, and honest failure reporting.
 
-## Fixed Constraints (TT IHP)
-- 8x4 tiles = 32 tiles ≈ 1.0 mm² ≈ 32K cells budget
-- 50 MHz system clock (TT default)
-- 8 bidirectional pins (ui_in/uo_out) + 8 bidirectional IOs (uio)
-- Single clock domain
-- SRAM macro available for program memory
+## Who it helps (user story)
+An engineer has an unknown board with no documentation. They connect up to 8 pins. The chip reports which pin is clock/data/select/TX/RX, the bit rate, encoding, and frame format, with a confidence, and can replay or bridge the link without hand-written firmware. If it cannot decide, it says so and shows what it measured.
+Today's alternative: logic analyzer + sigrok + manual guessing. The demo must show this saving time.
 
-## Architecture Overview
-```
-┌─────────────────────────────────────────────────────────────┐
-│  Protocol Emulator Core                                     │
-├─────────────────────────────────────────────────────────────┤
-│  ┌──────────────┐  ┌─────────────────────┐  ┌────────────┐  │
-│  │  CPU Core    │  │  Timer/Pin          │  │  Program   │  │
-│  │  (16-bit,    │◄─│  Coprocessor (×8)   │◄─│  RAM (4KB) │  │
-│  │   RISC-like) │  │  - 24-bit NCO       │  │  + Boot    │  │
-│  │  + custom    │  │  - 16-bit counter   │  │  ROM (2KB) │  │
-│  │  timing insn │  │  - Event logic      │  └────────────┘  │
-│  └──────┬───────┘  │  - Pin matrix 8×8   │                  │
-│         │          └──────────┬──────────┘                  │
-│         │                     │                             │
-│         └──────────┬──────────┘                             │
-│                    ▼                                       │
-│         ┌─────────────────────┐                            │
-│         │  Host Interface     │  ← SPI/I2C/UART load      │
-│         │  (firmware upload)  │                            │
-│         └─────────────────────┘                            │
-└─────────────────────────────────────────────────────────────┘
-```
+## Design decision: generic inference, not per-protocol detectors
+- Infer **properties** (timing, encoding, framing, fields, pin roles) with parametric blocks.
+- Output a **model record** (see model-record.md); a compiler turns it into timer/pin/program settings.
+- An optional **label ROM** only names or disambiguates a model (e.g. 7E1 vs 8O1). Labels never gate whether a protocol works.
+- Unknown protocol -> report the unnamed model, never a silent guess.
+
+## Work breakdown
+**Keep:** edge_interval, log_bucket, histogram, peak_detect (M1); period refinement + subharmonic check (M2); noise testbench harness.
+**Redevelop:**
+1. uart_framer + six-hypothesis scorer -> generic async framer (idle gap, word length, bit order, parity, stop as parameters)
+2. repo spi_detect / i2c_detect -> generic clocked-link inference (clock pin, sample edge, idle polarity, select/idle-gap framing)
+3. CPU/timer firmware flow -> add model-to-config step (no hand-written firmware)
+4. NCO tuning-word table (wrong in PROJECT_SUMMARY.md) -> computed from target frequency by a script + test
+5. architecture.md, PROJECT_SUMMARY.md headline -> discovery as the differentiator
+6. timing story: replace "WAIT is less precise" with a measured per-instruction timing guarantee
+**Build new:**
+1. model record (central interface)
+2. shared encoding layer (NRZ, NRZI, Manchester, bit-stuffing inference)
+3. pin-role discovery
+4. field + CRC inference
+5. model-to-config compiler (the closed loop)
+6. optional label ROM
+7. integration into emu_top_ihp with real area (SRAM macros counted)
 
 ## Milestones
+| # | Milestone | Done when |
+|---|---|---|
+| G0 | Model record spec frozen | model-record.md reviewed; fields and widths fixed |
+| G1 | Generic async framer | Noise suite (stress) passes on UART + a non-standard async format (e.g. 9N2) |
+| G2 | Clock + pin-role inference | Finds clock/data/select among 8 pins on synthetic SPI-like and I2C-like traces |
+| G3 | Model -> config compiler, first closed loop | Detect a UART on real hardware, configure NCO/pins, echo it back, no hand firmware |
+| G4 | Encoding layer | NRZI+stuffing and Manchester inferred; USB-LS-like and CAN-like traces described |
+| G5 | Field + CRC inference | Finds fixed fields and the right CRC on traces with known ground truth |
+| G6 | Integrate into emu_top_ihp, recount area | Full synthesis incl. SRAM macros; budget table updated with real numbers |
+| G7 | Verification pass | Reference model, mutation kill rate, formal properties on handshake/safety logic |
+| G8 | Hold-out trial | See below |
+| G9 | Real-hardware demo | UART adapter, SPI flash, I2C sensor, one unknown device |
+| G10 | One-command demo + README | `make demo` runs end to end; screenshots/waveforms |
 
-| # | Milestone | Deliverable | Est. Cells | Status |
-|---|-----------|-------------|------------|--------|
-| M0 | ISA spec, area budget, toolchain | `isa.md`, `area_budget.xlsx`, GCC config | — | ✅ |
-| M1 | Minimal CPU core (fetch/decode/exec) | `cpu_core.v`, tests | 3K | ✅ |
-| M2 | Timer coprocessor (8× NCO + counter + events) | `timer_coproc.v`, tests | 4K | ✅ |
-| M3 | Pin matrix (8×8 crossbar + dir/out/in) | `pin_matrix.v`, tests | 1K | ✅ |
-| M4 | Host interface (SPI slave loader) | `host_if.v`, tests | 1K | ✅ |
-| M5 | Program memory (dual-bank 4KB + boot ROM) | `prog_mem.v`, tests | 2K | ✅ |
-| M6 | **Integration: CPU + Timers + Pins + Host** | `emu_top.v`, simulation | 12K | ✅ |
-| M7 | **Firmware: UART TX/RX @ 3Mbps** | `firmware/uart.s`, sim + HW test | — | ✅ |
-| M8 | **Firmware: SPI Master/Slave @ 25MHz** | `firmware/spi.s`, sim + HW test | — | ✅ |
-| M9 | **Firmware: I2C Master @ 1MHz** | `firmware/i2c.s`, sim + HW test | — | ✅ |
-| M10 | **Branch Instructions (BEQZ, BNEZ, BLTZ, BGEZ, JAL, JALR)** | `cpu_core.v` updated, `isa.md` | — | ✅ |
-| M11 | Synthesis/P&R, timing closure, TT submission | GDS, reports | 25K | ⏳ |
-| M12 | Stretch: CAN, USB-LS, Manchester, Capture | `firmware/*.s`, HW assist blocks | +3K | ⏳ |
+## Hold-out trial (pre-registered, like Nuntius's random trial)
+1. Before building G4, write down a list of 8-10 protocols/variants and commit it (hash in the repo).
+2. Develop only against half of them.
+3. Run the rest, untouched, with no templates. Pass = chip produces a model that replays correctly or an honest "unknown" with correct measured properties.
+4. Report hits, misses, and silent-wrong answers (target: zero silent-wrong).
 
-## Area Budget (Target: ≤32K cells)
+## Verification plan (see verification.md)
+Reference model + constrained-random + noise/jitter/glitch suites on every inference block; mutation testing; formal on handshake/safety/sequencer; hold-out trial; real devices.
 
-| Block | Est. Cells | Notes |
-|-------|------------|-------|
-| CPU Core (16-bit, 4-stage, 16 GPRs) | 3,500 | Small pipeline |
-| Timer Coprocessor (8× NCO + counter + events) | 4,500 | 24-bit NCO = ~300 ea |
-| Pin Matrix (8×8 crossbar + config regs) | 1,200 |  |
-| Host Interface (SPI slave) | 1,000 |  |
-| Program RAM (dual-bank 4KB) | 2,000 | SRAM macro preferred |
-| Boot ROM (2KB) | 500 |  |
-| Capture Buffer (256-entry FIFO) | 1,500 |  |
-| Optional HW Assist (Manchester, NRZI, CRC) | 1,000 |  |
-| **Subtotal** | **~15,200** |  |
-| Clock tree, routing margin (30%) | ~4,500 |  |
-| **Total** | **~20K** | **37% margin** |
+## Risks
+- Deadline unknown: confirm the submission date and TT area/IO limits first; finish a smaller chip rather than start a bigger one.
+- Real signals are messier than synthetic jitter; hardware demo may expose new failures.
+- Generic inference cannot resolve every ambiguity (7E1 vs 8O1, 1 vs 2 stop bits, I2C ACK direction); label ROM and honest "ambiguous" outputs cover this.
+- Area: CPU + timers + SRAM + discovery must fit 32 tiles; not yet measured together.
+- Only the excerpt of the brief is known; scoring weights are unknown.
 
-## CPU ISA (16-bit, RISC-like + Timing Extensions)
+## Open questions
+- Exact TT IHP IO count, clock limit, SRAM macro area
+- Full brief and scoring criteria
+- Hardcaml: one block or none? (prototype edge_interval both ways first)
+- How the model record leaves the chip (SPI readout format)
 
-| Class | Instructions | Encoding |
-|-------|--------------|----------|
-| ALU | ADD, SUB, AND, OR, XOR, SLT, SLL, SRL, SRA | R-type |
-| Immediate | ADDI, ORI | I-type |
-| Branch | BEQZ, BNEZ, BLTZ, BGEZ, JAL | B/J-type |
-| Jump Register | JALR (custom funct 0xC) | Custom |
-| **Timing (Custom)** | **OUT pin, rs1** — drive pin from reg | Custom |
-| | **WAIT timer, rs1** — stall cycles | Custom |
-| | **WAITE timer, rs1** — stall until pin event | Custom |
-| | **TIME rd, timer** — read timer/capture | Custom |
-| | **TCFG timer, config** — configure timer | Custom |
-| | **TUNING timer, val** — set NCO tuning | Custom |
-| | **PINSEL pin, src** — select pin source | Custom |
-| | **EVEN timer, mask** — enable events | Custom |
-| | **SWAP** — trigger bank swap | Custom |
-| | **VERIFY rd** — read host CRC | Custom |
-| | **CAPRD rd, timer** — read capture | Custom |
-| | **HALT** — stop CPU | Custom |
+## Dated schedule (Dec 7, 2026 to Jan 18, 2027)
+| Week | Dates | Focus | Exit check |
+|---|---|---|---|
+| 1 | Dec 7-13 | G0 interfaces frozen; TT template builds once through P&R (C1); area check incl. SRAM (C2); Hardcaml spike (edge_interval + log_bucket); mutation + formal scaffolding; doc fixes | Go/no-go on Hardcaml; real area number |
+| 2 | Dec 14-20 | Generic async framer (A1), clock-pin inference (A2), reference model (B1), model-to-config compiler (C3) | **Checkpoint 1:** stress suite passes; decide whether stretch tracks run |
+| 3 | Dec 21-27 | Pin-role discovery (A3), integrate discovery into emu_top_ihp (C4) | **Checkpoint 2:** closed loop in simulation (detect UART, configure, echo) |
+| 4 | Dec 28-Jan 3 | Re-synthesis and timing with everything; Basys3 hardware demo (D2); stretch A4 only if ahead | Works on a real device, or failure documented |
+| 5 | Jan 4-10 | Verification pass (mutation, formal, hold-out of 3 protocols); README, `make demo`; write-up incl. AI usage | Numbers for the write-up; repo public |
+| 6 | Jan 11-18 | Passing GDS/precheck from the TT flow, fixes, submission | Submit by Jan 16; Jan 17-18 is buffer only |
 
-Base ISA ≈ RV32E compressed to 16-bit. 5 branch + 12 custom timing instructions.
-
-## Firmware Library (Target Sizes)
-
-| Protocol | Firmware | HW Assist Used |
-|----------|----------|----------------|
-| UART TX/RX | ~300 bytes | NCO baud gen |
-| SPI Master | ~400 bytes | NCO clock gen |
-| SPI Slave | ~300 bytes | Pin event WAITE |
-| I2C Master | ~500 bytes | NCO + WAITE |
-| CAN 2.0B | ~1KB | Bit-stuff + CRC |
-| USB LS Device | ~1.5KB | NRZI + bit-stuff + CRC |
-| Manchester (DALI) | ~400 bytes | Manchester encoder |
-| Capture/Analyzer | ~600 bytes | Timer capture + FIFO |
-
-## Toolchain
-- **Verilog**: iverilog/Verilator for sim, Yosys for synthesis
-- **Firmware**: Custom 16-bit GCC/binutils port (or LLVM)
-- **Assembler**: GNU as with custom instruction definitions
-- **Debug**: Verilator + custom GDB stub
-
-## Verification Strategy
-| Layer | Method |
-|-------|--------|
-| Unit | Directed tests per block (CPU, timer, pin matrix) |
-| Integration | Firmware UART/SPI/I2C loopback in sim |
-| Random | Constrained-random pin stimulus + firmware |
-| Formal | CPU pipeline properties, timer NCO accuracy |
-| HW-in-loop | Basys3: UART ↔ FTDI, SPI ↔ Flash, I2C ↔ Sensor |
-| Post-synth | Gate-level sim with SDF |
-
-## Risks & Mitigations
-| Risk | Mitigation |
-|------|------------|
-| CPU too large | Start with 16 GPRs, 2-stage pipeline; profile |
-| NCO area | Share phase accumulator across timers if needed |
-| Firmware toolchain | Use existing 16-bit GCC backend (e.g., msp430-like) |
-| Timing closure at 50MHz | Pipeline timer outputs; 2-cycle pin matrix |
-| Scope creep | Firmware protocols are *stretch*; M6-M9 core only |
-
-## Success Criteria (Tapeout Ready)
-- [ ] All M1-M6 RTL verified, synthesized ≤25K cells
-- [ ] UART firmware runs at 3Mbps in gate-level sim
-- [ ] SPI firmware runs at 25MHz in gate-level sim  
-- [ ] I2C firmware runs at 1MHz in gate-level sim
-- [ ] Dual-bank hot-swap demonstrated in sim
-- [ ] Capture buffer logs pin events correctly
-- [ ] DRC/LVS clean, timing met at 50MHz
-- [ ] GDS exported per TT format
-
-## Next Immediate Steps
-1. ~~Write `isa.md` with full instruction encoding~~ ✅
-2. ~~Write `area_budget.xlsx` with per-block breakdown~~ ✅
-3. ~~Implement `cpu_core.v` (M1) — fetch/decode/execute~~ ✅
-4. ~~Implement `timer_coproc.v` (M2) — NCO + counter + events~~ ✅
-4. ~~Implement `pin_matrix.v` (M3) — crossbar + config~~ ✅
-5. Run synthesis after each block to track area
-6. IHP SRAM macro integration for program memory
-7. Gate-level simulation with SDF
-8. DRC/LVS verification
+Submission requirement (from the competition page): public repo with RTL, tests, and a passing GDS/precheck from the Tiny Tapeout flow. AI tools are allowed; the write-up must describe how they were used (keep ai-usage-log.md current).
+Novelty is what Jane Street says it funds: lead the write-up with discovery.

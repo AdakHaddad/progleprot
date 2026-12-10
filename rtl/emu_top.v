@@ -56,8 +56,13 @@ module emu_top #(
     wire              cpu_done;
     wire              cpu_err;
 
-    // Debug outputs from CPU
+    // Debug outputs from CPU & Discovery
     wire [ADDR_W-1:0]  cpu_pc_debug;
+    wire [15:0]        cpu_dbg_reg_data;
+    wire [15:0]        disc_mr_data;
+    wire               disc_valid;
+    wire               disc_unknown;
+    wire               disc_done;
 
     // Timer coprocessor
     wire [NUM_PINS-1:0] timer_nco_clk;
@@ -114,8 +119,24 @@ module emu_top #(
         .cpu_error(cpu_err),
         .pc_debug(cpu_pc_debug),
         .dbg_reg_idx(dbg_reg_idx),
-        .dbg_reg_data(dbg_reg_data)
+        .dbg_reg_data(cpu_dbg_reg_data)
     );
+
+    // Protocol Discovery Engine (M1 + A1 + A2 + A3)
+    disc_top u_disc (
+        .clk(clk),
+        .rst_n(rst_n),
+        .pin_in(pin_in),
+        .clear(1'b0),
+        .eval_start(1'b0),
+        .mr_rd_idx(dbg_reg_idx[2:0]),
+        .mr_rd_data(disc_mr_data),
+        .disc_valid(disc_valid),
+        .disc_unknown(disc_unknown),
+        .disc_done(disc_done)
+    );
+
+    assign dbg_reg_data = dbg_reg_idx[3] ? disc_mr_data : cpu_dbg_reg_data;
 
     // CPU pin register updates (from custom instructions)
     always @(posedge clk or negedge rst_n) begin

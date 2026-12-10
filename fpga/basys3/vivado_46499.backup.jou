@@ -1,0 +1,24 @@
+#-----------------------------------------------------------
+# Vivado v2024.2 (64-bit)
+# SW Build 5239630 on Fri Nov 08 22:34:34 MST 2024
+# IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+# SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+# Start of session at: Mon Nov 23 16:32:57 2026
+# Process ID         : 46499
+# Current directory  : /home/muqtada/Documents/progleprot/fpga/basys3
+# Command line       : vivado -mode batch -source gen_bitstream4.tcl
+# Log file           : /home/muqtada/Documents/progleprot/fpga/basys3/vivado.log
+# Journal file       : /home/muqtada/Documents/progleprot/fpga/basys3/vivado.jou
+# Running On         : localhost.localdomain
+# Platform           : Ubuntu
+# Operating System   : Ubuntu 24.04.5 LTS
+# Processor Detail   : Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz
+# CPU Frequency      : 2944.540 MHz
+# CPU Physical cores : 2
+# CPU Logical cores  : 4
+# Host memory        : 24931 MB
+# Swap memory        : 0 MB
+# Total Virtual      : 24931 MB
+# Available Virtual  : 16765 MB
+#-----------------------------------------------------------
+source gen_bitstream4.tcl

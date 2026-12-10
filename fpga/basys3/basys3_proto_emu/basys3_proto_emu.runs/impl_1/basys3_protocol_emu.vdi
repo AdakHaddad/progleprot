@@ -1,0 +1,568 @@
+#-----------------------------------------------------------
+# Vivado v2024.2 (64-bit)
+# SW Build 5239630 on Fri Nov 08 22:34:34 MST 2024
+# IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+# SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+# Start of session at: Mon Nov 23 16:20:52 2026
+# Process ID         : 42142
+# Current directory  : /home/muqtada/Documents/progleprot/fpga/basys3/basys3_proto_emu/basys3_proto_emu.runs/impl_1
+# Command line       : vivado -log basys3_protocol_emu.vdi -applog -product Vivado -messageDb vivado.pb -mode batch -source basys3_protocol_emu.tcl -notrace
+# Log file           : /home/muqtada/Documents/progleprot/fpga/basys3/basys3_proto_emu/basys3_proto_emu.runs/impl_1/basys3_protocol_emu.vdi
+# Journal file       : /home/muqtada/Documents/progleprot/fpga/basys3/basys3_proto_emu/basys3_proto_emu.runs/impl_1/vivado.jou
+# Running On         : localhost.localdomain
+# Platform           : Ubuntu
+# Operating System   : Ubuntu 24.04.5 LTS
+# Processor Detail   : Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz
+# CPU Frequency      : 2600.001 MHz
+# CPU Physical cores : 2
+# CPU Logical cores  : 4
+# Host memory        : 24931 MB
+# Swap memory        : 0 MB
+# Total Virtual      : 24931 MB
+# Available Virtual  : 16172 MB
+#-----------------------------------------------------------
+source basys3_protocol_emu.tcl -notrace
+create_project: Time (s): cpu = 00:00:07 ; elapsed = 00:00:08 . Memory (MB): peak = 1432.020 ; gain = 0.027 ; free physical = 5487 ; free virtual = 14555
+Command: link_design -top basys3_protocol_emu -part xc7a35tcpg236-1
+Design is defaulting to srcset: sources_1
+Design is defaulting to constrset: constrs_1
+INFO: [Device 21-403] Loading part xc7a35tcpg236-1
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1495.457 ; gain = 0.000 ; free physical = 5381 ; free virtual = 14388
+INFO: [Netlist 29-17] Analyzing 8 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2024.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Parsing XDC File [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc]
+CRITICAL WARNING: [Common 17-69] Command failed: 'C12' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:9]
+CRITICAL WARNING: [Common 17-69] Command failed: 'J15' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:12]
+CRITICAL WARNING: [Common 17-69] Command failed: 'L16' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:13]
+CRITICAL WARNING: [Common 17-69] Command failed: 'M13' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:14]
+CRITICAL WARNING: [Common 17-69] Command failed: 'R15' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:15]
+CRITICAL WARNING: [Common 17-69] Command failed: 'R17' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:16]
+CRITICAL WARNING: [Common 17-69] Command failed: 'R13' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:19]
+CRITICAL WARNING: [Common 17-69] Command failed: 'T8' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:20]
+CRITICAL WARNING: [Common 17-69] Command failed: 'R16' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:22]
+CRITICAL WARNING: [Common 17-69] Command failed: 'T13' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:23]
+CRITICAL WARNING: [Common 17-69] Command failed: 'H6' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:24]
+CRITICAL WARNING: [Common 17-69] Command failed: 'U12' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:25]
+CRITICAL WARNING: [Common 17-69] Command failed: 'U11' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:26]
+CRITICAL WARNING: [Common 17-69] Command failed: 'V12' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:27]
+CRITICAL WARNING: [Common 17-69] Command failed: 'K15' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:31]
+CRITICAL WARNING: [Common 17-69] Command failed: 'J13' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:32]
+CRITICAL WARNING: [Common 17-69] Command failed: 'N14' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:33]
+CRITICAL WARNING: [Common 17-69] Command failed: 'T14' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:39]
+CRITICAL WARNING: [Common 17-69] Command failed: 'T15' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:40]
+CRITICAL WARNING: [Common 17-69] Command failed: 'H15' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:51]
+CRITICAL WARNING: [Common 17-69] Command failed: 'F15' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:52]
+CRITICAL WARNING: [Common 17-69] Command failed: 'G15' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:53]
+CRITICAL WARNING: [Common 17-69] Command failed: 'G14' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:54]
+CRITICAL WARNING: [Common 17-69] Command failed: 'E15' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:55]
+CRITICAL WARNING: [Common 17-69] Command failed: 'M15' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:58]
+CRITICAL WARNING: [Common 17-69] Command failed: 'L19' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:61]
+CRITICAL WARNING: [Common 17-69] Command failed: 'H18' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:65]
+CRITICAL WARNING: [Common 17-69] Command failed: 'M14' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:72]
+CRITICAL WARNING: [Common 17-69] Command failed: 'K16' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:73]
+CRITICAL WARNING: [Common 17-69] Command failed: 'K14' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:74]
+CRITICAL WARNING: [Common 17-69] Command failed: 'L14' is not a valid site or package pin name. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:75]
+WARNING: [Vivado 12-508] No pins matched 'basys3_protocol_emu/clk_50mhz_reg/Q'. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:79]
+CRITICAL WARNING: [Vivado 12-4739] create_clock:No valid object(s) found for '-objects [get_pins basys3_protocol_emu/clk_50mhz_reg/Q]'. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:79]
+Resolution: Check if the specified object(s) exists in the current design. If it does, ensure that the correct design hierarchy was specified for the object. If you are working with clocks, make sure create_clock was used to create the clock object before it is referenced.
+INFO: [Timing 38-35] Done setting XDC timing constraints. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:82]
+WARNING: [Vivado 12-627] No clocks matched 'clk_50mhz'. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:82]
+INFO: [Vivado 12-626] No clocks found. Please use 'create_clock' or 'create_generated_clock' command to create clocks. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:82]
+get_clocks: Time (s): cpu = 00:00:15 ; elapsed = 00:00:18 . Memory (MB): peak = 2150.816 ; gain = 505.703 ; free physical = 4977 ; free virtual = 14006
+CRITICAL WARNING: [Vivado 12-4739] set_false_path:No valid object(s) found for '-to [get_clocks clk_50mhz]'. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:82]
+Resolution: Check if the specified object(s) exists in the current design. If it does, ensure that the correct design hierarchy was specified for the object. If you are working with clocks, make sure create_clock was used to create the clock object before it is referenced.
+WARNING: [Vivado 12-627] No clocks matched 'clk_50mhz'. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:83]
+INFO: [Vivado 12-626] No clocks found. Please use 'create_clock' or 'create_generated_clock' command to create clocks. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:83]
+CRITICAL WARNING: [Vivado 12-4739] set_false_path:No valid object(s) found for '-from [get_clocks clk_50mhz]'. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:83]
+Resolution: Check if the specified object(s) exists in the current design. If it does, ensure that the correct design hierarchy was specified for the object. If you are working with clocks, make sure create_clock was used to create the clock object before it is referenced.
+Finished Parsing XDC File [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc]
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2150.816 ; gain = 0.000 ; free physical = 4972 ; free virtual = 14001
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 8 instances were transformed.
+  IOBUF => IOBUF (IBUF, OBUFT): 8 instances
+
+10 Infos, 3 Warnings, 34 Critical Warnings and 0 Errors encountered.
+link_design completed successfully
+link_design: Time (s): cpu = 00:00:24 ; elapsed = 00:00:28 . Memory (MB): peak = 2150.816 ; gain = 718.797 ; free physical = 4972 ; free virtual = 14001
+Command: opt_design -directive Explore
+INFO: [Vivado_Tcl 4-136] Directive used for opt_design is: Explore
+Attempting to get a license for feature 'Implementation' and/or device 'xc7a35t'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7a35t'
+Running DRC as a precondition to command opt_design
+
+Starting DRC Task
+INFO: [DRC 23-27] Running DRC with 4 threads
+INFO: [Project 1-461] DRC finished with 0 Errors
+INFO: [Project 1-462] Please refer to the DRC report (report_drc) for more information.
+
+Time (s): cpu = 00:00:09 ; elapsed = 00:00:04 . Memory (MB): peak = 2157.754 ; gain = 6.938 ; free physical = 4939 ; free virtual = 13970
+
+Starting Logic Optimization Task
+
+Phase 1 Initialization
+
+Phase 1.1 Core Generation And Design Setup
+Phase 1.1 Core Generation And Design Setup | Checksum: 2b3bae4cd
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2438.738 ; gain = 0.000 ; free physical = 4627 ; free virtual = 13652
+
+Phase 1.2 Setup Constraints And Sort Netlist
+Phase 1.2 Setup Constraints And Sort Netlist | Checksum: 2b3bae4cd
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2438.738 ; gain = 0.000 ; free physical = 4627 ; free virtual = 13652
+Phase 1 Initialization | Checksum: 2b3bae4cd
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2438.738 ; gain = 0.000 ; free physical = 4626 ; free virtual = 13650
+
+Phase 2 Timer Update And Timing Data Collection
+
+Phase 2.1 Timer Update
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Phase 2.1 Timer Update | Checksum: 2b3bae4cd
+
+Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.03 . Memory (MB): peak = 2526.551 ; gain = 87.812 ; free physical = 4626 ; free virtual = 13650
+
+Phase 2.2 Timing Data Collection
+Phase 2.2 Timing Data Collection | Checksum: 2b3bae4cd
+
+Time (s): cpu = 00:00:00.03 ; elapsed = 00:00:00.04 . Memory (MB): peak = 2526.551 ; gain = 87.812 ; free physical = 4626 ; free virtual = 13650
+Phase 2 Timer Update And Timing Data Collection | Checksum: 2b3bae4cd
+
+Time (s): cpu = 00:00:00.03 ; elapsed = 00:00:00.04 . Memory (MB): peak = 2526.551 ; gain = 87.812 ; free physical = 4626 ; free virtual = 13650
+
+Phase 3 Retarget
+INFO: [Opt 31-1851] Number of loadless carry chains removed were: 0
+INFO: [Opt 31-1834] Total Chains To Be Transformed Were: 0 AND Number of Transformed insts Created are: 0
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+INFO: [Opt 31-49] Retargeted 0 cell(s).
+Phase 3 Retarget | Checksum: 2b3bae4cd
+
+Time (s): cpu = 00:00:00.04 ; elapsed = 00:00:00.07 . Memory (MB): peak = 2526.551 ; gain = 87.812 ; free physical = 4626 ; free virtual = 13650
+Retarget | Checksum: 2b3bae4cd
+INFO: [Opt 31-389] Phase Retarget created 0 cells and removed 0 cells
+
+Phase 4 Constant propagation
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Phase 4 Constant propagation | Checksum: 2b3bae4cd
+
+Time (s): cpu = 00:00:00.04 ; elapsed = 00:00:00.07 . Memory (MB): peak = 2526.551 ; gain = 87.812 ; free physical = 4626 ; free virtual = 13650
+Constant propagation | Checksum: 2b3bae4cd
+INFO: [Opt 31-389] Phase Constant propagation created 0 cells and removed 0 cells
+
+Phase 5 Sweep
+INFO: [Constraints 18-11670] Building netlist checker database with flags, 0x8
+Done building netlist checker database: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2526.551 ; gain = 0.000 ; free physical = 4626 ; free virtual = 13650
+Phase 5 Sweep | Checksum: 2b3bae4cd
+
+Time (s): cpu = 00:00:00.05 ; elapsed = 00:00:00.08 . Memory (MB): peak = 2526.551 ; gain = 87.812 ; free physical = 4626 ; free virtual = 13650
+Sweep | Checksum: 2b3bae4cd
+INFO: [Opt 31-389] Phase Sweep created 0 cells and removed 0 cells
+
+Phase 6 BUFG optimization
+Phase 6 BUFG optimization | Checksum: 2b3bae4cd
+
+Time (s): cpu = 00:00:00.06 ; elapsed = 00:00:00.09 . Memory (MB): peak = 2558.566 ; gain = 119.828 ; free physical = 4621 ; free virtual = 13646
+BUFG optimization | Checksum: 2b3bae4cd
+INFO: [Opt 31-662] Phase BUFG optimization created 0 cells of which 0 are BUFGs and removed 0 cells.
+
+Phase 7 Shift Register Optimization
+INFO: [Opt 31-1064] SRL Remap converted 0 SRLs to 0 registers and converted 0 registers of register chains to 0 SRLs
+Phase 7 Shift Register Optimization | Checksum: 2b3bae4cd
+
+Time (s): cpu = 00:00:00.06 ; elapsed = 00:00:00.09 . Memory (MB): peak = 2558.566 ; gain = 119.828 ; free physical = 4621 ; free virtual = 13646
+Shift Register Optimization | Checksum: 2b3bae4cd
+INFO: [Opt 31-389] Phase Shift Register Optimization created 0 cells and removed 0 cells
+INFO: [Opt 31-1555] control_set_opt supports Versal devices only, and device 7a35t is unsupported
+
+Phase 8 Post Processing Netlist
+Phase 8 Post Processing Netlist | Checksum: 2b3bae4cd
+
+Time (s): cpu = 00:00:00.07 ; elapsed = 00:00:00.1 . Memory (MB): peak = 2558.566 ; gain = 119.828 ; free physical = 4621 ; free virtual = 13646
+Post Processing Netlist | Checksum: 2b3bae4cd
+INFO: [Opt 31-389] Phase Post Processing Netlist created 0 cells and removed 0 cells
+
+Phase 9 Finalization
+
+Phase 9.1 Finalizing Design Cores and Updating Shapes
+Phase 9.1 Finalizing Design Cores and Updating Shapes | Checksum: 2b3bae4cd
+
+Time (s): cpu = 00:00:00.07 ; elapsed = 00:00:00.11 . Memory (MB): peak = 2558.566 ; gain = 119.828 ; free physical = 4621 ; free virtual = 13646
+
+Phase 9.2 Verifying Netlist Connectivity
+
+Starting Connectivity Check Task
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2558.566 ; gain = 0.000 ; free physical = 4621 ; free virtual = 13646
+Phase 9.2 Verifying Netlist Connectivity | Checksum: 2b3bae4cd
+
+Time (s): cpu = 00:00:00.07 ; elapsed = 00:00:00.11 . Memory (MB): peak = 2558.566 ; gain = 119.828 ; free physical = 4621 ; free virtual = 13646
+Phase 9 Finalization | Checksum: 2b3bae4cd
+
+Time (s): cpu = 00:00:00.07 ; elapsed = 00:00:00.11 . Memory (MB): peak = 2558.566 ; gain = 119.828 ; free physical = 4621 ; free virtual = 13646
+Opt_design Change Summary
+=========================
+
+
+-------------------------------------------------------------------------------------------------------------------------
+|  Phase                        |  #Cells created  |  #Cells Removed  |  #Constrained objects preventing optimizations  |
+-------------------------------------------------------------------------------------------------------------------------
+|  Retarget                     |               0  |               0  |                                              0  |
+|  Constant propagation         |               0  |               0  |                                              0  |
+|  Sweep                        |               0  |               0  |                                              0  |
+|  BUFG optimization            |               0  |               0  |                                              0  |
+|  Shift Register Optimization  |               0  |               0  |                                              0  |
+|  Post Processing Netlist      |               0  |               0  |                                              0  |
+-------------------------------------------------------------------------------------------------------------------------
+
+
+Ending Logic Optimization Task | Checksum: 2b3bae4cd
+
+Time (s): cpu = 00:00:00.08 ; elapsed = 00:00:00.12 . Memory (MB): peak = 2558.566 ; gain = 119.828 ; free physical = 4621 ; free virtual = 13646
+
+Starting Netlist Obfuscation Task
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2558.566 ; gain = 0.000 ; free physical = 4621 ; free virtual = 13646
+Ending Netlist Obfuscation Task | Checksum: 2b3bae4cd
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2558.566 ; gain = 0.000 ; free physical = 4621 ; free virtual = 13646
+INFO: [Common 17-83] Releasing license: Implementation
+31 Infos, 3 Warnings, 34 Critical Warnings and 0 Errors encountered.
+opt_design completed successfully
+opt_design: Time (s): cpu = 00:00:15 ; elapsed = 00:00:10 . Memory (MB): peak = 2558.566 ; gain = 407.750 ; free physical = 4621 ; free virtual = 13646
+INFO: [Vivado 12-24828] Executing command : report_drc -file basys3_protocol_emu_drc_opted.rpt -pb basys3_protocol_emu_drc_opted.pb -rpx basys3_protocol_emu_drc_opted.rpx
+Command: report_drc -file basys3_protocol_emu_drc_opted.rpt -pb basys3_protocol_emu_drc_opted.pb -rpx basys3_protocol_emu_drc_opted.rpx
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository '/tools/Xilinx/Vivado/2024.2/data/ip'.
+INFO: [DRC 23-27] Running DRC with 4 threads
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file /home/muqtada/Documents/progleprot/fpga/basys3/basys3_proto_emu/basys3_proto_emu.runs/impl_1/basys3_protocol_emu_drc_opted.rpt.
+report_drc completed successfully
+report_drc: Time (s): cpu = 00:00:10 ; elapsed = 00:00:07 . Memory (MB): peak = 2558.566 ; gain = 0.000 ; free physical = 4453 ; free virtual = 13487
+generate_parallel_reports: Time (s): cpu = 00:00:10 ; elapsed = 00:00:07 . Memory (MB): peak = 2558.566 ; gain = 0.000 ; free physical = 4453 ; free virtual = 13487
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2558.566 ; gain = 0.000 ; free physical = 4453 ; free virtual = 13487
+Wrote PlaceDB: Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2558.566 ; gain = 0.000 ; free physical = 4453 ; free virtual = 13487
+Wrote PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2558.566 ; gain = 0.000 ; free physical = 4453 ; free virtual = 13487
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Wrote RouteStorage: Time (s): cpu = 00:00:00.06 ; elapsed = 00:00:00.1 . Memory (MB): peak = 2558.566 ; gain = 0.000 ; free physical = 4456 ; free virtual = 13490
+Wrote Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2558.566 ; gain = 0.000 ; free physical = 4456 ; free virtual = 13490
+Wrote Device Cache: Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.02 . Memory (MB): peak = 2558.566 ; gain = 0.000 ; free physical = 4456 ; free virtual = 13490
+Write Physdb Complete: Time (s): cpu = 00:00:00.1 ; elapsed = 00:00:00.14 . Memory (MB): peak = 2558.566 ; gain = 0.000 ; free physical = 4456 ; free virtual = 13490
+INFO: [Common 17-1381] The checkpoint '/home/muqtada/Documents/progleprot/fpga/basys3/basys3_proto_emu/basys3_proto_emu.runs/impl_1/basys3_protocol_emu_opt.dcp' has been generated.
+Command: place_design -directive Explore
+Attempting to get a license for feature 'Implementation' and/or device 'xc7a35t'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7a35t'
+INFO: [Common 17-83] Releasing license: Implementation
+INFO: [DRC 23-27] Running DRC with 4 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+INFO: [Vivado_Tcl 4-2302] The placer was invoked with the 'Explore' directive.
+Running DRC as a precondition to command place_design
+INFO: [DRC 23-27] Running DRC with 4 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+INFO: [Place 30-611] Multithreading enabled for place_design using a maximum of 4 CPUs
+
+Starting Placer Task
+
+Phase 1 Placer Initialization
+
+Phase 1.1 Placer Initialization Netlist Sorting
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2558.566 ; gain = 0.000 ; free physical = 4474 ; free virtual = 13513
+Phase 1.1 Placer Initialization Netlist Sorting | Checksum: 248aa62a2
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2558.566 ; gain = 0.000 ; free physical = 4474 ; free virtual = 13513
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2558.566 ; gain = 0.000 ; free physical = 4474 ; free virtual = 13513
+
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device
+WARNING: [Place 30-87] Partially locked IO Bus is found. Following components of the IO Bus ja are not locked:  'ja[7]'  'ja[6]'  'ja[5]'  'ja[4]'  'ja[3]' 
+WARNING: [Place 30-87] Partially locked IO Bus is found. Following components of the IO Bus jb are not locked:  'jb[7]'  'jb[3]'  'jb[0]' 
+WARNING: [Place 30-87] Partially locked IO Bus is found. Following components of the IO Bus led are not locked:  'led[10]'  'led[9]'  'led[3]'  'led[2]'  'led[1]' 
+WARNING: [Place 30-87] Partially locked IO Bus is found. Following components of the IO Bus sw are not locked:  'sw[15]'  'sw[14]'  'sw[13]'  'sw[12]'  'sw[11]'  'sw[10]'  'sw[8]'  'sw[7]'  'sw[4]'  'sw[3]'  'sw[2]'  'sw[1]'  'sw[0]' 
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: 1fd4f4b1c
+
+Time (s): cpu = 00:00:00.41 ; elapsed = 00:00:00.24 . Memory (MB): peak = 2558.566 ; gain = 0.000 ; free physical = 4464 ; free virtual = 13506
+
+Phase 1.3 Build Placer Netlist Model
+WARNING: [Place 30-2953] Timing driven mode will be turned off because no critical terminals were found.
+Phase 1.3 Build Placer Netlist Model | Checksum: 2a69e8e18
+
+Time (s): cpu = 00:00:00.66 ; elapsed = 00:00:00.37 . Memory (MB): peak = 2582.578 ; gain = 24.012 ; free physical = 4462 ; free virtual = 13505
+
+Phase 1.4 Constrain Clocks/Macros
+Phase 1.4 Constrain Clocks/Macros | Checksum: 2a69e8e18
+
+Time (s): cpu = 00:00:00.68 ; elapsed = 00:00:00.39 . Memory (MB): peak = 2582.578 ; gain = 24.012 ; free physical = 4460 ; free virtual = 13505
+Phase 1 Placer Initialization | Checksum: 2a69e8e18
+
+Time (s): cpu = 00:00:00.68 ; elapsed = 00:00:00.39 . Memory (MB): peak = 2582.578 ; gain = 24.012 ; free physical = 4460 ; free virtual = 13505
+
+Phase 2 Final Placement Cleanup
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2582.578 ; gain = 0.000 ; free physical = 4460 ; free virtual = 13505
+
+Time (s): cpu = 00:00:00.68 ; elapsed = 00:00:00.39 . Memory (MB): peak = 2582.578 ; gain = 24.012 ; free physical = 4460 ; free virtual = 13505
+INFO: [Place 30-281] No place-able instance is found; design doesn't contain any instance or all instances are placed
+Ending Placer Task | Checksum: 1fd4f4b1c
+
+Time (s): cpu = 00:00:00.69 ; elapsed = 00:00:00.4 . Memory (MB): peak = 2582.578 ; gain = 24.012 ; free physical = 4460 ; free virtual = 13505
+51 Infos, 8 Warnings, 34 Critical Warnings and 0 Errors encountered.
+place_design completed successfully
+place_design: Time (s): cpu = 00:00:11 ; elapsed = 00:00:05 . Memory (MB): peak = 2582.578 ; gain = 24.012 ; free physical = 4460 ; free virtual = 13505
+INFO: [Vivado 12-24838] Running report commands "report_control_sets, report_io, report_utilization" in parallel.
+Running report generation with 2 threads.
+INFO: [Vivado 12-24828] Executing command : report_utilization -file basys3_protocol_emu_utilization_placed.rpt -pb basys3_protocol_emu_utilization_placed.pb
+INFO: [Vivado 12-24828] Executing command : report_control_sets -verbose -file basys3_protocol_emu_control_sets_placed.rpt
+report_control_sets: Time (s): cpu = 00:00:00.03 ; elapsed = 00:00:00.15 . Memory (MB): peak = 2582.578 ; gain = 0.000 ; free physical = 4460 ; free virtual = 13505
+INFO: [Vivado 12-24828] Executing command : report_io -file basys3_protocol_emu_io_placed.rpt
+report_io: Time (s): cpu = 00:00:00.35 ; elapsed = 00:00:00.5 . Memory (MB): peak = 2582.578 ; gain = 0.000 ; free physical = 4523 ; free virtual = 13568
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2582.578 ; gain = 0.000 ; free physical = 4745 ; free virtual = 13791
+Wrote PlaceDB: Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2582.578 ; gain = 0.000 ; free physical = 4745 ; free virtual = 13791
+Wrote PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2582.578 ; gain = 0.000 ; free physical = 4750 ; free virtual = 13796
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Wrote RouteStorage: Time (s): cpu = 00:00:00.05 ; elapsed = 00:00:00.03 . Memory (MB): peak = 2582.578 ; gain = 0.000 ; free physical = 4897 ; free virtual = 13943
+Wrote Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2582.578 ; gain = 0.000 ; free physical = 4914 ; free virtual = 13959
+Wrote Device Cache: Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2582.578 ; gain = 0.000 ; free physical = 4954 ; free virtual = 14000
+Write Physdb Complete: Time (s): cpu = 00:00:00.1 ; elapsed = 00:00:00.06 . Memory (MB): peak = 2582.578 ; gain = 0.000 ; free physical = 4977 ; free virtual = 14024
+INFO: [Common 17-1381] The checkpoint '/home/muqtada/Documents/progleprot/fpga/basys3/basys3_proto_emu/basys3_proto_emu.runs/impl_1/basys3_protocol_emu_placed.dcp' has been generated.
+Command: phys_opt_design -directive Explore
+Attempting to get a license for feature 'Implementation' and/or device 'xc7a35t'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7a35t'
+INFO: [Vivado_Tcl 4-137] Directive used for phys_opt_design is: Explore
+
+Starting Initial Update Timing Task
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+
+Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.04 . Memory (MB): peak = 2587.445 ; gain = 4.867 ; free physical = 5004 ; free virtual = 14050
+INFO: [Vivado_Tcl 4-2279] Estimated Timing Summary | WNS= 0.000 | TNS= 0.000 | 
+INFO: [Vivado_Tcl 4-383] Design worst setup slack (WNS) is greater than or equal to 0.000 ns. All physical synthesis setup optimizations will be skipped.
+INFO: [Vivado_Tcl 4-232] No setup violation found. The netlist was not modified.
+INFO: [Common 17-83] Releasing license: Implementation
+64 Infos, 8 Warnings, 34 Critical Warnings and 0 Errors encountered.
+phys_opt_design completed successfully
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2621.266 ; gain = 0.000 ; free physical = 5004 ; free virtual = 14050
+Wrote PlaceDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2630.172 ; gain = 8.906 ; free physical = 5004 ; free virtual = 14050
+Wrote PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2630.172 ; gain = 0.000 ; free physical = 5004 ; free virtual = 14050
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Wrote RouteStorage: Time (s): cpu = 00:00:00.05 ; elapsed = 00:00:00.03 . Memory (MB): peak = 2630.172 ; gain = 0.000 ; free physical = 5004 ; free virtual = 14050
+Wrote Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2630.172 ; gain = 0.000 ; free physical = 5004 ; free virtual = 14050
+Wrote Device Cache: Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00 . Memory (MB): peak = 2630.172 ; gain = 0.000 ; free physical = 5004 ; free virtual = 14051
+Write Physdb Complete: Time (s): cpu = 00:00:00.08 ; elapsed = 00:00:00.05 . Memory (MB): peak = 2630.172 ; gain = 8.906 ; free physical = 5004 ; free virtual = 14051
+INFO: [Common 17-1381] The checkpoint '/home/muqtada/Documents/progleprot/fpga/basys3/basys3_proto_emu/basys3_proto_emu.runs/impl_1/basys3_protocol_emu_physopt.dcp' has been generated.
+Command: route_design -directive Explore
+Attempting to get a license for feature 'Implementation' and/or device 'xc7a35t'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7a35t'
+
+
+Starting Routing Task
+INFO: [Route 35-270] Using Router directive 'Explore'.
+INFO: [Route 35-254] Multithreading enabled for route_design using a maximum of 4 CPUs
+
+Phase 1 Build RT Design
+Checksum: PlaceDB: 8a30e428 ConstDB: 0 ShapeSum: d29d0a9d RouteDB: a0815c57
+Post Restoration Checksum: NetGraph: c3300c42 | NumContArr: 18d854a9 | Constraints: c2a8fa9d | Timing: c2a8fa9d
+Phase 1 Build RT Design | Checksum: 2615a5625
+
+Time (s): cpu = 00:00:37 ; elapsed = 00:00:34 . Memory (MB): peak = 2730.133 ; gain = 99.961 ; free physical = 4566 ; free virtual = 13602
+
+Phase 2 Router Initialization
+
+Phase 2.1 Fix Topology Constraints
+Phase 2.1 Fix Topology Constraints | Checksum: 2615a5625
+
+Time (s): cpu = 00:00:37 ; elapsed = 00:00:34 . Memory (MB): peak = 2730.133 ; gain = 99.961 ; free physical = 4566 ; free virtual = 13602
+
+Phase 2.2 Pre Route Cleanup
+Phase 2.2 Pre Route Cleanup | Checksum: 2615a5625
+
+Time (s): cpu = 00:00:37 ; elapsed = 00:00:34 . Memory (MB): peak = 2730.133 ; gain = 99.961 ; free physical = 4566 ; free virtual = 13602
+ Number of Nodes with overlaps = 0
+
+Phase 2.3 Update Timing
+Phase 2.3 Update Timing | Checksum: 24a4fc822
+
+Time (s): cpu = 00:00:37 ; elapsed = 00:00:35 . Memory (MB): peak = 2742.133 ; gain = 111.961 ; free physical = 4564 ; free virtual = 13600
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 0 %
+  Global Horizontal Routing Utilization  = 0 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 8
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 8
+  Number of Partially Routed Nets     = 0
+  Number of Node Overlaps             = 0
+
+Phase 2 Router Initialization | Checksum: 24a4fc822
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2742.133 ; gain = 111.961 ; free physical = 4564 ; free virtual = 13600
+
+Phase 3 Global Routing
+Phase 3 Global Routing | Checksum: 24a4fc822
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2742.133 ; gain = 111.961 ; free physical = 4564 ; free virtual = 13600
+
+Phase 4 Initial Routing
+
+Phase 4.1 Initial Net Routing Pass
+ Number of Nodes with overlaps = 0
+Phase 4.1 Initial Net Routing Pass | Checksum: 2ac441e61
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2742.133 ; gain = 111.961 ; free physical = 4562 ; free virtual = 13598
+Phase 4 Initial Routing | Checksum: 2ac441e61
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2742.133 ; gain = 111.961 ; free physical = 4562 ; free virtual = 13598
+
+Phase 5 Rip-up And Reroute
+
+Phase 5.1 Global Iteration 0
+Phase 5.1 Global Iteration 0 | Checksum: 2ac441e61
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2742.133 ; gain = 111.961 ; free physical = 4562 ; free virtual = 13598
+Phase 5 Rip-up And Reroute | Checksum: 2ac441e61
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2742.133 ; gain = 111.961 ; free physical = 4562 ; free virtual = 13598
+
+Phase 6 Delay and Skew Optimization
+
+Phase 6.1 Delay CleanUp
+Phase 6.1 Delay CleanUp | Checksum: 2ac441e61
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2742.133 ; gain = 111.961 ; free physical = 4562 ; free virtual = 13598
+
+Phase 6.2 Clock Skew Optimization
+Phase 6.2 Clock Skew Optimization | Checksum: 2ac441e61
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2742.133 ; gain = 111.961 ; free physical = 4562 ; free virtual = 13598
+Phase 6 Delay and Skew Optimization | Checksum: 2ac441e61
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2742.133 ; gain = 111.961 ; free physical = 4562 ; free virtual = 13598
+
+Phase 7 Post Hold Fix
+
+Phase 7.1 Hold Fix Iter
+Phase 7.1 Hold Fix Iter | Checksum: 2ac441e61
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2742.133 ; gain = 111.961 ; free physical = 4562 ; free virtual = 13598
+Phase 7 Post Hold Fix | Checksum: 2ac441e61
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2742.133 ; gain = 111.961 ; free physical = 4562 ; free virtual = 13598
+
+Phase 8 Route finalize
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 0.0380292 %
+  Global Horizontal Routing Utilization  = 0.0313639 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 0
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 0
+  Number of Partially Routed Nets     = 0
+  Number of Node Overlaps             = 0
+
+Phase 8 Route finalize | Checksum: 2ac441e61
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2742.133 ; gain = 111.961 ; free physical = 4562 ; free virtual = 13598
+
+Phase 9 Verifying routed nets
+
+ Verification completed successfully
+Phase 9 Verifying routed nets | Checksum: 2ac441e61
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2742.133 ; gain = 111.961 ; free physical = 4561 ; free virtual = 13598
+
+Phase 10 Depositing Routes
+Phase 10 Depositing Routes | Checksum: 2ac441e61
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2742.133 ; gain = 111.961 ; free physical = 4561 ; free virtual = 13598
+
+Phase 11 Post Process Routing
+Phase 11 Post Process Routing | Checksum: 2ac441e61
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2742.133 ; gain = 111.961 ; free physical = 4561 ; free virtual = 13598
+
+Phase 12 Post Router Timing
+INFO: [Route 35-20] Post Routing Timing Summary | WNS=inf    | TNS=0.000  | WHS=inf    | THS=0.000  |
+
+Phase 12 Post Router Timing | Checksum: 2ac441e61
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2742.133 ; gain = 111.961 ; free physical = 4561 ; free virtual = 13598
+INFO: [Route 35-61] The design met the timing requirement.
+Total Elapsed time in route_design: 35.3 secs
+
+Phase 13 Post-Route Event Processing
+Phase 13 Post-Route Event Processing | Checksum: 1e8cbdaae
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2742.133 ; gain = 111.961 ; free physical = 4559 ; free virtual = 13600
+INFO: [Route 35-16] Router Completed Successfully
+Ending Routing Task | Checksum: 1e8cbdaae
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2742.133 ; gain = 111.961 ; free physical = 4559 ; free virtual = 13600
+
+Routing Is Done.
+INFO: [Common 17-83] Releasing license: Implementation
+73 Infos, 8 Warnings, 34 Critical Warnings and 0 Errors encountered.
+route_design completed successfully
+route_design: Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 2742.133 ; gain = 111.961 ; free physical = 4559 ; free virtual = 13600
+INFO: [Vivado 12-24828] Executing command : report_drc -file basys3_protocol_emu_drc_routed.rpt -pb basys3_protocol_emu_drc_routed.pb -rpx basys3_protocol_emu_drc_routed.rpx
+Command: report_drc -file basys3_protocol_emu_drc_routed.rpt -pb basys3_protocol_emu_drc_routed.pb -rpx basys3_protocol_emu_drc_routed.rpx
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 4 threads
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file /home/muqtada/Documents/progleprot/fpga/basys3/basys3_proto_emu/basys3_proto_emu.runs/impl_1/basys3_protocol_emu_drc_routed.rpt.
+report_drc completed successfully
+report_drc: Time (s): cpu = 00:00:12 ; elapsed = 00:00:06 . Memory (MB): peak = 2785.758 ; gain = 43.625 ; free physical = 4583 ; free virtual = 13624
+INFO: [Vivado 12-24828] Executing command : report_methodology -file basys3_protocol_emu_methodology_drc_routed.rpt -pb basys3_protocol_emu_methodology_drc_routed.pb -rpx basys3_protocol_emu_methodology_drc_routed.rpx
+Command: report_methodology -file basys3_protocol_emu_methodology_drc_routed.rpt -pb basys3_protocol_emu_methodology_drc_routed.pb -rpx basys3_protocol_emu_methodology_drc_routed.rpx
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [DRC 23-133] Running Methodology with 4 threads
+INFO: [Vivado_Tcl 2-1520] The results of Report Methodology are in file /home/muqtada/Documents/progleprot/fpga/basys3/basys3_proto_emu/basys3_proto_emu.runs/impl_1/basys3_protocol_emu_methodology_drc_routed.rpt.
+report_methodology completed successfully
+report_methodology: Time (s): cpu = 00:00:12 ; elapsed = 00:00:06 . Memory (MB): peak = 2785.758 ; gain = 0.000 ; free physical = 4685 ; free virtual = 13731
+INFO: [Vivado 12-24828] Executing command : report_timing_summary -max_paths 10 -report_unconstrained -file basys3_protocol_emu_timing_summary_routed.rpt -pb basys3_protocol_emu_timing_summary_routed.pb -rpx basys3_protocol_emu_timing_summary_routed.rpx -warn_on_violation 
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 4 CPUs
+INFO: [Vivado 12-24838] Running report commands "report_bus_skew, report_incremental_reuse, report_route_status" in parallel.
+Running report generation with 2 threads.
+INFO: [Vivado 12-24828] Executing command : report_route_status -file basys3_protocol_emu_route_status.rpt -pb basys3_protocol_emu_route_status.pb
+INFO: [Vivado 12-24828] Executing command : report_incremental_reuse -file basys3_protocol_emu_incremental_reuse_routed.rpt
+INFO: [Vivado_Tcl 4-1062] Incremental flow is disabled. No incremental reuse Info to report.
+INFO: [Vivado 12-24828] Executing command : report_bus_skew -warn_on_violation -file basys3_protocol_emu_bus_skew_routed.rpt -pb basys3_protocol_emu_bus_skew_routed.pb -rpx basys3_protocol_emu_bus_skew_routed.rpx
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 4 CPUs
+INFO: [Vivado 12-24828] Executing command : report_power -file basys3_protocol_emu_power_routed.rpt -pb basys3_protocol_emu_power_summary_routed.pb -rpx basys3_protocol_emu_power_routed.rpx
+Command: report_power -file basys3_protocol_emu_power_routed.rpt -pb basys3_protocol_emu_power_summary_routed.pb -rpx basys3_protocol_emu_power_routed.rpx
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+93 Infos, 8 Warnings, 34 Critical Warnings and 0 Errors encountered.
+report_power completed successfully
+INFO: [Vivado 12-24828] Executing command : report_clock_utilization -file basys3_protocol_emu_clock_utilization_routed.rpt
+generate_parallel_reports: Time (s): cpu = 00:00:25 ; elapsed = 00:00:14 . Memory (MB): peak = 2801.766 ; gain = 59.633 ; free physical = 4609 ; free virtual = 13655
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00 . Memory (MB): peak = 2801.766 ; gain = 0.000 ; free physical = 4609 ; free virtual = 13655
+Wrote PlaceDB: Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2801.766 ; gain = 0.000 ; free physical = 4609 ; free virtual = 13655
+Wrote PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2801.766 ; gain = 0.000 ; free physical = 4609 ; free virtual = 13655
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Wrote RouteStorage: Time (s): cpu = 00:00:00.05 ; elapsed = 00:00:00.03 . Memory (MB): peak = 2801.766 ; gain = 0.000 ; free physical = 4608 ; free virtual = 13654
+Wrote Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2801.766 ; gain = 0.000 ; free physical = 4608 ; free virtual = 13654
+Wrote Device Cache: Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2801.766 ; gain = 0.000 ; free physical = 4607 ; free virtual = 13653
+Write Physdb Complete: Time (s): cpu = 00:00:00.1 ; elapsed = 00:00:00.06 . Memory (MB): peak = 2801.766 ; gain = 0.000 ; free physical = 4607 ; free virtual = 13653
+INFO: [Common 17-1381] The checkpoint '/home/muqtada/Documents/progleprot/fpga/basys3/basys3_proto_emu/basys3_proto_emu.runs/impl_1/basys3_protocol_emu_routed.dcp' has been generated.
+INFO: [Common 17-206] Exiting Vivado at Mon Nov 23 16:22:48 2026...

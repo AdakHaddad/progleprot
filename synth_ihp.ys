@@ -1,0 +1,28 @@
+# Yosys synthesis script for Protocol Emulator ASIC with IHP tech mapping
+
+read_verilog -sv /workspace/rtl/emu_top_ihp.v
+read_verilog -sv /workspace/rtl/cpu_core.v
+read_verilog -sv /workspace/rtl/timer_coproc.v
+read_verilog -sv /workspace/rtl/pin_matrix.v
+read_verilog -sv /workspace/rtl/host_if.v
+read_verilog -sv /workspace/rtl/prog_ram_ihp.v
+read_verilog -sv /workspace/sim/ihp_sram/RM_IHPSG13_1P_1024x16_c2_bm_bist.v
+
+hierarchy -top emu_top_ihp
+
+synth -top emu_top_ihp -run coarse
+
+# Convert to gate-level cells before ABC
+techmap -map +/adff2dff.v -map +/dff2ff.v -map +/pmux2mux.v -map +/techmap.v
+
+stat
+
+# Map to IHP standard cells using ABC
+abc -liberty /workspace/ihp_extracted/IHP-Open-PDK-main/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
+
+clean
+
+stat
+
+write_verilog /workspace/synth_emu_top_ihp_mapped.v
+write_json /workspace/emu_top_ihp_synth.json

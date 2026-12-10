@@ -1,30 +1,19 @@
 /*
- * Protocol Emulator Core - Tiny Tapeout IHP wrapper
- * 
- * A reprogrammable timing engine for protocol emulation.
- * Firmware loaded via SPI host interface implements any protocol.
- * 
- * Pin mapping:
- * ui_in[7:0]   = pins_in[7:0]      (8 bidirectional protocol pins)
- * uio_in[0]    = SPI SCK           (host interface clock)
- * uio_in[1]    = SPI MOSI          (host interface data in)
- * uio_in[2]    = SPI CS_N          (host interface chip select, active low)
- * uio_in[3]    = reserved
- * uio_in[4]    = reserved
- * uio_in[5]    = reserved
- * uio_in[6]    = reserved
- * uio_in[7]    = reserved
- * 
- * uo_out[7:0]  = pins_out[7:0]     (pin outputs when OE=1)
- * uio_out[0]   = SPI MISO          (host interface data out)
- * uio_out[1]   = sequencer done
- * uio_out[2]   = sequencer error
- * uio_out[3]   = host state[0]
- * uio_out[4]   = host state[1]
- * uio_out[5]   = reserved
- * uio_out[6]   = reserved
- * uio_out[7]   = reserved
- * uio_oe[7:0]  = pin_oe[7:0] | {7'b0, 1'b1}  (MISO always driven)
+ * Protocol Discovery + Emulator Core - Tiny Tapeout IHP wrapper
+ *
+ * Wraps emu_top_ihp (CPU + 8xNCO/Timer + Pin Matrix + Host SPI + IHP SRAM + disc_top).
+ *
+ * Pin mapping (matches info.yaml):
+ *   ui_in[7:0]  = pin_in[7:0]       (8 protocol input pins)
+ *   uo_out[7:0] = pin_oe & pin_out  (8 protocol output pins)
+ *   uio[0]      = SPI_SCK  (in)
+ *   uio[1]      = SPI_MOSI (in)
+ *   uio[2]      = SPI_CS_N (in)
+ *   uio[3]      = SPI_MISO (out)
+ *   uio[4]      = STATUS_RUN (out: cpu_running)
+ *   uio[5]      = STATUS_ERR (out: cpu_error)
+ *   uio[6]      = DISC_VALID (out: discovery model valid)
+ *   uio[7]      = RESERVED (in)
  */
 
 module tt_um_protocol_emu (
@@ -34,121 +23,44 @@ module tt_um_protocol_emu (
     output wire [7:0] uio_out,  // IOs: Output path
     output wire [7:0] uio_oe,   // IOs: Enable path (active high)
     input  wire       ena,      // always 1 when the design is powered
-    input  wire       clk,      // clock
+    input  wire       clk,      // clock (50 MHz)
     input  wire       rst_n     // reset_n - low to reset
 );
-
-    // ------------------------------------------------------------------------
-    // Parameters
-    // ------------------------------------------------------------------------
     localparam NUM_PINS = 8;
-    localparam PROG_DEPTH = 256;
-    localparam PROG_W = 32;
-    localparam ADDR_W = 8;
 
-    // ------------------------------------------------------------------------
-    // Signal declarations
-    // ------------------------------------------------------------------------
-    wire [NUM_PINS-1:0] pin_in;
     wire [NUM_PINS-1:0] pin_out;
     wire [NUM_PINS-1:0] pin_oe;
-    
-    // Host interface
-    wire                host_ram_wr_en;
-    wire [ADDR_W-1:0]   host_ram_wr_addr;
-    wire [PROG_W-1:0]   host_ram_wr_data;
-    wire                seq_start;
-    wire [ADDR_W-1:0]   seq_prog_len;
-    wire [1:0]          host_state;
+    wire                spi_miso;
+    wire                cpu_running;
+    wire                cpu_error;
+    wire [15:0]         dbg_reg_data;
 
-    // Sequencer
-    wire [ADDR_W-1:0]   seq_prog_addr;
-    wire [PROG_W-1:0]   seq_prog_data;
-    wire                seq_done;
-    wire                seq_error;
-    wire [7:0]          seq_pc;
-
-    // ------------------------------------------------------------------------
-    // Pin I/O handling (bidirectional)
-    // ------------------------------------------------------------------------
-    assign pin_in = ui_in;
-    assign uo_out = pin_oe ? pin_out : {NUM_PINS{1'b0}}; // Output when OE=1, else 0
-
-    // ------------------------------------------------------------------------
-    // Host Interface (SPI slave on uio_in)
-    // ------------------------------------------------------------------------
-    wire spi_sck  = uio_in[0];
-    wire spi_mosi = uio_in[1];
-    wire spi_cs_n = uio_in[2];
-    wire spi_miso;
-
-    host_if #(
-        .ADDR_W(ADDR_W),
-        .DATA_W(PROG_W)
-    ) u_host_if (
+    emu_top_ihp #(
+        .NUM_PINS(NUM_PINS),
+        .PROG_DEPTH(2048),
+        .PROG_W(16),
+        .ADDR_W(16)
+    ) u_emu_ihp (
         .clk(clk),
         .rst_n(rst_n),
-        .spi_sck(spi_sck),
-        .spi_mosi(spi_mosi),
-        .spi_miso(spi_miso),
-        .spi_cs_n(spi_cs_n),
-        .ram_wr_en(host_ram_wr_en),
-        .ram_wr_addr(host_ram_wr_addr),
-        .ram_wr_data(host_ram_wr_data),
-        .seq_start(seq_start),
-        .seq_prog_len(seq_prog_len),
-        .host_state(host_state)
-    );
-
-    // ------------------------------------------------------------------------
-    // Program RAM (dual port: host write, sequencer read)
-    // ------------------------------------------------------------------------
-    prog_ram #(
-        .DEPTH(PROG_DEPTH),
-        .WIDTH(PROG_W),
-        .ADDR_W(ADDR_W)
-    ) u_prog_ram (
-        .clk(clk),
-        .rst_n(rst_n),
-        .host_wr_en(host_ram_wr_en),
-        .host_wr_addr(host_ram_wr_addr),
-        .host_wr_data(host_ram_wr_data),
-        .seq_rd_addr(seq_prog_addr),
-        .seq_rd_data(seq_prog_data)
-    );
-
-    // ------------------------------------------------------------------------
-    // Sequencer (protocol timing engine)
-    // ------------------------------------------------------------------------
-    pdis_sequencer #(
-        .PROG_DEPTH(PROG_DEPTH),
-        .PROG_W(PROG_W),
-        .NUM_PINS(NUM_PINS)
-    ) u_sequencer (
-        .clk(clk),
-        .rst_n(rst_n),
-        .prog_addr(seq_prog_addr),
-        .prog_data(seq_prog_data),
-        .prog_valid(1'b1),
-        .prog_len(seq_prog_len),
-        .pin_in(pin_in),
+        .pin_in(ui_in),
         .pin_out(pin_out),
         .pin_oe(pin_oe),
-        .start(seq_start),
-        .done(seq_done),
-        .error(seq_error),
-        .pc(seq_pc)
+        .spi_sck(uio_in[0]),
+        .spi_mosi(uio_in[1]),
+        .spi_miso(spi_miso),
+        .spi_cs_n(uio_in[2]),
+        .cpu_running(cpu_running),
+        .cpu_error(cpu_error),
+        .dbg_reg_idx(4'h8),  // MR[0] (status/valid/link_class/confidence)
+        .dbg_reg_data(dbg_reg_data)
     );
 
-    // ------------------------------------------------------------------------
-    // Output mapping
-    // ------------------------------------------------------------------------
-    assign uio_out = {3'b0, host_state, seq_error, seq_done, 1'b0, spi_miso};
-    assign uio_oe  = {pin_oe[7:1], 1'b1}; // MISO (uio_out[0]) always driven
+    assign uo_out = pin_oe & pin_out;
 
-    // ------------------------------------------------------------------------
-    // Unused tie-off
-    // ------------------------------------------------------------------------
-    wire _unused = &{ena, 1'b0, seq_pc};
+    // uio[6]=disc_valid (MR[0][15]), uio[5]=cpu_error, uio[4]=cpu_running, uio[3]=spi_miso
+    assign uio_out = {1'b0, dbg_reg_data[15], cpu_error, cpu_running, spi_miso, 3'b000};
+    assign uio_oe  = 8'b0111_1000;
 
+    wire _unused = &{ena, 1'b0, uio_in[7:3], dbg_reg_data[14:0]};
 endmodule

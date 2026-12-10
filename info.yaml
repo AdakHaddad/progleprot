@@ -1,9 +1,9 @@
 # Tiny Tapeout project information
 project:
-  title:        "Protocol Emulator"      # Project title
+  title:        "Protocol Discovery + Emulator"      # Project title
   author:       "AdakHaddad"      # Your name
   discord:      ""      # Your discord username (optional)
-  description:  "Tiny CPU + 8 hardware timers with NCO — run firmware to implement any protocol (UART/SPI/I2C/CAN/USB/custom) with cycle-accurate timing"  # One line description
+  description:  "Generic protocol discovery + 16-bit CPU/8xNCO emulator: infers timing, encoding, framing, and pin roles into a 128-bit model record"  # One line description
   language:     "Verilog"
   clock_hz:     50000000       # Clock frequency in Hz (50 MHz)
 
@@ -13,12 +13,20 @@ project:
 
   source_files:
     - "tt_um_protocol_emu.v"
+    - "../rtl/emu_top_ihp.v"
     - "../rtl/cpu_core.v"
     - "../rtl/timer_coproc.v"
     - "../rtl/pin_matrix.v"
-    - "../rtl/prog_mem.v"
     - "../rtl/host_if.v"
-    - "../rtl/capture_buf.v"
+    - "../rtl/prog_ram_ihp.v"
+    - "../rtl/disc_top.v"
+    - "../rtl/histogram.v"
+    - "../rtl/peak_detect.v"
+    - "../rtl/gen/edge_interval.v"
+    - "../rtl/gen/log_bucket.v"
+    - "../rtl/gen/async_framer.v"
+    - "../rtl/gen/clock_infer.v"
+    - "../rtl/gen/pin_role_infer.v"
 
 pinout:
   # Inputs - 8 bidirectional protocol pins (UI)
@@ -48,7 +56,7 @@ pinout:
   uio[3]: "SPI_MISO"       # Out: Host SPI data out
   uio[4]: "STATUS_RUN"     # Out: CPU running
   uio[5]: "STATUS_ERR"     # Out: CPU error/fault
-  uio[6]: "CAPTURE_RDY"    # Out: Capture buffer ready
+  uio[6]: "DISC_VALID"     # Out: Discovery model valid
   uio[7]: "RESERVED"       # Reserved
 
 yaml_version: 6

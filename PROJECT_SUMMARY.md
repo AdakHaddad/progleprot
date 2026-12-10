@@ -8,9 +8,9 @@
 
 ## 🎯 Project Goal
 
-Design a **reprogrammable protocol emulator ASIC** — a tiny CPU with an instruction set designed for reading pins, writing pins, counting cycles, and hitting timing precisely enough to implement real protocols (UART, SPI, I²C, CAN, USB-LS, Manchester, etc.) in **firmware** rather than fixed logic.
+Design a **protocol discovery + emulator ASIC**: parametric inference blocks analyze unknown digital links (bit rate, encoding, framing, pin roles) into a frozen 128-bit **model record** (`model-record.md`), then configure a 16-bit CPU + 8 hardware NCO/timer channels + 8×8 pin matrix to replay or bridge the link without hand-written firmware.
 
-**Key differentiator:** Not fixed protocol blocks. One chip, reprogrammable after fabrication for any protocol within timing/I/O constraints.
+**Key differentiator:** Generic property-based protocol discovery (not fixed protocol detectors) paired with cycle-accurate emulation. Unknown links report their measured model and ambiguity flags rather than guessing.
 
 ---
 
@@ -105,16 +105,16 @@ Each timer: 24-bit NCO + 16-bit counter + capture + compare + event detect
 ```
 f_out = (tuning_word × f_clk) / 2^24
 
-@ 50MHz clock:
-- 25 MHz SPI:       tuning = 0x800000
-- 12.5 MHz:         tuning = 0x400000
-- 3 Mbps UART:      tuning = 0x0F5C29
-- 100 kHz I²C:      tuning = 0x051EB8
-- 400 kHz I²C:      tuning = 0x147AE1
-- 500 kbps CAN:     tuning = 0x19999A
-- 12.288 MHz MCLK:  tuning = 0x2D1A94
-- 3.072 MHz BCLK:   tuning = 0x0B46A5
-- 48 kHz LRCK:      tuning = 0x00199A
+@ 50MHz clock (computed & verified by scripts/nco_tuning.py):
+- 25 MHz SPI:       tuning = 0x800000 (25,000,000.00 Hz)
+- 12.5 MHz:         tuning = 0x400000 (12,500,000.00 Hz)
+- 3 Mbps UART:      tuning = 0x0F5C29 ( 3,000,000.12 Hz)
+- 100 kHz I²C:      tuning = 0x008312 (    99,998.71 Hz)
+- 400 kHz I²C:      tuning = 0x020C4A (   400,000.81 Hz)
+- 500 kbps CAN:     tuning = 0x028F5C (   499,999.52 Hz)
+- 12.288 MHz MCLK:  tuning = 0x3EEA21 (12,288,001.18 Hz)
+- 3.072 MHz BCLK:   tuning = 0x0FBA88 ( 3,071,999.55 Hz)
+- 48 kHz LRCK:      tuning = 0x003EEA (    47,999.62 Hz)
 ```
 
 ---
@@ -453,7 +453,7 @@ Pin matrix routes timer NCO outputs to PMOD pins automatically.
 
 | Issue | Impact | Workaround |
 |-------|--------|------------|
-| WAIT uses cycle counting | Less precise | Use WAITE for timer-based waits |
+| `WAIT N` stalls for `N` cycles | Deterministic 20 ns/cycle @ 50 MHz (no drift) | Use `WAITE` when syncing to external edges or NCO events |
 | No LOAD/STORE instructions | Memory via peripheral addresses | Memory-mapped I/O works |
 | Branch offset limited to 8-bit | ±127 instruction range | Use JALR for far jumps |
 | OpenSTA 2.0 too old | Can't run STA locally | Use TT's qualified OpenSTA build |
@@ -474,7 +474,7 @@ Pin matrix routes timer NCO outputs to PMOD pins automatically.
 - [ ] Add SPDIF output via timer/PWM
 
 ### Stretch Goals (Future):
-- [ ] CAN firmware (500kbps tuning = 0x19999A)
+- [ ] CAN firmware (500kbps tuning = `0x028F5C`)
 - [ ] USB-LS firmware
 - [ ] Manchester encoding
 - [ ] Capture buffer for logic analyzer mode

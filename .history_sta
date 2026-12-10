@@ -1,0 +1,21 @@
+read_liberty ihp_extracted/IHP-Open-PDK-main/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
+read_verilog synth_emu_top_ihp_sta.v
+link_design emu_top_ihp
+create_clock clk -period 20
+report_timing
+report_design
+exit
+read_liberty ihp_extracted/IHP-Open-PDK-main/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
+read_verilog flat_netlist_sta.v
+link_design emu_top_ihp
+create_clock clk -period 20
+report_timing
+report_design
+exit
+read_liberty ihp_extracted/IHP-Open-PDK-main/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
+read_verilog flat_netlist_simple.v
+link_design emu_top_ihp
+create_clock clk -period 20
+report_timing
+report_design
+exit

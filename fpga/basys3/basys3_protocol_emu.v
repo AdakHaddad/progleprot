@@ -42,7 +42,7 @@ module basys3_protocol_emu #(
     // ------------------------------------------------------------------------
     // Clock Generation (100MHz -> 50MHz)
     // ------------------------------------------------------------------------
-    reg clk_50mhz;
+    reg clk_50mhz = 1'b0;
     always @(posedge clk_100mhz) begin
         clk_50mhz <= ~clk_50mhz;
     end
@@ -85,7 +85,13 @@ module basys3_protocol_emu #(
     
     wire [7:0] uart_rx_data;
     wire       uart_rx_valid;
+    reg  [7:0] uart_tx_data;
+    reg        uart_tx_valid;
     wire       uart_tx_ready;
+    reg  [2:0] tx_resp_state;
+    reg [15:0] tx_word_buf;
+    reg        uart_dbg_sel;
+    reg  [3:0] uart_dbg_idx;
     
     uart_rx #(
         .CLK_FREQ_HZ(TARGET_FREQ_HZ),
@@ -104,8 +110,8 @@ module basys3_protocol_emu #(
     ) u_uart_tx (
         .clk(clk),
         .rst_n(rst_n),
-        .data(8'h00),
-        .valid(1'b0),
+        .data(uart_tx_data),
+        .valid(uart_tx_valid),
         .tx(uart_tx),
         .ready(uart_tx_ready)
     );
@@ -124,9 +130,44 @@ module basys3_protocol_emu #(
             host_wr_data <= 0;
             host_seq_start <= 0;
             host_seq_prog_len <= 0;
+            uart_tx_data <= 8'h00;
+            uart_tx_valid <= 1'b0;
+            tx_resp_state <= 3'd0;
+            tx_word_buf <= 16'h0000;
+            uart_dbg_sel <= 1'b0;
+            uart_dbg_idx <= 4'h0;
         end else begin
             host_wr_en <= 0;
             host_seq_start <= 0;
+            uart_tx_valid <= 1'b0;
+
+            // UART TX response state machine for CMD 0x03 (Read Debug / Model Record)
+            case (tx_resp_state)
+                3'd1: begin // 1 cycle after uart_dbg_idx set: latch dbg_reg_data
+                    tx_word_buf <= dbg_reg_data;
+                    uart_dbg_sel <= 1'b0;
+                    tx_resp_state <= 3'd2;
+                end
+                3'd2: begin // Send DATA_H when uart_tx is ready
+                    if (uart_tx_ready) begin
+                        uart_tx_data <= tx_word_buf[15:8];
+                        uart_tx_valid <= 1'b1;
+                        tx_resp_state <= 3'd3;
+                    end
+                end
+                3'd3: begin // Wait for uart_tx to accept DATA_H (ready drops)
+                    if (!uart_tx_ready)
+                        tx_resp_state <= 3'd4;
+                end
+                3'd4: begin // Send DATA_L once DATA_H finishes
+                    if (uart_tx_ready) begin
+                        uart_tx_data <= tx_word_buf[7:0];
+                        uart_tx_valid <= 1'b1;
+                        tx_resp_state <= 3'd0;
+                    end
+                end
+                default: ;
+            endcase
             
             if (uart_rx_valid) begin
                 case (uart_state)
@@ -154,13 +195,16 @@ module basys3_protocol_emu #(
                             8'h01: begin // Write RAM
                                 host_wr_en <= 1;
                                 host_wr_addr <= uart_addr;
-                                host_wr_data <= uart_data;
+                                host_wr_data <= {uart_data[15:8], uart_rx_data};
                             end
                             8'h02: begin // Start CPU
                                 host_seq_start <= 1;
-                                host_seq_prog_len <= uart_data;
+                                host_seq_prog_len <= {uart_data[15:8], uart_rx_data};
                             end
-                            8'h03: begin // Read register (TODO: implement response)
+                            8'h03: begin // Read Debug / Model Record word (uart_addr[3:0])
+                                uart_dbg_sel <= 1'b1;
+                                uart_dbg_idx <= uart_addr[3:0];
+                                tx_resp_state <= 3'd1;
                             end
                         endcase
                     end
@@ -216,8 +260,8 @@ module basys3_protocol_emu #(
     assign led[7:2] = pmod_ja_out[5:0];
     assign led[15:8] = pmod_ja_in;
     
-    // Debug register select via switches
-    assign dbg_reg_idx = sw[3:0];
+    // Debug register select via UART CMD 0x03 or switches
+    assign dbg_reg_idx = uart_dbg_sel ? uart_dbg_idx : sw[3:0];
 
     // ------------------------------------------------------------------------
     // Optional: AXI-Lite Interface for Custom Modules (JX PMOD)

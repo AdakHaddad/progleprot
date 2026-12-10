@@ -12,7 +12,7 @@ RTL = rtl/edge_interval.v rtl/histogram.v rtl/log_bucket.v rtl/peak_detect.v \
       rtl/pdis_sequencer.v rtl/sequencer_compiler.v rtl/prog_rom.v rtl/m6_top.v \
       rtl/ps2_detect.v rtl/can_detect.v
 
-.PHONY: all sim sweep m1 m2 m3 m4 m5 m6 ps2 clean
+.PHONY: all sim sweep m1 m2 m3 m4 m5 m6 ps2 clean disc mutate hc_test nco_test demo tt_sim
 
 all: m1 m2 m3 m4 m5 m6
 
@@ -109,17 +109,33 @@ vivado_proj:
 # Help
 help:
 	@echo "Targets:"
-	@echo "  m1          - M1 tests (histogram/peak)"
-	@echo "  sweep       - M1 parameter sweep"
-	@echo "  m2          - M2 UART tests"
-	@echo "  m3          - M3 SPI/I2C tests"
-	@echo "  m4          - M4 fingerprint tests"
-	@echo "  m5          - M5 pin-role discovery"
-	@echo "  m6          - M6 full closed-loop"
-	@echo "  m6_simple   - M6 discovery only"
-	@echo "  m6_debug    - M6 with sequencer debug"
-	@echo "  ps2         - PS/2 detector tests"
-	@echo "  can         - CAN detector tests"
-	@echo "  test_all    - Run all milestones"
-	@echo "  yosys_area  - Quick area estimate"
+	@echo "  demo        - End-to-end discovery -> Model Record -> config demo (D3)"
+	@echo "  disc        - Run A1/A2/A3 + C4 discovery testbenches (iverilog)"
+	@echo "  hc_test     - Run Hardcaml-native tests (dune runtest)"
+	@echo "  mutate      - Run M1 mutation testing (B2)"
+	@echo "  nco_test    - Verify 24-bit NCO tuning words & B1/C3 Python tests"
+	@echo "  m1..m6      - Legacy milestone tests"
 	@echo "  clean       - Remove build artifacts"
+
+disc:
+	$(IVERILOG) -o /tmp/tb_a1_a2.vvp sim/tb_disc_a1_a2.v rtl/gen/async_framer.v rtl/gen/clock_infer.v && $(VVP) /tmp/tb_a1_a2.vvp
+	$(IVERILOG) -o /tmp/tb_a3.vvp sim/tb_disc_a3.v rtl/gen/clock_infer.v rtl/gen/pin_role_infer.v && $(VVP) /tmp/tb_a3.vvp
+	$(IVERILOG) -Irtl -o /tmp/tb_c4.vvp sim/tb_c4_closed_loop.v rtl/emu_top.v rtl/cpu_core.v rtl/timer_coproc.v rtl/pin_matrix.v rtl/host_if.v rtl/prog_ram.v rtl/disc_top.v rtl/histogram.v rtl/peak_detect.v rtl/gen/edge_interval.v rtl/gen/log_bucket.v rtl/gen/async_framer.v rtl/gen/clock_infer.v rtl/gen/pin_role_infer.v && $(VVP) /tmp/tb_c4.vvp
+
+hc_test:
+	cd hc_test && dune runtest
+
+mutate:
+	python3 scripts/mutate.py --suite m1
+
+nco_test:
+	python3 scripts/nco_tuning.py --test
+	python3 ref/model_record.py --test
+	python3 ref/trace_gen.py --test
+	python3 scripts/model_to_config.py --test
+
+demo:
+	python3 scripts/run_demo.py
+
+tt_sim:
+	$(IVERILOG) -DFUNCTIONAL -Irtl -o /tmp/tb_tt_ihp.vvp sim/tb_tt_ihp.v rtl/tt_um_protocol_emu.v rtl/emu_top_ihp.v rtl/cpu_core.v rtl/timer_coproc.v rtl/pin_matrix.v rtl/host_if.v rtl/prog_ram_ihp.v RM_IHPSG13_1P_1024x16_c2_bm_bist.v ihp_extracted/IHP-Open-PDK-main/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_1P_core_behavioral_bm_bist.v rtl/disc_top.v rtl/histogram.v rtl/peak_detect.v rtl/gen/edge_interval.v rtl/gen/log_bucket.v rtl/gen/async_framer.v rtl/gen/clock_infer.v rtl/gen/pin_role_infer.v && $(VVP) /tmp/tb_tt_ihp.vvp

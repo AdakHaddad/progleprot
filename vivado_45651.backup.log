@@ -1,0 +1,26 @@
+#-----------------------------------------------------------
+# Vivado v2024.2 (64-bit)
+# SW Build 5239630 on Fri Nov 08 22:34:34 MST 2024
+# IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+# SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+# Start of session at: Mon Nov 23 16:31:08 2026
+# Process ID         : 45651
+# Current directory  : /home/muqtada/Documents/progleprot
+# Command line       : vivado -mode batch -source gen_bitstream3.tcl
+# Log file           : /home/muqtada/Documents/progleprot/vivado.log
+# Journal file       : /home/muqtada/Documents/progleprot/vivado.jou
+# Running On         : localhost.localdomain
+# Platform           : Ubuntu
+# Operating System   : Ubuntu 24.04.5 LTS
+# Processor Detail   : Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz
+# CPU Frequency      : 2461.514 MHz
+# CPU Physical cores : 2
+# CPU Logical cores  : 4
+# Host memory        : 24931 MB
+# Swap memory        : 0 MB
+# Total Virtual      : 24931 MB
+# Available Virtual  : 16760 MB
+#-----------------------------------------------------------
+source gen_bitstream3.tcl
+couldn't read file "gen_bitstream3.tcl": no such file or directory
+INFO: [Common 17-206] Exiting Vivado at Mon Nov 23 16:31:14 2026...

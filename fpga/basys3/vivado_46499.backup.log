@@ -1,0 +1,63 @@
+#-----------------------------------------------------------
+# Vivado v2024.2 (64-bit)
+# SW Build 5239630 on Fri Nov 08 22:34:34 MST 2024
+# IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+# SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+# Start of session at: Mon Nov 23 16:32:57 2026
+# Process ID         : 46499
+# Current directory  : /home/muqtada/Documents/progleprot/fpga/basys3
+# Command line       : vivado -mode batch -source gen_bitstream4.tcl
+# Log file           : /home/muqtada/Documents/progleprot/fpga/basys3/vivado.log
+# Journal file       : /home/muqtada/Documents/progleprot/fpga/basys3/vivado.jou
+# Running On         : localhost.localdomain
+# Platform           : Ubuntu
+# Operating System   : Ubuntu 24.04.5 LTS
+# Processor Detail   : Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz
+# CPU Frequency      : 2944.540 MHz
+# CPU Physical cores : 2
+# CPU Logical cores  : 4
+# Host memory        : 24931 MB
+# Swap memory        : 0 MB
+# Total Virtual      : 24931 MB
+# Available Virtual  : 16765 MB
+#-----------------------------------------------------------
+source gen_bitstream4.tcl
+# open_project basys3_proto_emu/basys3_proto_emu.xpr
+INFO: [filemgmt 56-3] Default IP Output Path : Could not find the directory '/home/muqtada/Documents/progleprot/fpga/basys3/basys3_proto_emu/basys3_proto_emu.gen/sources_1'.
+Scanning sources...
+Finished scanning sources
+# open_run impl_1
+INFO: [Device 21-403] Loading part xc7a35tcpg236-1
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1491.488 ; gain = 0.000 ; free physical = 6396 ; free virtual = 15613
+INFO: [Netlist 29-17] Analyzing 8 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2024.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Read ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1549.332 ; gain = 0.000 ; free physical = 6093 ; free virtual = 15307
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Project 1-853] Binary constraint restore complete.
+INFO: [Designutils 20-5722] Start Reading Physical Databases.
+Reading placement.
+Read Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2151.488 ; gain = 0.000 ; free physical = 5808 ; free virtual = 15127
+Reading placer database...
+Read Device Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2151.488 ; gain = 0.000 ; free physical = 5808 ; free virtual = 15127
+Read PlaceDB: Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00 . Memory (MB): peak = 2151.488 ; gain = 0.000 ; free physical = 5808 ; free virtual = 15127
+Read PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2151.488 ; gain = 0.000 ; free physical = 5808 ; free virtual = 15127
+Reading routing.
+Read RouteStorage: Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00 . Memory (MB): peak = 2151.488 ; gain = 0.000 ; free physical = 5808 ; free virtual = 15127
+Read Physdb Files: Time (s): cpu = 00:00:00.03 ; elapsed = 00:00:00.02 . Memory (MB): peak = 2151.488 ; gain = 0.000 ; free physical = 5808 ; free virtual = 15127
+Restored from archive | CPU: 0.090000 secs | Memory: 1.117134 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:00.09 ; elapsed = 00:00:00.1 . Memory (MB): peak = 2151.488 ; gain = 5.938 ; free physical = 5808 ; free virtual = 15127
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2151.488 ; gain = 0.000 ; free physical = 5808 ; free virtual = 15127
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 8 instances were transformed.
+  IOBUF => IOBUF (IBUF, OBUFT): 8 instances
+
+open_run: Time (s): cpu = 00:00:16 ; elapsed = 00:00:17 . Memory (MB): peak = 2151.488 ; gain = 716.469 ; free physical = 5808 ; free virtual = 15127
+can't read "PROJECT_DIR": no such variable
+    while executing
+"write_bitstream -force $PROJECT_DIR/basys3_proto_emu.runs/impl_1/basys3_protocol_emu.bit"
+    (file "gen_bitstream4.tcl" line 3)
+INFO: [Common 17-206] Exiting Vivado at Mon Nov 23 16:33:23 2026...

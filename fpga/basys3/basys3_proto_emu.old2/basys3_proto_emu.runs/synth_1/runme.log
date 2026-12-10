@@ -1,0 +1,39 @@
+
+*** Running vivado
+    with args -log basys3_protocol_emu.vds -m64 -product Vivado -mode batch -messageDb vivado.pb -notrace -source basys3_protocol_emu.tcl
+
+
+****** Vivado v2024.2 (64-bit)
+  **** SW Build 5239630 on Fri Nov 08 22:34:34 MST 2024
+  **** IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+  **** SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+  **** Start of session at: Mon Nov 23 16:11:01 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source basys3_protocol_emu.tcl -notrace
+create_project: Time (s): cpu = 00:00:06 ; elapsed = 00:00:06 . Memory (MB): peak = 1397.727 ; gain = 0.027 ; free physical = 5543 ; free virtual = 14505
+Command: synth_design -top basys3_protocol_emu -part xc7a35tcpg236-1 -directive AreaOptimized_high -control_set_opt_threshold 1
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xc7a35t'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7a35t'
+INFO: [Device 21-403] Loading part xc7a35tcpg236-1
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 7 processes.
+INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
+INFO: [Synth 8-7075] Helper process launched with PID 38617
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:11 ; elapsed = 00:00:14 . Memory (MB): peak = 1908.121 ; gain = 426.832 ; free physical = 4908 ; free virtual = 13872
+---------------------------------------------------------------------------------
+ERROR: [Synth 8-10632] declarations are not allowed in an unnamed block [/home/muqtada/Documents/progleprot/rtl/prog_ram.v:39]
+INFO: [Synth 8-10285] module 'prog_ram' is ignored due to previous errors [/home/muqtada/Documents/progleprot/rtl/prog_ram.v:45]
+INFO: [Synth 8-9084] Verilog file '/home/muqtada/Documents/progleprot/rtl/prog_ram.v' ignored due to errors
+ERROR: [Synth 8-12188] Failed to read verilog '/home/muqtada/Documents/progleprot/rtl/prog_ram.v'
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:00:14 ; elapsed = 00:00:17 . Memory (MB): peak = 1979.059 ; gain = 497.770 ; free physical = 4835 ; free virtual = 13799
+---------------------------------------------------------------------------------
+RTL Elaboration failed
+INFO: [Common 17-83] Releasing license: Synthesis
+8 Infos, 0 Warnings, 0 Critical Warnings and 3 Errors encountered.
+synth_design failed
+ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details
+INFO: [Common 17-206] Exiting Vivado at Mon Nov 23 16:11:41 2026...

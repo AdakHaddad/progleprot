@@ -1,7 +1,7 @@
-# Protocol Emulator ASIC — Architecture Specification
+# Protocol Discovery + Emulator ASIC — Architecture Specification
 
 ## Overview
-A reprogrammable timing engine: tiny 16-bit CPU + 8 hardware timer/counter channels with NCO frequency synthesis, event system, and 8×8 pin crossbar. Firmware implements protocols; hardware guarantees cycle-accurate timing.
+A standalone **protocol discovery and emulation** chip: parametric inference blocks measure unknown digital links (timing, encoding, framing, pin roles) into a frozen 128-bit **model record** (`model-record.md`), and a model-to-config compiler turns that record into timer/pin/program settings for the 16-bit CPU + 8 hardware NCO/timer channels + 8×8 pin crossbar. Unknown protocols report their measured model rather than guessing.
 
 ## Block Diagram
 ```
@@ -135,10 +135,10 @@ IF (Fetch) → ID (Decode/RegRead) → EX (ALU/Addr) → WB (Writeback)
 ```
 f_out = (tuning_word × f_clk) / 2^24
 ```
-Examples @ 50MHz:
-- 115200 baud: tuning = 3,869,888 (0x3B01B0) → exact
-- 3,000,000 baud: tuning = 100,663,296 (0x6000000) → exact
-- 25 MHz SPI: tuning = 201,326,592 (0xC000000) → exact
+Computed by `scripts/nco_tuning.py` @ 50 MHz (`f_clk / 2^24 ≈ 2.980 Hz/LSB`):
+- 115200 baud: tuning = 38,655 (`0x0096FF`) → 115,200.88 Hz
+- 3,000,000 baud: tuning = 1,006,633 (`0x0F5C29`) → 3,000,000.12 Hz
+- 25 MHz SPI: tuning = 8,388,608 (`0x800000`) → 25,000,000.00 Hz (exact)
 
 ### CPU Interface (Memory-Mapped)
 | Address | Register | Access |

@@ -1,0 +1,557 @@
+
+*** Running vivado
+    with args -log basys3_protocol_emu.vds -m64 -product Vivado -mode batch -messageDb vivado.pb -notrace -source basys3_protocol_emu.tcl
+
+
+****** Vivado v2024.2 (64-bit)
+  **** SW Build 5239630 on Fri Nov 08 22:34:34 MST 2024
+  **** IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+  **** SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+  **** Start of session at: Mon Nov 23 16:19:14 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source basys3_protocol_emu.tcl -notrace
+create_project: Time (s): cpu = 00:00:06 ; elapsed = 00:00:07 . Memory (MB): peak = 1368.633 ; gain = 0.027 ; free physical = 5375 ; free virtual = 14410
+Command: synth_design -top basys3_protocol_emu -part xc7a35tcpg236-1 -directive AreaOptimized_high -control_set_opt_threshold 1
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xc7a35t'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7a35t'
+INFO: [Device 21-403] Loading part xc7a35tcpg236-1
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 7 processes.
+INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
+INFO: [Synth 8-7075] Helper process launched with PID 41606
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:10 ; elapsed = 00:00:12 . Memory (MB): peak = 1907.879 ; gain = 425.832 ; free physical = 4970 ; free virtual = 14025
+---------------------------------------------------------------------------------
+INFO: [Synth 8-6157] synthesizing module 'basys3_protocol_emu' [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:12]
+INFO: [Synth 8-6157] synthesizing module 'IOBUF' [/tools/Xilinx/Vivado/2024.2/scripts/rt/data/unisim_comp.v:80391]
+INFO: [Synth 8-6155] done synthesizing module 'IOBUF' (0#1) [/tools/Xilinx/Vivado/2024.2/scripts/rt/data/unisim_comp.v:80391]
+INFO: [Synth 8-6157] synthesizing module 'uart_rx' [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:263]
+	Parameter CLK_FREQ_HZ bound to: 50000000 - type: integer 
+	Parameter BAUD_RATE bound to: 115200 - type: integer 
+INFO: [Synth 8-155] case statement is not full and has no default [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:295]
+INFO: [Synth 8-6155] done synthesizing module 'uart_rx' (0#1) [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:263]
+INFO: [Synth 8-6157] synthesizing module 'uart_tx' [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:332]
+	Parameter CLK_FREQ_HZ bound to: 50000000 - type: integer 
+	Parameter BAUD_RATE bound to: 115200 - type: integer 
+INFO: [Synth 8-155] case statement is not full and has no default [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:360]
+INFO: [Synth 8-6155] done synthesizing module 'uart_tx' (0#1) [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:332]
+INFO: [Synth 8-155] case statement is not full and has no default [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:153]
+INFO: [Synth 8-155] case statement is not full and has no default [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:132]
+INFO: [Synth 8-6157] synthesizing module 'emu_top' [/home/muqtada/Documents/progleprot/rtl/emu_top.v:11]
+	Parameter NUM_PINS bound to: 8 - type: integer 
+	Parameter PROG_DEPTH bound to: 2048 - type: integer 
+	Parameter PROG_W bound to: 16 - type: integer 
+	Parameter ADDR_W bound to: 16 - type: integer 
+INFO: [Synth 8-6157] synthesizing module 'cpu_core' [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:13]
+	Parameter ADDR_W bound to: 16 - type: integer 
+	Parameter DATA_W bound to: 16 - type: integer 
+INFO: [Synth 8-155] case statement is not full and has no default [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:229]
+WARNING: [Synth 8-6090] variable 'wait_cycles' is written by both blocking and non-blocking assignments, entire logic could be removed [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:448]
+WARNING: [Synth 8-6090] variable 'wait_stall' is written by both blocking and non-blocking assignments, entire logic could be removed [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:449]
+INFO: [Synth 8-155] case statement is not full and has no default [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:516]
+INFO: [Synth 8-6155] done synthesizing module 'cpu_core' (0#1) [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:13]
+INFO: [Synth 8-155] case statement is not full and has no default [/home/muqtada/Documents/progleprot/rtl/emu_top.v:126]
+INFO: [Synth 8-6157] synthesizing module 'timer_coproc' [/home/muqtada/Documents/progleprot/rtl/timer_coproc.v:7]
+	Parameter NUM_TIMERS bound to: 8 - type: integer 
+INFO: [Synth 8-155] case statement is not full and has no default [/home/muqtada/Documents/progleprot/rtl/timer_coproc.v:91]
+INFO: [Synth 8-155] case statement is not full and has no default [/home/muqtada/Documents/progleprot/rtl/timer_coproc.v:122]
+INFO: [Synth 8-155] case statement is not full and has no default [/home/muqtada/Documents/progleprot/rtl/timer_coproc.v:122]
+INFO: [Synth 8-155] case statement is not full and has no default [/home/muqtada/Documents/progleprot/rtl/timer_coproc.v:122]
+INFO: [Synth 8-155] case statement is not full and has no default [/home/muqtada/Documents/progleprot/rtl/timer_coproc.v:122]
+INFO: [Synth 8-155] case statement is not full and has no default [/home/muqtada/Documents/progleprot/rtl/timer_coproc.v:122]
+INFO: [Synth 8-155] case statement is not full and has no default [/home/muqtada/Documents/progleprot/rtl/timer_coproc.v:122]
+INFO: [Synth 8-155] case statement is not full and has no default [/home/muqtada/Documents/progleprot/rtl/timer_coproc.v:122]
+INFO: [Synth 8-155] case statement is not full and has no default [/home/muqtada/Documents/progleprot/rtl/timer_coproc.v:122]
+INFO: [Synth 8-6155] done synthesizing module 'timer_coproc' (0#1) [/home/muqtada/Documents/progleprot/rtl/timer_coproc.v:7]
+INFO: [Synth 8-6157] synthesizing module 'pin_matrix' [/home/muqtada/Documents/progleprot/rtl/pin_matrix.v:15]
+	Parameter NUM_PINS bound to: 8 - type: integer 
+INFO: [Synth 8-226] default block is never used [/home/muqtada/Documents/progleprot/rtl/pin_matrix.v:132]
+INFO: [Synth 8-226] default block is never used [/home/muqtada/Documents/progleprot/rtl/pin_matrix.v:132]
+INFO: [Synth 8-226] default block is never used [/home/muqtada/Documents/progleprot/rtl/pin_matrix.v:132]
+INFO: [Synth 8-226] default block is never used [/home/muqtada/Documents/progleprot/rtl/pin_matrix.v:132]
+INFO: [Synth 8-226] default block is never used [/home/muqtada/Documents/progleprot/rtl/pin_matrix.v:132]
+INFO: [Synth 8-226] default block is never used [/home/muqtada/Documents/progleprot/rtl/pin_matrix.v:132]
+INFO: [Synth 8-226] default block is never used [/home/muqtada/Documents/progleprot/rtl/pin_matrix.v:132]
+INFO: [Synth 8-226] default block is never used [/home/muqtada/Documents/progleprot/rtl/pin_matrix.v:132]
+WARNING: [Synth 8-11581] system function call 'time' not supported [/home/muqtada/Documents/progleprot/rtl/pin_matrix.v:161]
+INFO: [Synth 8-251] t=1'b0 PIN_MATRIX PIN_SEL[2] CHANGED: pin_sel[2]=x [/home/muqtada/Documents/progleprot/rtl/pin_matrix.v:161]
+INFO: [Synth 8-6155] done synthesizing module 'pin_matrix' (0#1) [/home/muqtada/Documents/progleprot/rtl/pin_matrix.v:15]
+INFO: [Synth 8-6157] synthesizing module 'host_if' [/home/muqtada/Documents/progleprot/rtl/host_if.v:6]
+	Parameter ADDR_W bound to: 16 - type: integer 
+	Parameter DATA_W bound to: 16 - type: integer 
+INFO: [Synth 8-155] case statement is not full and has no default [/home/muqtada/Documents/progleprot/rtl/host_if.v:76]
+INFO: [Synth 8-6155] done synthesizing module 'host_if' (0#1) [/home/muqtada/Documents/progleprot/rtl/host_if.v:6]
+INFO: [Synth 8-6157] synthesizing module 'prog_ram' [/home/muqtada/Documents/progleprot/rtl/prog_ram.v:6]
+	Parameter DEPTH bound to: 2048 - type: integer 
+	Parameter WIDTH bound to: 16 - type: integer 
+	Parameter ADDR_W bound to: 11 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'prog_ram' (0#1) [/home/muqtada/Documents/progleprot/rtl/prog_ram.v:6]
+INFO: [Synth 8-6155] done synthesizing module 'emu_top' (0#1) [/home/muqtada/Documents/progleprot/rtl/emu_top.v:11]
+INFO: [Synth 8-6155] done synthesizing module 'basys3_protocol_emu' (0#1) [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:12]
+WARNING: [Synth 8-6014] Unused sequential element id_instr_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:277]
+WARNING: [Synth 8-6014] Unused sequential element id_pc_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:278]
+WARNING: [Synth 8-6014] Unused sequential element id_rs1_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:279]
+WARNING: [Synth 8-6014] Unused sequential element id_rs2_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:279]
+WARNING: [Synth 8-6014] Unused sequential element id_funct_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:280]
+WARNING: [Synth 8-6014] Unused sequential element id_imm8_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:280]
+WARNING: [Synth 8-6014] Unused sequential element id_imm12_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:280]
+WARNING: [Synth 8-6014] Unused sequential element id_off8_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:280]
+WARNING: [Synth 8-6014] Unused sequential element id_rs1_val_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:281]
+WARNING: [Synth 8-6014] Unused sequential element id_rs2_val_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:281]
+WARNING: [Synth 8-6014] Unused sequential element id_branch_taken_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:285]
+WARNING: [Synth 8-6014] Unused sequential element id_branch_target_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:285]
+WARNING: [Synth 8-6014] Unused sequential element id_is_jal_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:290]
+WARNING: [Synth 8-6014] Unused sequential element id_jal_rd_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:291]
+WARNING: [Synth 8-6014] Unused sequential element id_jal_target_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:292]
+WARNING: [Synth 8-6014] Unused sequential element wait_cycles_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:323]
+WARNING: [Synth 8-6014] Unused sequential element dec_rd_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:329]
+WARNING: [Synth 8-6014] Unused sequential element dec_rs1_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:330]
+WARNING: [Synth 8-6014] Unused sequential element dec_rs2_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:331]
+WARNING: [Synth 8-6014] Unused sequential element rs1_val_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:398]
+WARNING: [Synth 8-6014] Unused sequential element rs2_val_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:409]
+WARNING: [Synth 8-6014] Unused sequential element imm8_sext_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:523]
+WARNING: [Synth 8-6014] Unused sequential element ex_rs1_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:563]
+WARNING: [Synth 8-6014] Unused sequential element ex_rs2_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:563]
+WARNING: [Synth 8-6014] Unused sequential element ex_rs1_val_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:564]
+WARNING: [Synth 8-6014] Unused sequential element ex_rs2_val_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:564]
+WARNING: [Synth 8-6014] Unused sequential element ex_pc_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:565]
+WARNING: [Synth 8-6014] Unused sequential element ex_is_branch_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:567]
+WARNING: [Synth 8-6014] Unused sequential element ex_branch_target_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:568]
+WARNING: [Synth 8-6014] Unused sequential element ex_branch_taken_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:569]
+WARNING: [Synth 8-6014] Unused sequential element wb_is_jal_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:615]
+WARNING: [Synth 8-6014] Unused sequential element wb_jal_rd_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:616]
+WARNING: [Synth 8-6014] Unused sequential element write_data_reg was removed.  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:628]
+WARNING: [Synth 8-7137] Register wait_stall_reg in module cpu_core has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [/home/muqtada/Documents/progleprot/rtl/cpu_core.v:324]
+WARNING: [Synth 8-7137] Register regs_reg in module cpu_core has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code 
+WARNING: [Synth 8-4767] Trying to implement RAM 'regs_reg' in registers. Block RAM or DRAM implementation is not possible; see log for reasons.
+Reason is one or more of the following :
+	1: RAM is sensitive to asynchronous reset signal. this RTL style is not supported. 
+RAM "regs_reg" dissolved into registers
+WARNING: [Synth 8-3848] Net timer_pwm_out in module/entity emu_top does not have driver. [/home/muqtada/Documents/progleprot/rtl/emu_top.v:64]
+WARNING: [Synth 8-3848] Net cpu_host_rd_data in module/entity emu_top does not have driver. [/home/muqtada/Documents/progleprot/rtl/emu_top.v:54]
+WARNING: [Synth 8-6014] Unused sequential element host_wr_en_reg was removed.  [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:122]
+WARNING: [Synth 8-6014] Unused sequential element host_seq_start_reg was removed.  [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:125]
+WARNING: [Synth 8-6014] Unused sequential element host_seq_prog_len_reg was removed.  [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:126]
+WARNING: [Synth 8-7137] Register uart_cmd_reg in module basys3_protocol_emu has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:134]
+WARNING: [Synth 8-7137] Register uart_addr_reg in module basys3_protocol_emu has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:138]
+WARNING: [Synth 8-7137] Register uart_data_reg in module basys3_protocol_emu has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code  [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:146]
+WARNING: [Synth 8-3848] Net spi_cs_n in module/entity basys3_protocol_emu does not have driver. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:36]
+WARNING: [Synth 8-3848] Net spi_sck in module/entity basys3_protocol_emu does not have driver. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:37]
+WARNING: [Synth 8-3848] Net spi_mosi in module/entity basys3_protocol_emu does not have driver. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3_protocol_emu.v:38]
+WARNING: [Synth 8-7129] Port rst_n in module prog_ram is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cpu_pin_dir[7] in module pin_matrix is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cpu_pin_dir[6] in module pin_matrix is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cpu_pin_dir[5] in module pin_matrix is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cpu_pin_dir[4] in module pin_matrix is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cpu_pin_dir[3] in module pin_matrix is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cpu_pin_dir[2] in module pin_matrix is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cpu_pin_dir[1] in module pin_matrix is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cpu_pin_dir[0] in module pin_matrix is either unconnected or has no load
+WARNING: [Synth 8-7129] Port timer_pwm_out[7] in module pin_matrix is either unconnected or has no load
+WARNING: [Synth 8-7129] Port pin_fall[7] in module timer_coproc is either unconnected or has no load
+WARNING: [Synth 8-7129] Port pin_fall[6] in module timer_coproc is either unconnected or has no load
+WARNING: [Synth 8-7129] Port pin_fall[5] in module timer_coproc is either unconnected or has no load
+WARNING: [Synth 8-7129] Port pin_fall[4] in module timer_coproc is either unconnected or has no load
+WARNING: [Synth 8-7129] Port pin_fall[3] in module timer_coproc is either unconnected or has no load
+WARNING: [Synth 8-7129] Port pin_fall[2] in module timer_coproc is either unconnected or has no load
+WARNING: [Synth 8-7129] Port pin_fall[1] in module timer_coproc is either unconnected or has no load
+WARNING: [Synth 8-7129] Port pin_fall[0] in module timer_coproc is either unconnected or has no load
+WARNING: [Synth 8-7129] Port spi_cs_n in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port spi_sck in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port spi_mosi in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port jb[7] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port jb[6] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port jb[5] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port jb[4] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port jb[3] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port jb[2] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port jb[1] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port jb[0] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[15] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[14] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[13] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[12] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[11] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[10] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[9] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[8] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[7] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[6] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[5] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[4] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port spi_miso in module basys3_protocol_emu is either unconnected or has no load
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:00:14 ; elapsed = 00:00:16 . Memory (MB): peak = 2007.816 ; gain = 525.770 ; free physical = 4846 ; free virtual = 13902
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:15 ; elapsed = 00:00:17 . Memory (MB): peak = 2022.660 ; gain = 540.613 ; free physical = 4844 ; free virtual = 13900
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:15 ; elapsed = 00:00:17 . Memory (MB): peak = 2022.660 ; gain = 540.613 ; free physical = 4844 ; free virtual = 13900
+---------------------------------------------------------------------------------
+Netlist sorting complete. Time (s): cpu = 00:00:00.08 ; elapsed = 00:00:00.12 . Memory (MB): peak = 2028.598 ; gain = 0.000 ; free physical = 4837 ; free virtual = 13894
+INFO: [Netlist 29-17] Analyzing 8 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+
+Processing XDC Constraints
+Initializing timing engine
+Parsing XDC File [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc]
+WARNING: [Vivado 12-508] No pins matched 'basys3_protocol_emu/clk_50mhz_reg/Q'. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:79]
+CRITICAL WARNING: [Vivado 12-4739] create_clock:No valid object(s) found for '-objects [get_pins basys3_protocol_emu/clk_50mhz_reg/Q]'. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:79]
+Resolution: Check if the specified object(s) exists in the current design. If it does, ensure that the correct design hierarchy was specified for the object. If you are working with clocks, make sure create_clock was used to create the clock object before it is referenced.
+WARNING: [Vivado 12-627] No clocks matched 'clk_50mhz'. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:82]
+INFO: [Vivado 12-626] No clocks found. Please use 'create_clock' or 'create_generated_clock' command to create clocks. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:82]
+CRITICAL WARNING: [Vivado 12-4739] set_false_path:No valid object(s) found for '-to [get_clocks clk_50mhz]'. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:82]
+Resolution: Check if the specified object(s) exists in the current design. If it does, ensure that the correct design hierarchy was specified for the object. If you are working with clocks, make sure create_clock was used to create the clock object before it is referenced.
+WARNING: [Vivado 12-627] No clocks matched 'clk_50mhz'. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:83]
+INFO: [Vivado 12-626] No clocks found. Please use 'create_clock' or 'create_generated_clock' command to create clocks. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:83]
+CRITICAL WARNING: [Vivado 12-4739] set_false_path:No valid object(s) found for '-from [get_clocks clk_50mhz]'. [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc:83]
+Resolution: Check if the specified object(s) exists in the current design. If it does, ensure that the correct design hierarchy was specified for the object. If you are working with clocks, make sure create_clock was used to create the clock object before it is referenced.
+Finished Parsing XDC File [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc]
+INFO: [Project 1-236] Implementation specific constraints were found while reading constraint file [/home/muqtada/Documents/progleprot/fpga/basys3/basys3.xdc]. These constraints will be ignored for synthesis but will be used in implementation. Impacted constraints are listed in the file [.Xil/basys3_protocol_emu_propImpl.xdc].
+Resolution: To avoid this warning, move constraints listed in [.Xil/basys3_protocol_emu_propImpl.xdc] to another XDC file and exclude this new file from synthesis with the used_in_synthesis property (File Properties dialog in GUI) and re-run elaboration/synthesis.
+Completed Processing XDC Constraints
+
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2171.410 ; gain = 0.000 ; free physical = 5316 ; free virtual = 14389
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 8 instances were transformed.
+  IOBUF => IOBUF (IBUF, OBUFT): 8 instances
+
+Constraint Validation Runtime : Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00.02 . Memory (MB): peak = 2171.410 ; gain = 0.000 ; free physical = 5316 ; free virtual = 14389
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:27 ; elapsed = 00:00:29 . Memory (MB): peak = 2171.410 ; gain = 689.363 ; free physical = 5389 ; free virtual = 14462
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xc7a35tcpg236-1
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:27 ; elapsed = 00:00:29 . Memory (MB): peak = 2179.414 ; gain = 697.367 ; free physical = 5388 ; free virtual = 14461
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying 'set_property' XDC Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:27 ; elapsed = 00:00:29 . Memory (MB): peak = 2179.414 ; gain = 697.367 ; free physical = 5388 ; free virtual = 14461
+---------------------------------------------------------------------------------
+INFO: [Synth 8-802] inferred FSM for state register 'state_reg' in module 'uart_rx'
+INFO: [Synth 8-802] inferred FSM for state register 'state_reg' in module 'uart_tx'
+INFO: [Synth 8-802] inferred FSM for state register 'pipe_st_reg' in module 'cpu_core'
+INFO: [Synth 8-802] inferred FSM for state register 'st_reg' in module 'host_if'
+INFO: [Synth 8-802] inferred FSM for state register 'uart_state_reg' in module 'basys3_protocol_emu'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                  iSTATE |                              001 |                               00
+                 iSTATE0 |                              010 |                               01
+                 iSTATE1 |                              100 |                               10
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'state_reg' using encoding 'one-hot' in module 'uart_rx'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                  iSTATE |                                0 |                               00
+                 iSTATE0 |                                1 |                               01
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'state_reg' using encoding 'sequential' in module 'uart_tx'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                    S_IF |                            00010 |                              000
+                    S_ID |                            10000 |                              001
+                 S_STALL |                            01000 |                              100
+                    S_EX |                            00100 |                              010
+                    S_WB |                            00001 |                              011
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'pipe_st_reg' using encoding 'one-hot' in module 'cpu_core'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                  S_IDLE |                              001 |                               00
+                 S_SHIFT |                              010 |                               01
+               S_EXECUTE |                              100 |                               10
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'st_reg' using encoding 'one-hot' in module 'host_if'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                  iSTATE |                            00001 |                              000
+                 iSTATE0 |                            00010 |                              001
+                 iSTATE1 |                            00100 |                              010
+                 iSTATE2 |                            01000 |                              011
+                 iSTATE3 |                            10000 |                              100
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'uart_state_reg' using encoding 'one-hot' in module 'basys3_protocol_emu'
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:30 ; elapsed = 00:00:32 . Memory (MB): peak = 2179.414 ; gain = 697.367 ; free physical = 5408 ; free virtual = 14482
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input   16 Bit       Adders := 21    
+	   3 Input   16 Bit       Adders := 8     
+	   2 Input    9 Bit       Adders := 2     
+	   2 Input    7 Bit       Adders := 1     
+	   2 Input    4 Bit       Adders := 2     
++---Registers : 
+	               64 Bit    Registers := 1     
+	               32 Bit    Registers := 1     
+	               24 Bit    Registers := 8     
+	               16 Bit    Registers := 68    
+	               10 Bit    Registers := 1     
+	                9 Bit    Registers := 2     
+	                8 Bit    Registers := 28    
+	                7 Bit    Registers := 1     
+	                4 Bit    Registers := 15    
+	                2 Bit    Registers := 10    
+	                1 Bit    Registers := 37    
++---RAMs : 
+	              32K Bit	(2048 X 16 bit)          RAMs := 1     
++---Muxes : 
+	   2 Input   64 Bit        Muxes := 1     
+	   3 Input   64 Bit        Muxes := 1     
+	   2 Input   24 Bit        Muxes := 16    
+	   7 Input   24 Bit        Muxes := 8     
+	   2 Input   16 Bit        Muxes := 64    
+	   6 Input   16 Bit        Muxes := 1     
+	   4 Input   16 Bit        Muxes := 4     
+	   9 Input   16 Bit        Muxes := 1     
+	   8 Input   16 Bit        Muxes := 16    
+	   3 Input   16 Bit        Muxes := 1     
+	   5 Input   16 Bit        Muxes := 2     
+	   3 Input    9 Bit        Muxes := 1     
+	   2 Input    9 Bit        Muxes := 1     
+	   3 Input    8 Bit        Muxes := 1     
+	   2 Input    8 Bit        Muxes := 68    
+	   8 Input    8 Bit        Muxes := 17    
+	   7 Input    8 Bit        Muxes := 1     
+	   2 Input    7 Bit        Muxes := 1     
+	   3 Input    7 Bit        Muxes := 1     
+	   5 Input    5 Bit        Muxes := 1     
+	   2 Input    5 Bit        Muxes := 3     
+	   3 Input    4 Bit        Muxes := 1     
+	   2 Input    4 Bit        Muxes := 1     
+	   9 Input    4 Bit        Muxes := 4     
+	   3 Input    3 Bit        Muxes := 1     
+	   2 Input    3 Bit        Muxes := 1     
+	   2 Input    2 Bit        Muxes := 2     
+	   4 Input    2 Bit        Muxes := 2     
+	   3 Input    2 Bit        Muxes := 1     
+	   2 Input    1 Bit        Muxes := 229   
+	   3 Input    1 Bit        Muxes := 15    
+	   7 Input    1 Bit        Muxes := 38    
+	   6 Input    1 Bit        Muxes := 1     
+	  10 Input    1 Bit        Muxes := 1     
+	   8 Input    1 Bit        Muxes := 40    
+	   4 Input    1 Bit        Muxes := 6     
+	   5 Input    1 Bit        Muxes := 1     
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 90 (col length:60)
+BRAMs: 100 (col length: RAMB18 60 RAMB36 30)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-7080] Parallel synthesis criteria is not met
+WARNING: [Synth 8-7129] Port cpu_pin_dir[7] in module pin_matrix is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cpu_pin_dir[6] in module pin_matrix is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cpu_pin_dir[5] in module pin_matrix is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cpu_pin_dir[4] in module pin_matrix is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cpu_pin_dir[3] in module pin_matrix is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cpu_pin_dir[2] in module pin_matrix is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cpu_pin_dir[1] in module pin_matrix is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cpu_pin_dir[0] in module pin_matrix is either unconnected or has no load
+WARNING: [Synth 8-7129] Port timer_pwm_out[7] in module pin_matrix is either unconnected or has no load
+WARNING: [Synth 8-7129] Port pin_fall[7] in module timer_coproc is either unconnected or has no load
+WARNING: [Synth 8-7129] Port pin_fall[6] in module timer_coproc is either unconnected or has no load
+WARNING: [Synth 8-7129] Port pin_fall[5] in module timer_coproc is either unconnected or has no load
+WARNING: [Synth 8-7129] Port pin_fall[4] in module timer_coproc is either unconnected or has no load
+WARNING: [Synth 8-7129] Port pin_fall[3] in module timer_coproc is either unconnected or has no load
+WARNING: [Synth 8-7129] Port pin_fall[2] in module timer_coproc is either unconnected or has no load
+WARNING: [Synth 8-7129] Port pin_fall[1] in module timer_coproc is either unconnected or has no load
+WARNING: [Synth 8-7129] Port pin_fall[0] in module timer_coproc is either unconnected or has no load
+WARNING: [Synth 8-7129] Port spi_cs_n in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port spi_sck in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port spi_mosi in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port jb[7] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port jb[6] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port jb[5] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port jb[4] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port jb[3] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port jb[2] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port jb[1] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port jb[0] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[15] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[14] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[13] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[12] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[11] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[10] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[9] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[8] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[7] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[6] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[5] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port sw[4] in module basys3_protocol_emu is either unconnected or has no load
+WARNING: [Synth 8-7129] Port spi_miso in module basys3_protocol_emu is either unconnected or has no load
+---------------------------------------------------------------------------------
+Start Pre Area Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Iterative Area Optimization
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-3332] Sequential element (u_uart_tx/FSM_sequential_state_reg) is unused and will be removed from module basys3_protocol_emu.
+WARNING: [Synth 8-3332] Sequential element (u_uart_rx/FSM_onehot_state_reg[2]) is unused and will be removed from module basys3_protocol_emu.
+WARNING: [Synth 8-3332] Sequential element (u_uart_rx/FSM_onehot_state_reg[1]) is unused and will be removed from module basys3_protocol_emu.
+WARNING: [Synth 8-3332] Sequential element (u_uart_rx/FSM_onehot_state_reg[0]) is unused and will be removed from module basys3_protocol_emu.
+WARNING: [Synth 8-3332] Sequential element (u_emu_top/u_cpu/FSM_onehot_pipe_st_reg[4]) is unused and will be removed from module basys3_protocol_emu.
+WARNING: [Synth 8-3332] Sequential element (u_emu_top/u_cpu/FSM_onehot_pipe_st_reg[3]) is unused and will be removed from module basys3_protocol_emu.
+WARNING: [Synth 8-3332] Sequential element (u_emu_top/u_cpu/FSM_onehot_pipe_st_reg[2]) is unused and will be removed from module basys3_protocol_emu.
+WARNING: [Synth 8-3332] Sequential element (u_emu_top/u_cpu/FSM_onehot_pipe_st_reg[1]) is unused and will be removed from module basys3_protocol_emu.
+WARNING: [Synth 8-3332] Sequential element (u_emu_top/u_cpu/FSM_onehot_pipe_st_reg[0]) is unused and will be removed from module basys3_protocol_emu.
+WARNING: [Synth 8-3332] Sequential element (u_emu_top/u_host_if/FSM_onehot_st_reg[2]) is unused and will be removed from module basys3_protocol_emu.
+WARNING: [Synth 8-3332] Sequential element (u_emu_top/u_host_if/FSM_onehot_st_reg[1]) is unused and will be removed from module basys3_protocol_emu.
+WARNING: [Synth 8-3332] Sequential element (u_emu_top/u_host_if/FSM_onehot_st_reg[0]) is unused and will be removed from module basys3_protocol_emu.
+WARNING: [Synth 8-3332] Sequential element (FSM_onehot_uart_state_reg[4]) is unused and will be removed from module basys3_protocol_emu.
+WARNING: [Synth 8-3332] Sequential element (FSM_onehot_uart_state_reg[3]) is unused and will be removed from module basys3_protocol_emu.
+WARNING: [Synth 8-3332] Sequential element (FSM_onehot_uart_state_reg[2]) is unused and will be removed from module basys3_protocol_emu.
+WARNING: [Synth 8-3332] Sequential element (FSM_onehot_uart_state_reg[1]) is unused and will be removed from module basys3_protocol_emu.
+WARNING: [Synth 8-3332] Sequential element (FSM_onehot_uart_state_reg[0]) is unused and will be removed from module basys3_protocol_emu.
+WARNING: [Synth 8-3332] Sequential element (u_emu_top/u_cpu/wait_stall_reg_LDC) is unused and will be removed from module basys3_protocol_emu.
+WARNING: [Synth 8-3332] Sequential element (u_emu_top/u_cpu/wait_stall_reg_C) is unused and will be removed from module basys3_protocol_emu.
+WARNING: [Synth 8-3332] Sequential element (u_emu_top/u_cpu/wait_stall_reg_P) is unused and will be removed from module basys3_protocol_emu.
+---------------------------------------------------------------------------------
+Start Post Area Optimization : Time (s): cpu = 00:00:39 ; elapsed = 00:00:42 . Memory (MB): peak = 2179.414 ; gain = 697.367 ; free physical = 5372 ; free virtual = 14459
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:39 ; elapsed = 00:00:42 . Memory (MB): peak = 2179.414 ; gain = 697.367 ; free physical = 5372 ; free virtual = 14459
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying XDC Timing Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:48 ; elapsed = 00:00:51 . Memory (MB): peak = 2193.414 ; gain = 711.367 ; free physical = 5172 ; free virtual = 14266
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:00:48 ; elapsed = 00:00:51 . Memory (MB): peak = 2193.414 ; gain = 711.367 ; free physical = 5172 ; free virtual = 14266
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:00:48 ; elapsed = 00:00:51 . Memory (MB): peak = 2203.430 ; gain = 721.383 ; free physical = 5164 ; free virtual = 14258
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:00:54 ; elapsed = 00:00:57 . Memory (MB): peak = 2371.242 ; gain = 889.195 ; free physical = 5144 ; free virtual = 14239
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:00:54 ; elapsed = 00:00:57 . Memory (MB): peak = 2371.242 ; gain = 889.195 ; free physical = 5144 ; free virtual = 14239
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Rebuilding User Hierarchy
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:54 ; elapsed = 00:00:57 . Memory (MB): peak = 2371.242 ; gain = 889.195 ; free physical = 5144 ; free virtual = 14239
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Ports
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Ports : Time (s): cpu = 00:00:54 ; elapsed = 00:00:57 . Memory (MB): peak = 2371.242 ; gain = 889.195 ; free physical = 5144 ; free virtual = 14239
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:54 ; elapsed = 00:00:57 . Memory (MB): peak = 2371.242 ; gain = 889.195 ; free physical = 5144 ; free virtual = 14239
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Nets
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Nets : Time (s): cpu = 00:00:54 ; elapsed = 00:00:57 . Memory (MB): peak = 2371.242 ; gain = 889.195 ; free physical = 5144 ; free virtual = 14239
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+Report BlackBoxes: 
++-+--------------+----------+
+| |BlackBox name |Instances |
++-+--------------+----------+
++-+--------------+----------+
+
+Report Cell Usage: 
++------+------+------+
+|      |Cell  |Count |
++------+------+------+
+|1     |IOBUF |     8|
+|2     |OBUF  |    17|
+|3     |OBUFT |     3|
++------+------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:00:54 ; elapsed = 00:00:57 . Memory (MB): peak = 2371.242 ; gain = 889.195 ; free physical = 5144 ; free virtual = 14239
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 62 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:49 ; elapsed = 00:00:52 . Memory (MB): peak = 2371.242 ; gain = 740.445 ; free physical = 5150 ; free virtual = 14245
+Synthesis Optimization Complete : Time (s): cpu = 00:00:54 ; elapsed = 00:00:57 . Memory (MB): peak = 2371.250 ; gain = 889.195 ; free physical = 5150 ; free virtual = 14245
+INFO: [Project 1-571] Translating synthesized netlist
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2371.250 ; gain = 0.000 ; free physical = 5150 ; free virtual = 14245
+INFO: [Netlist 29-17] Analyzing 8 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2371.250 ; gain = 0.000 ; free physical = 5165 ; free virtual = 14241
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 8 instances were transformed.
+  IOBUF => IOBUF (IBUF, OBUFT): 8 instances
+
+Synth Design complete | Checksum: 6b10822b
+INFO: [Common 17-83] Releasing license: Synthesis
+75 Infos, 157 Warnings, 3 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:01:10 ; elapsed = 00:01:08 . Memory (MB): peak = 2371.250 ; gain = 1002.617 ; free physical = 5160 ; free virtual = 14237
+INFO: [Common 17-2834] synth_design peak Physical Memory [PSS] (MB): overall = 1601.337; main = 1575.507; forked = 265.064
+INFO: [Common 17-2834] synth_design peak Virtual Memory [VSS] (MB): overall = 3096.434; main = 2371.246; forked = 917.016
+INFO: [runtcl-6] Synthesis results are not added to the cache due to CRITICAL_WARNING
+Write ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2395.254 ; gain = 0.000 ; free physical = 5133 ; free virtual = 14209
+INFO: [Common 17-1381] The checkpoint '/home/muqtada/Documents/progleprot/fpga/basys3/basys3_proto_emu/basys3_proto_emu.runs/synth_1/basys3_protocol_emu.dcp' has been generated.
+INFO: [Vivado 12-24828] Executing command : report_utilization -file basys3_protocol_emu_utilization_synth.rpt -pb basys3_protocol_emu_utilization_synth.pb
+INFO: [Common 17-206] Exiting Vivado at Mon Nov 23 16:20:36 2026...
