@@ -76,7 +76,9 @@ module host_if #(
             case (st)
                 S_IDLE: begin
                     if (cs_fall) begin
+`ifndef SYNTHESIS
                         $display("t=%0t [HOST_IF] CS_FALL -> S_SHIFT", $time);
+`endif
                         bit_cnt <= 7'd0;
                         shift_reg <= 64'd0;
                         st <= S_SHIFT;
@@ -89,14 +91,18 @@ module host_if #(
                         shift_reg = {shift_reg[62:0], spi_mosi};
                         bit_cnt = bit_cnt + 1'b1;
                         if (bit_cnt <= 8) begin
+`ifndef SYNTHESIS
                             $display("t=%0t [HOST_IF] SHIFT bit_cnt=%d mosi=%b shift_reg=%h", $time, bit_cnt, spi_mosi, shift_reg);
+`endif
                         end
                         if (bit_cnt == 7'd64) begin
                             // All 64 bits received
                             cmd   = shift_reg[15:8];
                             addr  = shift_reg[31:16];
                             data  = shift_reg[63:32];
+`ifndef SYNTHESIS
                             $display("t=%0t [HOST_IF] CMD complete: shift_reg=%h cmd=%h addr=%h data=%h", $time, shift_reg, shift_reg[15:8], shift_reg[31:16], shift_reg[63:32]);
+`endif
                             write_phase <= 2'd0;
                             st <= S_EXECUTE;
                         end
@@ -107,7 +113,9 @@ module host_if #(
                 end
 
                 S_EXECUTE: begin
+`ifndef SYNTHESIS
                     $display("t=%0t [HOST_IF] S_EXECUTE: cmd=%h addr=%h data=%h write_phase=%d cs_rise=%b", $time, cmd, addr, data, write_phase, cs_rise);
+`endif
                     case (cmd)
                         CMD_WRITE: begin
                             if (DATA_W == 16) begin
