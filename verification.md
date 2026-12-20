@@ -1,6 +1,20 @@
-# Verification Results — Protocol Emulator ASIC
+# Verification Results — Protocol Discovery + Emulator ASIC
 
-## Test Status Summary (All Passing ✅)
+## Discovery & Hardcaml Verification Status (2026-12-20)
+
+| Suite / Command | Description | Result |
+|---|---|---|
+| `make demo` | Closed-loop `emu_top + disc_top` -> 8×16-bit Model Record -> `scripts/model_to_config.py` | ✅ PASS (`MR[0..7]=9f00 0064 0000 0070 0800 0110 0000 0300`, `Timer0 tuning_word=0x028F5C`) |
+| `make disc` | `tb_disc_a1_a2`, `tb_disc_a3`, `tb_c4_closed_loop` (Hardcaml-generated RTL in `iverilog`) | ✅ PASS |
+| `make stress` | 10-variant jitter/glitch/hold-out suite (UART 8N1/9N2/7E1/8O2/MSB, SPI M0–M3, ambiguous tie) | ✅ PASS (`0 silent-wrong`; tie reports `unk=1 amb_clk=1 amb=0x05 conf=2`) |
+| `make hc_test` | Hardcaml-native `dune runtest` (65,536-input `log_bucket`, `edge_interval`, `async_framer`, `clock_infer`, `pin_role_infer`) | ✅ PASS |
+| `make nco_test` | `nco_tuning.py`, `ref/model_record.py`, `ref/trace_gen.py`, `scripts/model_to_config.py` | ✅ PASS (all 10 NCO presets `<= 1.49 Hz`) |
+| `make mutate` | M1 mutation testing (`scripts/mutate.py --suite m1`) | ✅ RUN (`12/17` killed = `70.6%`; `histogram` `2/2`, `peak_detect` `7/7`, `edge_interval` `3/8` — 5 reset-branch mutants survived) |
+| `make tt_sim` | `tt_um_protocol_emu` + `emu_top_ihp` + `RM_IHPSG13_1P_1024x16_c2_bm_bist` | ✅ PASS (`uio_oe=0x78 disc_valid=1`) |
+| `make formal` | SymbiYosys `formal/histogram.sby` & `formal/pin_matrix.sby` | ⏳ Scaffolded (requires `sby` installed) |
+| TT GitHub Actions (`gds.yaml`, `docs.yaml`, `test.yaml`) | Full `ihp-sg13cmos5l` GDS build, Precheck, Gate-Level sim, Viewer, Docs, and cocotb RTL test | ✅ ALL PASS (`20,957` synth cells, `3,857` flops, `40.32%` util, `fmax=75.08 MHz` slow / `118.63 MHz` typ, `0` DRC/LVS/antenna, `16.11 mW`) |
+
+## Legacy Emulator Test Status Summary (All Passing ✅)
 
 | Test | Description | Status |
 |------|-------------|--------|
@@ -75,7 +89,7 @@ vvp sim_wait_wait.vvp
 
 | Issue | Impact | Workaround |
 |-------|--------|------------|
-| WAIT instruction uses cycle counting in EX, not timer hardware | Less precise than WAITE | Use WAITE for timer-based waits |
+| `WAIT N` stalls for `N` cycles | Deterministic 20 ns/cycle @ 50 MHz (no drift) | Use `WAITE` when syncing to external edges or NCO events |
 | No LOAD/STORE instructions yet (opcode 0xC) | Memory access via peripheral addresses | Memory-mapped I/O works for all peripherals |
 | Branch offset limited to 8-bit (-128 to +127 instructions) | Limited jump range | Use JALR for far jumps |
 | Synthesis infers prog_ram as distributed RAM without block attribute | Large area, slow synthesis | Added `(* ram_style = "block" *)` |

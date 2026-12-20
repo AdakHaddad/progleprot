@@ -12,7 +12,7 @@ RTL = rtl/edge_interval.v rtl/histogram.v rtl/log_bucket.v rtl/peak_detect.v \
       rtl/pdis_sequencer.v rtl/sequencer_compiler.v rtl/prog_rom.v rtl/m6_top.v \
       rtl/ps2_detect.v rtl/can_detect.v
 
-.PHONY: all sim sweep m1 m2 m3 m4 m5 m6 ps2 clean disc mutate hc_test nco_test demo tt_sim
+.PHONY: all sim sweep m1 m2 m3 m4 m5 m6 ps2 clean disc mutate hc_test nco_test demo tt_sim stress formal
 
 all: m1 m2 m3 m4 m5 m6
 
@@ -136,6 +136,12 @@ nco_test:
 
 demo:
 	python3 scripts/run_demo.py
+
+stress:
+	python3 scripts/stress_test.py
+
+formal:
+	cd formal && sby -f histogram.sby && sby -f pin_matrix.sby
 
 tt_sim:
 	$(IVERILOG) -DFUNCTIONAL -Irtl -o /tmp/tb_tt_ihp.vvp sim/tb_tt_ihp.v rtl/tt_um_protocol_emu.v rtl/emu_top_ihp.v rtl/cpu_core.v rtl/timer_coproc.v rtl/pin_matrix.v rtl/host_if.v rtl/prog_ram_ihp.v RM_IHPSG13_1P_1024x16_c2_bm_bist.v ihp_extracted/IHP-Open-PDK-main/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_1P_core_behavioral_bm_bist.v rtl/disc_top.v rtl/histogram.v rtl/peak_detect.v rtl/gen/edge_interval.v rtl/gen/log_bucket.v rtl/gen/async_framer.v rtl/gen/clock_infer.v rtl/gen/pin_role_infer.v && $(VVP) /tmp/tb_tt_ihp.vvp

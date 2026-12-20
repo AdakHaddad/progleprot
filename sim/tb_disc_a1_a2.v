@@ -101,6 +101,16 @@ module tb_disc_a1_a2;
         rst_n = 1;
         #1;
         rst_n = 0;
+        #1;
+        // Verify async reset outputs immediately
+        if (af_valid !== 1'b0 || af_data !== 16'd0 || af_err !== 1'b0 || af_ok_cnt !== 8'd0 || af_err_cnt !== 8'd0) begin
+            $display("FAIL A1 reset outputs: v=%b d=0x%04x e=%b ok=%0d err=%0d", af_valid, af_data, af_err, af_ok_cnt, af_err_cnt);
+            errors = errors + 1;
+        end
+        if (ci_done !== 1'b0 || ci_valid !== 1'b0 || ci_clk_pin !== 3'd0 || ci_sample_edge !== 1'b0 || ci_active !== 8'd0) begin
+            $display("FAIL A2 reset outputs: d=%b v=%b clk=%0d edge=%b act=0x%02x", ci_done, ci_valid, ci_clk_pin, ci_sample_edge, ci_active);
+            errors = errors + 1;
+        end
         repeat (2) @(posedge clk);
         rst_n = 1;
         repeat (5) @(posedge clk);

@@ -1,66 +1,45 @@
-# Protocol Discovery Core
+# Protocol Discovery + Emulator
 
 ## How it works
 
-The Protocol Discovery Core automatically detects and identifies unknown serial protocols on up to 8 input pins. It combines:
+This chip figures out unknown digital protocols on up to 8 input pins and configures its built-in emulator engine to speak them without hand-written firmware:
 
-1. **Histogram-based timing analysis** — Measures edge intervals across all pins, builds log-spaced histograms, and finds peak bucket to estimate baud/clock rates
-2. **Encoding layer** — Decodes NRZ, NRZI, Manchester, and bit-stuffed signals (CAN/USB) before protocol detection
-3. **Protocol-specific detectors** — UART (auto-baud + framing), SPI (role discovery + CPOL/CPHA), I²C (START/STOP + addr+ACK), PS/2, CAN, USB LS
-4. **Fingerprint matching** — Compares detected frame patterns against ROM library of known protocol signatures
-5. **Pin-role discovery** — Auto-assigns CLK/DATA/CS/TX/RX/SDA/SCL roles via cross-correlation and signal pattern analysis
-6. **Ranked output** — Emits prioritized protocol hypotheses with confidence scores (never a single silent guess)
-7. **Sequencer compiler + replay** — Compiles top hypothesis into a PIO-inspired program and replays it on output pins for closed-loop verification
+1. **Histogram-based timing analysis (`M1`)** — `edge_interval` → `log_bucket` → `histogram` → `peak_detect` measures edge intervals and finds dominant bit/clock periods (Hardcaml-generated Verilog in `rtl/gen/`).
+2. **Generic async framer (`A1`)** — Runtime-configurable word length (`1..16` bits), parity (`none/even/odd`), stop bits (`1/2`), and bit order (`LSB/MSB-first`) with glitch rejection.
+3. **Clock-pin & sample-edge inference (`A2`)** — Scans all 8 pins to find the clock pin and sample edge, flagging ties rather than guessing.
+4. **Pin-role discovery & 128-bit Model Record (`A3`)** — Assembles timing, framing, pin roles (`clk`, `tx/mosi`, `rx/miso`, `sel`), confidence, and ambiguity flags into the frozen 8 × 16-bit G0 Model Record (`model-record.md`).
+5. **Model-to-config compiler (`C3`) & Emulator (`emu_top`)** — Converts the Model Record into 24-bit NCO `timer_coproc` and 8×8 `pin_matrix` settings for the 16-bit CPU.
 
-All logic is purely synchronous (single clock domain), no CPU, FSMs + ROM only. Target: IHP 130nm CMOS5L via Tiny Tapeout 8x4 tiles.
+For Tiny Tapeout (`ihp-sg13cmos5l`, 8×4 tiles, 50 MHz), `src/project.v` instantiates `tt_um_protocol_emu` wrapping `emu_top` with synthesizable `prog_ram` (`128 × 16`-bit). Unknown protocols report their measured model and ambiguity flags — never a silent guess.
 
 ## How to test
 
 ```bash
-# Run all simulation tests (M1-M6 + PS/2)
-make test_all
-
-# Individual milestones
-make m1   # Histogram/peak detect
-make m2   # UART auto-baud + framing
-make m3   # SPI + I2C detection
-make m4   # Fingerprint matching
-make m5   # Pin-role discovery
-make m6   # Full closed-loop
-make ps2  # PS/2 detector
-
-# Parameter sweep
-make sweep
+make demo      # End-to-end discovery -> Model Record -> config compiler (simulation)
+make disc      # A1/A2/A3 + C4 closed-loop discovery testbenches
+make stress    # 10-variant jitter/glitch/hold-out suite (0 silent-wrong)
+make hc_test   # Hardcaml-native tests (dune runtest)
+make nco_test  # NCO tuning-word, reference model, and compiler self-tests
+make mutate    # M1 mutation testing
 ```
 
 ## External hardware
 
-- **Target**: Tiny Tapeout IHP 130nm shuttle (March 2027)
-- **FPGA prototype**: Basys3 (Artix-7) for hardware-in-the-loop testing
-- **Test signals**: USB-UART adapter, SPI flash, I²C sensor, PS/2 keyboard, CAN transceiver
-- **IO**: 8 input pins (monitored protocols) + bidirectional control/status on uio
+- **Target:** Tiny Tapeout IHP 130nm CMOS5L (`8x4` tiles, 50 MHz)
+- **FPGA demo:** Digilent Basys3 (Artix-7) via `fpga/basys3/build_vivado.tcl` and USB-UART `CMD 0x03` readout (`ADDR = 0x0008..0x000F`)
+- **Test signals:** USB-UART adapter, SPI flash, I²C sensor, and unknown devices
 
-## Pinout (TT 8x4 tiles)
+## Pinout (`info.yaml`)
 
 | Pin | Function |
 |-----|----------|
-| ui[7:0] | 8 protocol signal inputs |
-| uo[7:0] | Status: list_done, ambiguous, result_valid, replay_done, replay_error, scan_done, idle |
-| uio[7:0] | In: clear, scan_start, replay_start, enc_mode[1:0], stuff_after[2:0] / Out: proto_id[3:0], rank[3:0] |
-
-## Area Budget
-
-- **Estimated**: ~20K cells (37% margin under 32K)
-- **M7 Synthesis**: 6,649 cells (Yosys generic gates)
-
-## Protocols Supported
-
-| Protocol | Encoding | Status |
-|----------|----------|--------|
-| UART | NRZ + framing | ✅ M2 |
-| SPI | Clocked (role + mode) | ✅ M3 |
-| I²C | Open-drain START/STOP | ✅ M3 |
-| PS/2 | Clocked + parity | ✅ M8 |
-| CAN | NRZ + stuffing + CRC-15 | ✅ M8 |
-| USB Low-Speed | NRZI + stuffing + CRC | ✅ M8 |
-| 10BASE-T | Manchester | Stretch (M10) |
+| `ui[7:0]` | `PIN0`..`PIN7` (8 protocol inputs) |
+| `uo[7:0]` | `PIN0_OUT`..`PIN7_OUT` (8 protocol outputs when OE=1) |
+| `uio[0]` | `SPI_SCK` (in) |
+| `uio[1]` | `SPI_MOSI` (in) |
+| `uio[2]` | `SPI_CS_N` (in) |
+| `uio[3]` | `SPI_MISO` (out) |
+| `uio[4]` | `STATUS_RUN` (out: `cpu_running`) |
+| `uio[5]` | `STATUS_ERR` (out: `cpu_error`) |
+| `uio[6]` | `DISC_VALID` (out: discovery Model Record valid) |
+| `uio[7]` | `RESERVED` |

@@ -40,7 +40,27 @@ SUITES = {
             "rtl/histogram.v",
             "rtl/peak_detect.v",
         ],
-    }
+    },
+    "edge_rst": {
+        "tb": "sim/tb_edge_interval_rst.v",
+        "srcs": [
+            "rtl/edge_interval.v",
+        ],
+        "targets": [
+            "rtl/edge_interval.v",
+        ],
+    },
+    "a1_a2": {
+        "tb": "sim/tb_disc_a1_a2.v",
+        "srcs": [
+            "rtl/gen/async_framer.v",
+            "rtl/gen/clock_infer.v",
+        ],
+        "targets": [
+            "rtl/gen/async_framer.v",
+            "rtl/gen/clock_infer.v",
+        ],
+    },
 }
 
 

@@ -1,0 +1,14 @@
+[options]
+mode bmc
+depth 20
+
+[engines]
+smtbmc
+
+[script]
+read -formal -sv histogram.v histogram_props.sv
+prep -top histogram_props
+
+[files]
+../rtl/histogram.v
+histogram_props.sv
