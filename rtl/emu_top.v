@@ -213,6 +213,9 @@ module emu_top #(
         .host_state(host_state)
     );
 
+    // Host read data (status)
+    assign cpu_host_rd_data = {14'd0, host_state};
+
     // ------------------------------------------------------------------------
     // Program Memory (using prog_ram module with block RAM inference)
     // ------------------------------------------------------------------------

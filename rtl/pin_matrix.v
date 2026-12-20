@@ -136,35 +136,36 @@ module pin_matrix #(
     end
 
     // Combinational output mux
+    integer i_comb;
     always @(*) begin
         pin_out = {NUM_PINS{1'b0}};
         pin_oe  = {NUM_PINS{1'b0}};
 
-        for (i = 0; i < NUM_PINS; i = i + 1) begin
-            if (pin_dir[i]) begin // Output mode
-                pin_oe[i] = 1'b1;
-                case (pin_sel[i])
-                    4'h0: pin_out[i] = cpu_pin_out[i];       // CPU
-                    4'h1: pin_out[i] = timer_nco_clk[0];     // Timer0 NCO
-                    4'h2: pin_out[i] = timer_nco_clk[1];     // Timer1 NCO
-                    4'h3: pin_out[i] = timer_nco_clk[2];     // Timer2 NCO
-                    4'h4: pin_out[i] = timer_nco_clk[3];     // Timer3 NCO
-                    4'h5: pin_out[i] = timer_nco_clk[4];     // Timer4 NCO
-                    4'h6: pin_out[i] = timer_nco_clk[5];     // Timer5 NCO
-                    4'h7: pin_out[i] = timer_nco_clk[6];     // Timer6 NCO
-                    4'h8: pin_out[i] = timer_nco_clk[7];     // Timer7 NCO
-                    4'h9: pin_out[i] = timer_pwm_out[0];     // Timer0 PWM
-                    4'hA: pin_out[i] = timer_pwm_out[1];     // Timer1 PWM
-                    4'hB: pin_out[i] = timer_pwm_out[2];     // Timer2 PWM
-                    4'hC: pin_out[i] = timer_pwm_out[3];     // Timer3 PWM
-                    4'hD: pin_out[i] = timer_pwm_out[4];     // Timer4 PWM
-                    4'hE: pin_out[i] = timer_pwm_out[5];     // Timer5 PWM
-                    4'hF: pin_out[i] = timer_pwm_out[6];     // Timer6 PWM
-                    default: pin_out[i] = 1'b0;
+        for (i_comb = 0; i_comb < NUM_PINS; i_comb = i_comb + 1) begin
+            if (pin_dir[i_comb]) begin // Output mode
+                pin_oe[i_comb] = 1'b1;
+                case (pin_sel[i_comb])
+                    4'h0: pin_out[i_comb] = cpu_pin_out[i_comb];       // CPU
+                    4'h1: pin_out[i_comb] = timer_nco_clk[0];     // Timer0 NCO
+                    4'h2: pin_out[i_comb] = timer_nco_clk[1];     // Timer1 NCO
+                    4'h3: pin_out[i_comb] = timer_nco_clk[2];     // Timer2 NCO
+                    4'h4: pin_out[i_comb] = timer_nco_clk[3];     // Timer3 NCO
+                    4'h5: pin_out[i_comb] = timer_nco_clk[4];     // Timer4 NCO
+                    4'h6: pin_out[i_comb] = timer_nco_clk[5];     // Timer5 NCO
+                    4'h7: pin_out[i_comb] = timer_nco_clk[6];     // Timer6 NCO
+                    4'h8: pin_out[i_comb] = timer_nco_clk[7];     // Timer7 NCO
+                    4'h9: pin_out[i_comb] = timer_pwm_out[0];     // Timer0 PWM
+                    4'hA: pin_out[i_comb] = timer_pwm_out[1];     // Timer1 PWM
+                    4'hB: pin_out[i_comb] = timer_pwm_out[2];     // Timer2 PWM
+                    4'hC: pin_out[i_comb] = timer_pwm_out[3];     // Timer3 PWM
+                    4'hD: pin_out[i_comb] = timer_pwm_out[4];     // Timer4 PWM
+                    4'hE: pin_out[i_comb] = timer_pwm_out[5];     // Timer5 PWM
+                    4'hF: pin_out[i_comb] = timer_pwm_out[6];     // Timer6 PWM
+                    default: pin_out[i_comb] = 1'b0;
                 endcase
             end else begin // Input mode
-                pin_oe[i] = 1'b0;
-                pin_out[i] = 1'b0;
+                pin_oe[i_comb] = 1'b0;
+                pin_out[i_comb] = 1'b0;
             end
         end
         
