@@ -22,6 +22,8 @@ Competition rule: entrants must describe AI usage in the write-up. Append an ent
 | 2026-12-20 | A1/A2 reset checks, Stretch A5 CRC ref model, submission draft | Antigravity | sim/tb_disc_a1_a2.v, ref/crc_ref.py, docs/submission.md | (pending human review) | crc_ref passes standard CRC-8/16 vectors & CRC-15-CAN inference; a1_a2 mutation rose 1/12 -> 3/12 |
 | 2026-12-20 | Record passing TT GitHub Actions run (gds, precheck, gl_test, viewer, docs, test) | Antigravity | verification.md, README.md, docs/submission.md | human ran & verified CI | ALL 6 jobs PASS (`gds` 94m, `precheck` 65m, `gl_test` 38s, `viewer` 31s, `docs` 51s, `test` 17s) |
 | 2026-12-20 | Record real IHP GDS metrics (H3 gate & signoff numbers) | Antigravity | docs/submission.md, hardcaml.md, verification.md | human supplied GDS_logs metrics | `40.32%` util, `20,957` synth cells, `3,857` flops, `fmax=75.08 MHz` slow, `0` DRC/LVS/antenna, `16.11 mW` |
+| 2026-12-20 | Formal property sim check & CI workflow | Antigravity | .github/workflows/formal.yaml, I2S Basys3 integration guidance | (pending human run of formal.yaml) | Simulation check passed (`histogram` sat/clear & `pin_matrix` tri-state safety, 200 random cycles); `sby` not installed locally |
+| 2026-12-20 | PCM5102 I2S firmware constants + demo script | Antigravity | firmware/pcm5102_i2s.s, docs/demo-script.md | (pending human review) | Caught wrong legacy NCO words & MODE_NCO=0x01 in i2s_clocks.s/i2s_firmware.s |
 
 ## Notes to include in the write-up
 - Where AI output was wrong and how it was caught (e.g. wrong NCO tuning words in PROJECT_SUMMARY.md were found by recomputing against the stated formula)

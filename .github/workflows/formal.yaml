@@ -1,0 +1,20 @@
+name: formal
+
+on:
+  workflow_dispatch:
+
+jobs:
+  sby:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Install OSS CAD Suite (SymbiYosys + Yosys + Z3)
+        uses: YosysHQ/oss-cad-suite-build@main
+
+      - name: Run formal proofs
+        run: |
+          cd formal
+          sby -f histogram.sby
+          sby -f pin_matrix.sby
