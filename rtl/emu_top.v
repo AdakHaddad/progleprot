@@ -216,17 +216,19 @@ module emu_top #(
     // ------------------------------------------------------------------------
     // Program Memory (using prog_ram module with block RAM inference)
     // ------------------------------------------------------------------------
+    localparam PROG_ADDR_W = $clog2(PROG_DEPTH);
+
     prog_ram #(
         .DEPTH(PROG_DEPTH),
         .WIDTH(PROG_W),
-        .ADDR_W(11)  // 2048 = 2^11
+        .ADDR_W(PROG_ADDR_W)
     ) u_prog_ram (
         .clk(clk),
         .rst_n(rst_n),
         .host_wr_en(host_ram_wr_en),
-        .host_wr_addr(host_ram_wr_addr[10:0]),
+        .host_wr_addr(host_ram_wr_addr[PROG_ADDR_W-1:0]),
         .host_wr_data(host_ram_wr_data),
-        .seq_rd_addr(cpu_prog_addr[10:0]),
+        .seq_rd_addr(cpu_prog_addr[PROG_ADDR_W-1:0]),
         .seq_rd_data(prog_rd_data)
     );
 

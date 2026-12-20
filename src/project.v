@@ -17,6 +17,6 @@
 `include "../rtl/timer_coproc.v"
 `include "../rtl/pin_matrix.v"
 `include "../rtl/host_if.v"
-`include "../rtl/prog_ram_ihp.v"
-`include "../rtl/emu_top_ihp.v"
+`include "../rtl/prog_ram.v"
+`include "../rtl/emu_top.v"
 `include "../rtl/tt_um_protocol_emu.v"

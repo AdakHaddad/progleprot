@@ -35,9 +35,9 @@ module tt_um_protocol_emu (
     wire                cpu_error;
     wire [15:0]         dbg_reg_data;
 
-    emu_top_ihp #(
+    emu_top #(
         .NUM_PINS(NUM_PINS),
-        .PROG_DEPTH(2048),
+        .PROG_DEPTH(128),
         .PROG_W(16),
         .ADDR_W(16)
     ) u_emu_ihp (

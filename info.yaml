@@ -13,12 +13,12 @@ project:
 
   source_files:
     - "../rtl/tt_um_protocol_emu.v"
-    - "../rtl/emu_top_ihp.v"
+    - "../rtl/emu_top.v"
     - "../rtl/cpu_core.v"
     - "../rtl/timer_coproc.v"
     - "../rtl/pin_matrix.v"
     - "../rtl/host_if.v"
-    - "../rtl/prog_ram_ihp.v"
+    - "../rtl/prog_ram.v"
     - "../rtl/disc_top.v"
     - "../rtl/histogram.v"
     - "../rtl/peak_detect.v"
