@@ -177,12 +177,10 @@ module pin_matrix #(
     end
 `endif
 
-    // Read handling - compute pull_data in separate block
+    // Read handling - compute pull_data in separate block (no shared loop var)
     always @(*) begin
-        pull_data_reg = 16'h0000;
-        for (i = 0; i < NUM_PINS; i = i + 1) begin
-            pull_data_reg[i*2 +: 2] = pin_pull[i];
-        end
+        pull_data_reg = {pin_pull[7], pin_pull[6], pin_pull[5], pin_pull[4],
+                         pin_pull[3], pin_pull[2], pin_pull[1], pin_pull[0]};
     end
 
     // Read handling

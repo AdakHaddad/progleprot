@@ -203,6 +203,11 @@ module timer_coproc #(
                     end
                 end
             end
+
+            // Clear event status on read of REG_EV_ST (single sequential driver)
+            if (!wr_en && wr_addr[3:0] == REG_EV_ST) begin
+                ev_status[wr_addr[6:4]] <= 8'h00;
+            end
         end
     end
 
@@ -220,15 +225,6 @@ module timer_coproc #(
             REG_EV_ST:    rd_data = {8'h00, ev_status[wr_addr[6:4]]};
             default:      rd_data = 16'h0000;
         endcase
-    end
-
-    // Clear event status on read of REG_EV_ST
-    always @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            // handled above
-        end else if (!wr_en && wr_addr[3:0] == REG_EV_ST) begin
-            ev_status[wr_addr[6:4]] <= 8'h00;
-        end
     end
 
 endmodule
