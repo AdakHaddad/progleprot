@@ -213,8 +213,9 @@ module emu_top #(
         .host_state(host_state)
     );
 
-    // Host read data (status)
+    // Host read data (status) and tie-off for separate PWM wire
     assign cpu_host_rd_data = {14'd0, host_state};
+    assign timer_pwm_out    = {NUM_PINS{1'b0}};
 
     // ------------------------------------------------------------------------
     // Program Memory (using prog_ram module with block RAM inference)
