@@ -48,4 +48,6 @@ pin_in[7:0] ──► disc_top (M1 + A1 + A2 + A3, Hardcaml -> rtl/gen/*.v)
 - **Simulation verified:** `make demo`, `make disc`, `make stress` (10/10 variants, 0 silent-wrong), `make hc_test`, `make nco_test`, and `make tt_sim` pass.
 - **Basys3 hardware demo (`D2`):** Pending board access; Vivado script and USB-UART host readout (`scripts/basys3_read_model.py`) are ready.
 - **Tiny Tapeout GDS (`gds.yaml`, `docs.yaml`, `test.yaml`):** ✅ **ALL PASS** on `ihp-sg13cmos5l` (`gds` 94m, `precheck` 65m, `gl_test` 38s, `viewer` 31s, `docs` 51s, `test` 17s; `prog_ram` 128×16-bit, no external SRAM macro).
+
+![Routed Tiny Tapeout IHP GDS Render](docs/gds_render.png)
 - **Real-world signals:** All results above are **simulation** until proven on Basys3 hardware.

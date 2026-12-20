@@ -16,3 +16,5 @@ test/gate_level_netlist.v
 ihp.zip
 ihp_extracted/
 OpenSTA/
+GDS_logs/
+/gds_render.png

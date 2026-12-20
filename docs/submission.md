@@ -43,6 +43,8 @@ Connect up to 8 unknown digital pins (`ui_in[7:0]`). The on-chip discovery engin
 - **Routing & Signoff:** `1,556,438 µm` wirelength, `178,608` vias, **`0` route DRC**, **`0` antenna**, **`0` Magic DRC**, **`0` LVS** errors *(minor non-fatal DRVs: `0` slew, `28` fanout, `2` cap)*
 - **Basys3 demo (`D2`):** Pending board access (`fpga/basys3/build_vivado.tcl` + `scripts/basys3_read_model.py`).
 
+![Routed Tiny Tapeout IHP GDS Render](gds_render.png)
+
 ## AI Usage Summary
 Full chronological log in [ai-usage-log.md](../ai-usage-log.md). AI tools (Claude and Antigravity) assisted with RTL drafting, Hardcaml ports, testbenches, CI debugging, and docs. Examples of issues caught and fixed during verification:
 - Incorrect NCO tuning-word table in the legacy docs (found by recomputing against `f_out = tuning * f_clk / 2^24`, fixed via `scripts/nco_tuning.py`).
