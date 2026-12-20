@@ -12,7 +12,7 @@ project:
   top_module:  "tt_um_protocol_emu"
 
   source_files:
-    - "tt_um_protocol_emu.v"
+    - "../rtl/tt_um_protocol_emu.v"
     - "../rtl/emu_top_ihp.v"
     - "../rtl/cpu_core.v"
     - "../rtl/timer_coproc.v"

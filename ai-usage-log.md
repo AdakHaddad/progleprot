@@ -13,6 +13,7 @@ Competition rule: entrants must describe AI usage in the write-up. Append an ent
 | 2026-12-10 | C4 (disc_top integration into emu_top + emu_top_ihp + closed-loop sim) | Antigravity | rtl/disc_top.v, updated emu_top.v & emu_top_ihp.v, sim/tb_c4_closed_loop.v | (pending human review) | tb_c4_closed_loop passes: UART 3 frames @ 100 cyc/bit -> MR[0..7] read via dbg_reg_idx[8..15] |
 | 2026-12-10 | D3, D2/TT prep (make demo, build_vivado.tcl, info.yaml) | Antigravity | scripts/run_demo.py, updated Makefile, fpga/basys3/build_vivado.tcl, info.yaml | (pending human review) | make demo, make disc, make nco_test pass end-to-end |
 | 2026-12-10 | TT wrapper (tt_um_protocol_emu -> emu_top_ihp + IHP SRAM + disc_top) | Antigravity | updated rtl/tt_um_protocol_emu.v, info.yaml, Makefile (tt_sim), sim/tb_tt_ihp.v | (pending human review) | tb_tt_ihp passes with RM_IHPSG13_1P_1024x16_c2_bm_bist (uio_oe=0x78, disc_valid=1) |
+| 2026-12-20 | TT GitHub Actions CI prep (src/project.v, info.yaml, test/ cocotb) | Antigravity | src/project.v, info.yaml, test/sram_sim_model.v, test/Makefile, test/test.py | (pending human review) | iverilog -g2012 -Isrc test/sram_sim_model.v src/project.v test/tb.v compiles & runs cleanly |
 
 ## Notes to include in the write-up
 - Where AI output was wrong and how it was caught (e.g. wrong NCO tuning words in PROJECT_SUMMARY.md were found by recomputing against the stated formula)
