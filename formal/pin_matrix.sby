@@ -6,7 +6,8 @@ depth 16
 smtbmc
 
 [script]
-read -formal -sv pin_matrix.v pin_matrix_props.sv
+read -formal -DSYNTHESIS -sv pin_matrix.v
+read -formal -sv pin_matrix_props.sv
 prep -top pin_matrix_props
 
 [files]
