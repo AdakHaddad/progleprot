@@ -1,0 +1,66 @@
+name: notify
+
+on:
+  workflow_run:
+    workflows: ["test", "gds", "docs", "formal"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      message:
+        description: "Message to send (for testing the setup)"
+        required: false
+        default: "GitHub Actions Telegram notification test"
+
+permissions:
+  actions: read
+
+jobs:
+  telegram:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Send Telegram notification
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          EVENT_NAME: ${{ github.event_name }}
+          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+          ACTOR: ${{ github.event.workflow_run.actor.login }}
+          TEST_MESSAGE: ${{ inputs.message }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${TELEGRAM_BOT_TOKEN}" ] || [ -z "${TELEGRAM_CHAT_ID}" ]; then
+            echo "::error::Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in repository Secrets."
+            exit 1
+          fi
+
+          if [ "${EVENT_NAME}" = "workflow_run" ]; then
+            case "${CONCLUSION}" in
+              success)   ICON="✅" ;;
+              failure)   ICON="❌" ;;
+              cancelled) ICON="⚪" ;;
+              *)         ICON="⚠️" ;;
+            esac
+            MESSAGE="$(printf '%s %s: %s\nBranch: %s\nCommit: %s\nTriggered by: %s\n%s' \
+              "${ICON}" "${WORKFLOW_NAME}" "${CONCLUSION}" \
+              "${BRANCH}" "${COMMIT:0:7}" "${ACTOR}" "${RUN_URL}")"
+          else
+            MESSAGE="${TEST_MESSAGE}"
+          fi
+
+          RESPONSE="$(curl -sS --max-time 30 -X POST \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=${MESSAGE}" \
+            --data-urlencode "disable_web_page_preview=true")"
+
+          echo "${RESPONSE}"
+
+          if ! echo "${RESPONSE}" | jq -e '.ok == true' > /dev/null; then
+            echo "::error::Telegram API rejected the message."
+            exit 1
+          fi
