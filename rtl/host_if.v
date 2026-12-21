@@ -35,14 +35,16 @@ module host_if #(
     reg [7:0] cmd;
     reg [15:0] addr;
     reg [31:0] data;
+    reg [1:0] sck_sync;
+    reg [1:0] mosi_sync;
+    reg [1:0] cs_n_sync;
     reg sck_prev;
     reg cs_n_prev;
     reg [1:0] write_phase; // For 16-bit mode: 0=write low 16 bits, 1=write high 16 bits
 
-    wire sck_rise = !sck_prev && spi_sck;
-    wire sck_fall = sck_prev && !spi_sck;
-    wire cs_fall = cs_n_prev && !spi_cs_n;
-    wire cs_rise = !cs_n_prev && spi_cs_n;
+    wire sck_rise = !sck_prev && sck_sync[1];
+    wire cs_fall  = cs_n_prev && !cs_n_sync[1];
+    wire cs_rise  = !cs_n_prev && cs_n_sync[1];
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -58,12 +60,19 @@ module host_if #(
             seq_start <= 1'b0;
             seq_prog_len <= {ADDR_W{1'b0}};
             host_state <= 2'd0;
-            sck_prev <= 1'b1;
+            sck_sync <= 2'b00;
+            mosi_sync <= 2'b00;
+            cs_n_sync <= 2'b11;
+            sck_prev <= 1'b0;
             cs_n_prev <= 1'b1;
             write_phase <= 2'd0;
         end else begin
-            sck_prev <= spi_sck;
-            cs_n_prev <= spi_cs_n;
+            // 2-flop synchronizers for async SPI inputs (SPI Mode 0: CPOL=0, CPHA=0)
+            sck_sync  <= {sck_sync[0], spi_sck};
+            mosi_sync <= {mosi_sync[0], spi_mosi};
+            cs_n_sync <= {cs_n_sync[0], spi_cs_n};
+            sck_prev  <= sck_sync[1];
+            cs_n_prev <= cs_n_sync[1];
             ram_wr_en <= 1'b0;
             
             // seq_start pulse: assert for 1 cycle when RUN command completes on CS rise
@@ -86,13 +95,13 @@ module host_if #(
                 end
 
                 S_SHIFT: begin
-                    if (sck_fall) begin
-                        // Shift LEFT: MSB-first, new bit goes to LSB
-                        shift_reg = {shift_reg[62:0], spi_mosi};
+                    if (sck_rise) begin
+                        // Shift LEFT: MSB-first, sample synchronized MOSI on rising SCK (Mode 0)
+                        shift_reg = {shift_reg[62:0], mosi_sync[1]};
                         bit_cnt = bit_cnt + 1'b1;
                         if (bit_cnt <= 8) begin
 `ifndef SYNTHESIS
-                            $display("t=%0t [HOST_IF] SHIFT bit_cnt=%d mosi=%b shift_reg=%h", $time, bit_cnt, spi_mosi, shift_reg);
+                            $display("t=%0t [HOST_IF] SHIFT bit_cnt=%d mosi=%b shift_reg=%h", $time, bit_cnt, mosi_sync[1], shift_reg);
 `endif
                         end
                         if (bit_cnt == 7'd64) begin

@@ -24,6 +24,8 @@ Competition rule: entrants must describe AI usage in the write-up. Append an ent
 | 2026-12-20 | Record real IHP GDS metrics (H3 gate & signoff numbers) | Antigravity | docs/submission.md, hardcaml.md, verification.md | human supplied GDS_logs metrics | `40.32%` util, `20,957` synth cells, `3,857` flops, `fmax=75.08 MHz` slow, `0` DRC/LVS/antenna, `16.11 mW` |
 | 2026-12-20 | Formal property sim check & CI workflow | Antigravity | .github/workflows/formal.yaml, I2S Basys3 integration guidance | (pending human run of formal.yaml) | Simulation check passed (`histogram` sat/clear & `pin_matrix` tri-state safety, 200 random cycles); `sby` not installed locally |
 | 2026-12-20 | PCM5102 I2S firmware constants + demo script | Antigravity | firmware/pcm5102_i2s.s, docs/demo-script.md | (pending human review) | Caught wrong legacy NCO words & MODE_NCO=0x01 in i2s_clocks.s/i2s_firmware.s |
+| 2026-12-20 | Record passing SymbiYosys formal proofs (B3) | Antigravity | .github/workflows/formal.yaml, formal/pin_matrix.sby, verification.md, docs/submission.md | human ran formal.yaml | Both `histogram.sby` (20/20) and `pin_matrix.sby` (16/16) PASS (`rc=0`) |
+| 2026-12-21 | Fix SPI host_if Mode 0 + 2-flop sync & STATUS_RUN (reported by S. B. Mahafuj Bondhon) | Antigravity | rtl/host_if.v, rtl/emu_top.v, rtl/emu_top_ihp.v, sim/tb_host_if.v, test/test.py, formal/host_if.sby & _props.sv, .github/workflows/formal.yaml, Makefile | (pending human push & CI run) | `tb_host_if` passes Mode 0 WRITE (0/2/5 ns) & RUN; `tt_um_protocol_emu` `STATUS_RUN` stayed 1 |
 
 ## Notes to include in the write-up
 - Where AI output was wrong and how it was caught (e.g. wrong NCO tuning words in PROJECT_SUMMARY.md were found by recomputing against the stated formula)

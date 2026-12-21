@@ -1,6 +1,7 @@
+`timescale 1ns/1ps
 module tb_host_if;
     reg clk = 0, rst_n = 0;
-    reg spi_sck = 1, spi_mosi = 0, spi_cs_n = 1;
+    reg spi_sck = 0, spi_mosi = 0, spi_cs_n = 1; // Mode 0: CPOL=0, idle low
     wire spi_miso;
     wire ram_wr_en;
     wire [7:0] ram_wr_addr;
@@ -19,92 +20,89 @@ module tb_host_if;
         .seq_start(seq_start), .seq_prog_len(seq_prog_len), .host_state(host_state)
     );
 
-    always #10 clk = ~clk;  // 50MHz (20ns period in default time units)
+    always #10 clk = ~clk; // 50 MHz (20 ns period)
 
-    integer b;
-    reg [63:0] cmd_word;
+    integer errors = 0;
+    reg saw_wr = 0;
+    reg [7:0] cap_addr = 0;
+    reg [31:0] cap_data = 0;
+    reg saw_start = 0;
 
-    task wait_clk(input integer n);
-        integer j;
-        begin for (j = 0; j < n; j = j + 1) @(negedge clk); end
-    endtask
-
-    task wait_idle;
-        begin
-            $display("t=%0t wait_idle: checking dut.st=%d", $time, dut.st);
-            while (dut.st != 0) begin
-                @(posedge clk);
-                $display("t=%0t wait_idle: dut.st=%d", $time, dut.st);
-            end
-            $display("t=%0t wait_idle: dut is IDLE", $time);
+    always @(posedge clk) begin
+        if (ram_wr_en) begin
+            saw_wr <= 1'b1;
+            cap_addr <= ram_wr_addr;
+            cap_data <= ram_wr_data;
         end
-    endtask
-
-    // Build 64-bit SPI command: data(32) | addr(16) | cmd(8) | pad(8)
-    // Sent MSB first, so first byte = data[31:24], last byte = pad[7:0]
-    function [63:0] make_cmd;
-        input [31:0] data;
-        input [15:0] addr;
-        input [7:0]  cmd;
-        begin
-            make_cmd = {data, addr, cmd, 8'h00};
-            $display("make_cmd: data=%h addr=%h cmd=%h -> %h", data, addr, cmd, make_cmd);
+        if (seq_start) begin
+            saw_start <= 1'b1;
         end
+    end
+
+    function [63:0] make_cmd(input [31:0] data, input [15:0] addr, input [7:0] cmd);
+        make_cmd = {data, addr, cmd, 8'h00};
     endfunction
 
-    task send_spi_cmd(input [63:0] cmd);
+    // SPI Mode 0: SCK idles low, MOSI changes `mosi_delay_ns` after SCK falling edge, sampled on rising edge
+    task send_spi_mode0(input [63:0] cmd, input integer mosi_delay_ns);
         integer i;
         begin
-            $display("t=%0t send_spi_cmd: waiting for idle first", $time);
-            wait_idle;
-            wait_clk(4);
-            
-            $display("t=%0t send_spi_cmd: starting SPI transaction", $time);
+            repeat (6) @(posedge clk);
             spi_cs_n = 0;
-            wait_clk(2);
+            repeat (6) @(posedge clk);
             for (i = 63; i >= 0; i = i - 1) begin
+                if (mosi_delay_ns > 0) #(mosi_delay_ns);
                 spi_mosi = cmd[i];
-                spi_sck = 0; wait_clk(2);
-                spi_sck = 1; wait_clk(2);
+                repeat (4) @(posedge clk);
+                spi_sck = 1; // rising edge samples MOSI
+                repeat (4) @(posedge clk);
+                spi_sck = 0; // falling edge
             end
+            repeat (8) @(posedge clk); // allow 64th bit to reach S_EXECUTE before CS rises
             spi_cs_n = 1;
-            $display("t=%0t send_spi_cmd: SPI done, waiting for idle", $time);
-            wait_idle;
-            wait_clk(4);
+            repeat (8) @(posedge clk);
+        end
+    endtask
+
+    task check_write(input [7:0] addr, input [31:0] data, input integer dly_ns);
+        begin
+            saw_wr = 0;
+            send_spi_mode0(make_cmd(data, {8'h00, addr}, 8'h01), dly_ns);
+            if (!saw_wr || cap_addr !== addr || cap_data !== data) begin
+                $display("FAIL Mode0 WRITE (dly=%0dns): saw=%b addr=0x%02x (exp 0x%02x) data=0x%08x (exp 0x%08x)",
+                         dly_ns, saw_wr, cap_addr, addr, cap_data, data);
+                errors = errors + 1;
+            end else begin
+                $display("PASS Mode0 WRITE (dly=%0dns): addr=0x%02x data=0x%08x", dly_ns, cap_addr, cap_data);
+            end
         end
     endtask
 
     initial begin
-        rst_n = 0;
-        wait_clk(4);
+        rst_n = 1; #1; rst_n = 0;
+        repeat (4) @(posedge clk);
         rst_n = 1;
-        wait_clk(4);
+        repeat (4) @(posedge clk);
 
-        $display("=== Host IF SPI Test ===");
+        // Test MOSI changing 0, 2, and 5 ns after SCK falling edge
+        check_write(8'h05, 32'hDEADBEEF, 0);
+        check_write(8'h06, 32'h12345678, 2);
+        check_write(8'h07, 32'hA55A0F0F, 5);
 
-        // Send WRITE command: addr=0x05, data=0xDEADBEEF
-        $display("Sending WRITE command (addr=5, data=DEADBEEF)...");
-        send_spi_cmd(make_cmd(32'hDEADBEEF, 16'h0005, 8'h01));
+        // Test RUN (0x03) with length=6
+        saw_start = 0;
+        send_spi_mode0(make_cmd(32'h00000006, 16'h0006, 8'h03), 2);
+        if (!saw_start || seq_prog_len !== 8'd6) begin
+            $display("FAIL Mode0 RUN: saw_start=%b len=%0d (exp 6)", saw_start, seq_prog_len);
+            errors = errors + 1;
+        end else begin
+            $display("PASS Mode0 RUN: seq_start pulsed, seq_prog_len=%0d", seq_prog_len);
+        end
 
-        $display("After WRITE: ram_wr_en=%b, addr=%h, data=%h, seq_prog_len=%d, state=%d",
-                 ram_wr_en, ram_wr_addr, ram_wr_data, seq_prog_len, host_state);
-
-        // Send RUN command: length=6
-        $display("Sending RUN command (length=6)...");
-        send_spi_cmd(make_cmd(32'h00000006, 16'h0006, 8'h03));
-
-        $display("After RUN: seq_start=%b, seq_prog_len=%d, state=%d",
-                 seq_start, seq_prog_len, host_state);
-
-        $display("Test complete");
+        if (errors == 0)
+            $display("ALL TESTS PASSED");
+        else
+            $display("FAILED with %0d errors", errors);
         $finish;
     end
-
-    // Monitor
-    always @(posedge clk) begin
-        if (ram_wr_en) $display("t=%0t WRITE: addr=%h data=%h", $time, ram_wr_addr, ram_wr_data);
-        if (seq_start) $display("t=%0t SEQ_START pulse", $time);
-    end
-
-    initial begin #500000; $display("TIMEOUT"); $finish; end
 endmodule

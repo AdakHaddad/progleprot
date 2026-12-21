@@ -27,7 +27,7 @@ Connect up to 8 unknown digital pins (`ui_in[7:0]`). The on-chip discovery engin
 | `make hc_test` | PASS — exhaustive 65,536-input `log_bucket` + `edge_interval` + `A1` + `A2` + `A3` |
 | `make nco_test` | PASS — all 10 NCO presets `<= 1.49 Hz` (half-LSB @ 50 MHz) |
 | `make mutate` | `edge_rst`: `7/8` (`87.5%`); `histogram`: `2/2` (`100%`); `peak_detect`: `7/7` (`100%`) |
-| `make formal` | SymbiYosys `.sby` properties scaffolded in `formal/` (`histogram` saturation, `pin_matrix` tri-state safety) |
+| `make formal` | PASS — SymbiYosys BMC (`formal.yaml`): `histogram.sby` (20/20), `pin_matrix.sby` (16/16), `rc=0` |
 
 ## Physical Implementation & Hardware Demo
 - **Target:** Tiny Tapeout IHP 130nm CMOS5L (`ihp-sg13cmos5l`, `8x4` tiles, 50 MHz)

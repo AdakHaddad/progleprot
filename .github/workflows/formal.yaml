@@ -26,3 +26,4 @@ jobs:
           cd formal
           sby -f histogram.sby
           sby -f pin_matrix.sby
+          sby -f host_if.sby

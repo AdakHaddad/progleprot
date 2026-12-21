@@ -1,0 +1,15 @@
+[options]
+mode bmc
+depth 16
+
+[engines]
+smtbmc
+
+[script]
+read -formal -DSYNTHESIS -sv host_if.v
+read -formal -sv host_if_props.sv
+prep -top host_if_props
+
+[files]
+../rtl/host_if.v
+host_if_props.sv

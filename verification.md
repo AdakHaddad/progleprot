@@ -11,7 +11,7 @@
 | `make nco_test` | `nco_tuning.py`, `ref/model_record.py`, `ref/trace_gen.py`, `scripts/model_to_config.py` | ✅ PASS (all 10 NCO presets `<= 1.49 Hz`) |
 | `make mutate` | M1 mutation testing (`scripts/mutate.py --suite m1`) | ✅ RUN (`12/17` killed = `70.6%`; `histogram` `2/2`, `peak_detect` `7/7`, `edge_interval` `3/8` — 5 reset-branch mutants survived) |
 | `make tt_sim` | `tt_um_protocol_emu` + `emu_top_ihp` + `RM_IHPSG13_1P_1024x16_c2_bm_bist` | ✅ PASS (`uio_oe=0x78 disc_valid=1`) |
-| `make formal` | SymbiYosys `formal/histogram.sby` & `formal/pin_matrix.sby` | ⏳ Scaffolded (requires `sby` installed) |
+| `make formal` | SymbiYosys `formal/histogram.sby` (BMC 20) & `formal/pin_matrix.sby` (BMC 16) via `.github/workflows/formal.yaml` | ✅ PASS (`histogram` 20/20, `pin_matrix` 16/16, `rc=0`, <1s each) |
 | TT GitHub Actions (`gds.yaml`, `docs.yaml`, `test.yaml`) | Full `ihp-sg13cmos5l` GDS build, Precheck, Gate-Level sim, Viewer, Docs, and cocotb RTL test | ✅ ALL PASS (`20,957` synth cells, `3,857` flops, `40.32%` util, `fmax=75.08 MHz` slow / `118.63 MHz` typ, `0` DRC/LVS/antenna, `16.11 mW`) |
 
 ## Legacy Emulator Test Status Summary (All Passing ✅)

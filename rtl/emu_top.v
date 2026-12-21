@@ -246,7 +246,7 @@ module emu_top #(
     // ------------------------------------------------------------------------
     assign pin_out = matrix_pin_out;
     assign pin_oe  = matrix_pin_oe;
-    assign cpu_running = !cpu_done && cpu_start;
+    assign cpu_running = !cpu_done;
     assign cpu_error = cpu_err;
 
 endmodule

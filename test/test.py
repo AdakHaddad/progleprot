@@ -6,6 +6,27 @@ from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles
 
 
+def _make_cmd(data: int, addr: int, cmd: int) -> int:
+    return ((data & 0xFFFFFFFF) << 32) | ((addr & 0xFFFF) << 16) | ((cmd & 0xFF) << 8)
+
+
+async def _send_spi_mode0(dut, word: int):
+    """Send 64-bit MSB-first SPI Mode 0 frame (CPOL=0, CPHA=0) on uio_in[2:0]."""
+    # uio_in[0]=SCK, uio_in[1]=MOSI, uio_in[2]=CS_N
+    dut.uio_in.value = 0x00  # CS_N=0, SCK=0, MOSI=0
+    await ClockCycles(dut.clk, 6)
+    for i in range(63, -1, -1):
+        bit = (word >> i) & 1
+        dut.uio_in.value = (bit << 1)  # SCK=0, CS_N=0
+        await ClockCycles(dut.clk, 4)
+        dut.uio_in.value = (bit << 1) | 0x01  # SCK=1 (sample on rising edge)
+        await ClockCycles(dut.clk, 4)
+        dut.uio_in.value = (bit << 1)  # SCK=0
+    await ClockCycles(dut.clk, 8)
+    dut.uio_in.value = 0x04  # CS_N=1, SCK=0
+    await ClockCycles(dut.clk, 8)
+
+
 @cocotb.test()
 async def test_project(dut):
     dut._log.info("Start")
@@ -18,7 +39,7 @@ async def test_project(dut):
     dut._log.info("Reset")
     dut.ena.value = 1
     dut.ui_in.value = 0xFF
-    dut.uio_in.value = 0x04  # SPI_CS_N = 1
+    dut.uio_in.value = 0x04  # SPI_CS_N = 1, SCK = 0 (Mode 0)
     dut.rst_n.value = 0
     await ClockCycles(dut.clk, 10)
     dut.rst_n.value = 1
@@ -28,4 +49,13 @@ async def test_project(dut):
     assert int(dut.uio_oe.value) == 0x78, f"Expected uio_oe=0x78, got {hex(int(dut.uio_oe.value))}"
     assert int(dut.uo_out.value) == 0x00, f"Expected uo_out=0x00, got {hex(int(dut.uo_out.value))}"
     assert int(dut.uio_out.value) == 0x00, f"Expected uio_out=0x00, got {hex(int(dut.uio_out.value))}"
-    dut._log.info("PASS test_project: uio_oe=0x78, idle uo_out=0x00, uio_out=0x00")
+
+    # Load NOPs via SPI Mode 0 WRITE (0x01) and start CPU via RUN (0x03)
+    await _send_spi_mode0(dut, _make_cmd(0x00000000, 0x0000, 0x01))
+    await _send_spi_mode0(dut, _make_cmd(0x00000000, 0x0002, 0x03))
+
+    # STATUS_RUN (uio_out[4]) must be high while CPU runs
+    await ClockCycles(dut.clk, 4)
+    status_run = (int(dut.uio_out.value) >> 4) & 1
+    assert status_run == 1, f"Expected STATUS_RUN (uio_out[4]) == 1 after RUN, got uio_out={hex(int(dut.uio_out.value))}"
+    dut._log.info("PASS test_project: uio_oe=0x78, SPI Mode 0 WRITE+RUN, STATUS_RUN=1")
