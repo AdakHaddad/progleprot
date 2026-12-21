@@ -26,6 +26,7 @@ Competition rule: entrants must describe AI usage in the write-up. Append an ent
 | 2026-12-20 | PCM5102 I2S firmware constants + demo script | Antigravity | firmware/pcm5102_i2s.s, docs/demo-script.md | (pending human review) | Caught wrong legacy NCO words & MODE_NCO=0x01 in i2s_clocks.s/i2s_firmware.s |
 | 2026-12-20 | Record passing SymbiYosys formal proofs (B3) | Antigravity | .github/workflows/formal.yaml, formal/pin_matrix.sby, verification.md, docs/submission.md | human ran formal.yaml | Both `histogram.sby` (20/20) and `pin_matrix.sby` (16/16) PASS (`rc=0`) |
 | 2026-12-21 | Fix SPI host_if Mode 0 + 2-flop sync & STATUS_RUN (reported by S. B. Mahafuj Bondhon) | Antigravity | rtl/host_if.v, rtl/emu_top.v, rtl/emu_top_ihp.v, sim/tb_host_if.v, test/test.py, formal/host_if.sby & _props.sv, .github/workflows/formal.yaml, Makefile | (pending human push & CI run) | `tb_host_if` passes Mode 0 WRITE (0/2/5 ns) & RUN; `tt_um_protocol_emu` `STATUS_RUN` stayed 1 |
+| 2026-12-22 | C1 Tiny Tapeout gate-level test regression diagnosis | Copilot SDK in VS Code | Validated the current `test/tb.v` edit against the cocotb RTL test; recorded CI failure and verification limits in `verification.md` | Preserved the existing `test/tb.v` and `FIRMWARE_GUIDE.md` edits | RTL cocotb test PASS (1/1, 21,720 ns); gate-level rerun still needed |
 
 ## Notes to include in the write-up
 - Where AI output was wrong and how it was caught (e.g. wrong NCO tuning words in PROJECT_SUMMARY.md were found by recomputing against the stated formula)

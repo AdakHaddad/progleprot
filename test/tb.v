@@ -29,19 +29,4 @@ module tb ();
       .rst_n  (rst_n)
   );
 
-  // Clock
-  always #10 clk = ~clk;
-
-  initial begin
-    clk = 0;
-    rst_n = 0;
-    ena = 1;
-    ui_in = 8'h00;
-    uio_in = 8'hFF; // CS high (inactive)
-    #100;
-    rst_n = 1;
-    #1000;
-    $finish;
-  end
-
 endmodule

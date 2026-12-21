@@ -14,6 +14,15 @@
 | `make formal` | SymbiYosys `formal/histogram.sby` (BMC 20) & `formal/pin_matrix.sby` (BMC 16) via `.github/workflows/formal.yaml` | ✅ PASS (`histogram` 20/20, `pin_matrix` 16/16, `rc=0`, <1s each) |
 | TT GitHub Actions (`gds.yaml`, `docs.yaml`, `test.yaml`) | Full `ihp-sg13cmos5l` GDS build, Precheck, Gate-Level sim, Viewer, Docs, and cocotb RTL test | ✅ ALL PASS (`20,957` synth cells, `3,857` flops, `40.32%` util, `fmax=75.08 MHz` slow / `118.63 MHz` typ, `0` DRC/LVS/antenna, `16.11 mW`) |
 
+## TT Gate-Level Regression (2026-12-22)
+
+| Suite / Run | Description | Result |
+|---|---|---|
+| GitHub Actions `gds` run 39, `gl_test` (commit `8be66d0`) | Gate-level cocotb test terminated while sending the two 64-bit SPI frames | ❌ FAIL at 1,100 ns; the Verilog testbench's fixed `#1000; $finish` stopped simulation early |
+| Local `cd test && make` with current `test/tb.v` edit | Cocotb-driven RTL test of reset, SPI WRITE+RUN, and `STATUS_RUN` | ✅ PASS (`1/1` at 21,720 ns) |
+
+The local run validates the RTL-level test flow, not the gate-level netlist. Gate-level rerun is pending; this environment does not contain the PDK Verilog cell models or submitted gate-level netlist. No RTL block changed, so no area delta applies.
+
 ## Legacy Emulator Test Status Summary (All Passing ✅)
 
 | Test | Description | Status |
