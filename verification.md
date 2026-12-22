@@ -20,8 +20,9 @@
 |---|---|---|
 | GitHub Actions `gds` run 39, `gl_test` (commit `8be66d0`) | Gate-level cocotb test terminated while sending the two 64-bit SPI frames | ❌ FAIL at 1,100 ns; the Verilog testbench's fixed `#1000; $finish` stopped simulation early |
 | Local `cd test && make` with current `test/tb.v` edit | Cocotb-driven RTL test of reset, SPI WRITE+RUN, and `STATUS_RUN` | ✅ PASS (`1/1` at 21,720 ns) |
+| GitHub Actions `gds` run 41, `gl_test` (commit `e42e501`) | Gate-level cocotb test with the testbench lifecycle fix | ✅ PASS (`gl_test`, GDS build, viewer, and precheck all passed) |
 
-The local run validates the RTL-level test flow, not the gate-level netlist. Gate-level rerun is pending; this environment does not contain the PDK Verilog cell models or submitted gate-level netlist. No RTL block changed, so no area delta applies.
+The local run validates the RTL-level test flow; run 41 additionally validates the gate-level netlist and passes precheck. No RTL block changed, so no area delta applies.
 
 ## Legacy Emulator Test Status Summary (All Passing ✅)
 
