@@ -4,7 +4,7 @@
 
 **Nuntius speaks protocols you program. This chip figures out the ones you don't know, then speaks them.**
 
-Connect up to 8 unknown digital pins. The discovery engine infers **timing, framing, clock pin, sample edge, and pin roles** into a frozen 128-bit **Model Record** ([model-record.md](model-record.md)), and a compiler turns it into `timer_coproc` (24-bit NCO) and `pin_matrix` settings for the built-in 16-bit emulator core. Ambiguous or unknown links set explicit flags (`unknown`, `ambig_flags`, `confidence`) — never a silent guess.
+The design combines an 8-input discovery engine, a frozen 128-bit **Model Record** ([model-record.md](model-record.md)), and a programmable 16-bit emulator core. The repository has simulation prototypes for model-to-config compilation and trace playback; the discovery result is **not yet automatically compiled into and applied by the on-chip emulator**. Discovery reports ambiguity through `unknown`, `ambig_flags`, and `confidence`.
 
 - [Tiny Tapeout Datasheet](docs/info.md)
 - [Model Record Spec (G0)](model-record.md)
@@ -16,22 +16,26 @@ Connect up to 8 unknown digital pins. The discovery engine infers **timing, fram
 ## Quick Start (One-Command Demo)
 
 ```bash
-make demo      # End-to-end: emu_top + disc_top -> 8x16b Model Record -> C3 config
-make disc      # A1/A2/A3 + C4 discovery testbenches (iverilog)
-make stress    # 10-variant jitter/glitch/hold-out suite (0 silent-wrong)
-make hc_test   # Hardcaml-native tests (dune runtest)
-make nco_test  # NCO tuning-word, reference model, and compiler self-tests
-make mutate    # M1 mutation testing
+make demo           # Simulation pipeline: discovery, config generation, UART fixture, trace tests
+make host_trace_test # Compile CSV and replay it through a separate simulated host/player top
+make disc           # A1/A2/A3 + C4 discovery testbenches (iverilog)
+make stress         # 10-variant jitter/glitch/hold-out suite (0 silent-wrong)
+make hc_test        # Hardcaml-native tests (dune runtest)
+make nco_test       # NCO tuning-word, reference model, and compiler self-tests
+make mutate         # M1 mutation testing
 ```
 
 ## Architecture
 
 ```
-pin_in[7:0] ──► disc_top (M1 + A1 + A2 + A3, Hardcaml -> rtl/gen/*.v)
-                   │  8x16-bit G0 Model Record (dbg_reg_idx 0x8..0xF)
-                   ▼
-             model_to_config.py (C3) ──► timer_coproc (8x 24-bit NCO)
-                                     └──► pin_matrix (8x8 crossbar)
+pin_in[7:0] ──► disc_top ──► 8x16-bit G0 Model Record
+                                  │
+                                  ▼
+                         model_to_config.py ──► host-side config output
+                                                (not applied on-chip yet)
+
+Host-loaded program ──► emu_top (CPU + timers + pin matrix)
+                        (separate from the demo's standalone UART fixture)
 ```
 
 | Layer | Location | Notes |
@@ -45,9 +49,13 @@ pin_in[7:0] ──► disc_top (M1 + A1 + A2 + A3, Hardcaml -> rtl/gen/*.v)
 
 ## Current Status (Honest)
 
-- **Simulation verified:** `make demo`, `make disc`, `make stress` (10/10 variants, 0 silent-wrong), `make hc_test`, `make nco_test`, and `make tt_sim` pass.
+- **Simulation verified:** `make demo`, `make disc`, `make stress` (10/10 variants, 0 silent-wrong), `make hc_test`, `make nco_test`, and `make tt_sim` pass. The UART discovery-to-echo portion uses a standalone echo fixture; it is not an integrated protocol emulator.
 - **Basys3 hardware demo (`D2`):** Pending board access; Vivado script and USB-UART host readout (`scripts/basys3_read_model.py`) are ready.
-- **Tiny Tapeout GDS (`gds.yaml`, `docs.yaml`, `test.yaml`):** ✅ **ALL PASS** on `ihp-sg13cmos5l` (`gds` 94m, `precheck` 65m, `gl_test` 38s, `viewer` 31s, `docs` 51s, `test` 17s; `prog_ram` 128×16-bit, no external SRAM macro).
+- **Tiny Tapeout physical-design flow:** GDS generation, precheck, gate-level simulation, viewer, docs, and RTL test previously passed for the configured `tt_um_protocol_emu` sources on `ihp-sg13cmos5l`. This means the submitted RTL can be synthesized and routed under the flow; it does **not** mean the complete protocol-emulation product is implemented or hardware-validated. The current cocotb test now checks SPI WRITE/RUN and discovery-valid after synthetic UART-like input on pin 0. That expanded test passed locally against RTL; it has **not yet been rerun against the gate-level netlist**. The design uses generic `emu_top` and 128×16-bit program RAM, not the separate host trace-player prototype or an IHP SRAM macro.
+
+### Product completion status
+
+The project is **not complete** against its stated goal yet. The shipped Tiny Tapeout wrapper includes discovery RTL, but the asynchronous interval/framing path in `disc_top` is currently connected to input pin 0 with fixed 8N1 settings. The Python Model Record compiler is not integrated into an automatic on-chip configure-and-replay flow. The host trace player is a separate simulation top, limited to 64 recorded digital states, and is not included in the GDS source list. Generic request/response behavior for arbitrary protocols, a verified target-module transaction, gate-level verification of the expanded discovery test, and a real-board demo remain unfinished. A green workflow badge or routed GDS render means only that the configured RTL passed that particular flow; it is not the product-completion checklist. See [FIRMWARE_GUIDE.md](FIRMWARE_GUIDE.md) and [verification.md](verification.md) for precise limits.
 
 ![Routed Tiny Tapeout IHP GDS Render](docs/gds_render.png)
 - **Real-world signals:** All results above are **simulation** until proven on Basys3 hardware.

@@ -18,12 +18,13 @@ module tb_tt_ihp;
     task send_uart_ui0(input [7:0] data, input integer bit_cyc);
         integer b;
         begin
-            ui_in[0] = 1'b0; repeat (bit_cyc) @(posedge clk);
+            @(negedge clk);
+            ui_in[0] = 1'b0; repeat (bit_cyc) @(negedge clk);
             for (b = 0; b < 8; b = b + 1) begin
                 ui_in[0] = data[b];
-                repeat (bit_cyc) @(posedge clk);
+                repeat (bit_cyc) @(negedge clk);
             end
-            ui_in[0] = 1'b1; repeat (bit_cyc * 3) @(posedge clk);
+            ui_in[0] = 1'b1; repeat (bit_cyc * 3) @(negedge clk);
         end
     endtask
 

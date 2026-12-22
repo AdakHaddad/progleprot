@@ -21,12 +21,13 @@ module tb_c4_closed_loop;
     task send_uart_pin0(input [7:0] data, input integer bit_cyc);
         integer b;
         begin
-            pin_in[0] = 1'b0; repeat (bit_cyc) @(posedge clk);
+            @(negedge clk);
+            pin_in[0] = 1'b0; repeat (bit_cyc) @(negedge clk);
             for (b = 0; b < 8; b = b + 1) begin
                 pin_in[0] = data[b];
-                repeat (bit_cyc) @(posedge clk);
+                repeat (bit_cyc) @(negedge clk);
             end
-            pin_in[0] = 1'b1; repeat (bit_cyc * 3) @(posedge clk);
+            pin_in[0] = 1'b1; repeat (bit_cyc * 3) @(negedge clk);
         end
     endtask
 

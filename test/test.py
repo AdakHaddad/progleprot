@@ -3,7 +3,7 @@
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles
+from cocotb.triggers import ClockCycles, FallingEdge
 
 
 def _make_cmd(data: int, addr: int, cmd: int) -> int:
@@ -25,6 +25,21 @@ async def _send_spi_mode0(dut, word: int):
     await ClockCycles(dut.clk, 8)
     dut.uio_in.value = 0x04  # CS_N=1, SCK=0
     await ClockCycles(dut.clk, 8)
+
+
+async def _send_uart_byte(dut, value: int, bit_cycles: int = 100):
+    """Drive one 8N1 byte on protocol input pin 0."""
+    idle_pins = int(dut.ui_in.value) & 0xFE
+    await FallingEdge(dut.clk)
+    dut.ui_in.value = idle_pins
+    await ClockCycles(dut.clk, bit_cycles)
+    for bit in range(8):
+        await FallingEdge(dut.clk)
+        dut.ui_in.value = idle_pins | ((value >> bit) & 1)
+        await ClockCycles(dut.clk, bit_cycles)
+    await FallingEdge(dut.clk)
+    dut.ui_in.value = idle_pins | 1
+    await ClockCycles(dut.clk, bit_cycles)
 
 
 @cocotb.test()
@@ -56,6 +71,21 @@ async def test_project(dut):
 
     # STATUS_RUN (uio_out[4]) must be high while CPU runs
     await ClockCycles(dut.clk, 4)
-    status_run = (int(dut.uio_out.value) >> 4) & 1
-    assert status_run == 1, f"Expected STATUS_RUN (uio_out[4]) == 1 after RUN, got uio_out={hex(int(dut.uio_out.value))}"
+    status_run = str(dut.uio_out.value[4])
+    assert status_run == "1", (
+        "Expected STATUS_RUN (uio_out[4]) == 1 after RUN; "
+        f"got uio_out[4]={status_run} (uio_out={dut.uio_out.value})"
+    )
     dut._log.info("PASS test_project: uio_oe=0x78, SPI Mode 0 WRITE+RUN, STATUS_RUN=1")
+
+    # Exercise discovery through the shipping Tiny Tapeout wrapper.
+    dut._log.info("Send synthetic UART 8N1 traffic on protocol input pin 0")
+    for value in (0x55, 0xA3, 0x3C):
+        await _send_uart_byte(dut, value)
+    await ClockCycles(dut.clk, 66000)
+    disc_valid = str(dut.uio_out.value[6])
+    assert disc_valid == "1", (
+        "Expected DISC_VALID (uio_out[6]) after UART-like pin activity; "
+        f"got uio_out[6]={disc_valid} (uio_out={dut.uio_out.value})"
+    )
+    dut._log.info("PASS test_project: DISC_VALID=1 after synthetic UART-like input")

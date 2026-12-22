@@ -446,7 +446,7 @@ module cpu_core #(
                 if (if_instr[11:8] == FUNCT_WAIT) begin
                     id_is_wait <= 1;
                     wait_cycles = rs2_val;  // rs2 has wait cycles
-                    wait_stall = (rs2_val != 0);
+                    wait_stall <= (rs2_val != 0);
                     id_wait_cycles <= rs2_val;
                 end
 
