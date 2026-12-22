@@ -70,11 +70,13 @@ The local run validates the RTL-level test flow; run 41 additionally validates t
 
 | Suite / Command | Description | Result |
 |---|---|---|
-| `cd test && make` | Cocotb 2.0.1 / Icarus 12.0 RTL test through `tt_um_protocol_emu`: SPI WRITE/RUN, then three 8N1 bytes at 100 cycles/bit on `ui_in[0]`; wait for auto-evaluation and check `DISC_VALID` | ✅ PASS (`1/1`, `DISC_VALID=1`, simulation time 1,401,720 ns, 14.33 s) |
+| `cd test && make` | Cocotb 2.0.1 / Icarus 12.0 RTL test through `tt_um_protocol_emu`: SPI WRITE/RUN, then three 8N1 bytes at 100 cycles/bit on `ui_in[0]`; wait for auto-evaluation and check `DISC_VALID` | ✅ PASS (`1/1`, `DISC_VALID=1`, simulation time 1,401,720 ns) |
 | Discovery-input mutation | Temporarily tied the interval measurement input high instead of connecting `pin_in[0]` | ✅ KILLED (test failed because `DISC_VALID` stayed low); restored RTL and clean-rebuilt to PASS |
-| Tiny Tapeout gate-level run with the expanded cocotb test | Same discovery activity on the routed netlist | ⏳ NOT RUN locally; requires the GDS workflow's generated netlist and PDK cell models |
+| GitHub Actions GDS run 43, GL test (commit `77d767c`) | SPI WRITE/RUN passed; after discovery stimulus, the test attempted to convert the whole `uio_out` vector to an integer, which raised because at least one bit was unresolved | ❌ FAIL at 1,401,720 ns |
+| Local `cd test && make` after bit-specific sampling change | Reads `STATUS_RUN` and `DISC_VALID` individually instead of converting the complete output bus | ✅ PASS (`1/1`, `DISC_VALID=1`, simulation time 1,401,720 ns) |
+| Post-fix Tiny Tapeout gate-level run | Requires a new GDS workflow run | ⏳ PENDING |
 
-This extends verification of the actual wrapper beyond CPU startup, but only checks the valid status bit for synthetic UART-like activity on input pin 0. Full Model Record contents are checked by `sim/tb_c4_closed_loop.v`; this new top-level test does not prove generic multi-pin inference, automatic model-to-emulator configuration, arbitrary protocol transactions, or hardware behavior. The prior gate-level CI pass predates this test extension, so its result does not cover the new discovery stimulus.
+This extends verification of the actual wrapper beyond CPU startup, but only checks the valid status bit for synthetic UART-like activity on input pin 0. The cocotb test now inspects only the two specified status bits, so unrelated unresolved output bits do not mask them; an unresolved status bit still fails its assertion. Full Model Record contents are checked by `sim/tb_c4_closed_loop.v`; this top-level test does not prove generic multi-pin inference, automatic model-to-emulator configuration, arbitrary protocol transactions, or hardware behavior. The latest gate-level failure is a test-read failure, not proof that the discovery logic itself failed; a rerun is needed to establish the status bit on the routed netlist.
 
 ## Host SPI and CPU WAIT regression (2026-12-22)
 

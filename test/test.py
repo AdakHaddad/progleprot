@@ -71,8 +71,11 @@ async def test_project(dut):
 
     # STATUS_RUN (uio_out[4]) must be high while CPU runs
     await ClockCycles(dut.clk, 4)
-    status_run = (int(dut.uio_out.value) >> 4) & 1
-    assert status_run == 1, f"Expected STATUS_RUN (uio_out[4]) == 1 after RUN, got uio_out={hex(int(dut.uio_out.value))}"
+    status_run = str(dut.uio_out.value[4])
+    assert status_run == "1", (
+        "Expected STATUS_RUN (uio_out[4]) == 1 after RUN; "
+        f"got uio_out[4]={status_run} (uio_out={dut.uio_out.value})"
+    )
     dut._log.info("PASS test_project: uio_oe=0x78, SPI Mode 0 WRITE+RUN, STATUS_RUN=1")
 
     # Exercise discovery through the shipping Tiny Tapeout wrapper.
@@ -80,9 +83,9 @@ async def test_project(dut):
     for value in (0x55, 0xA3, 0x3C):
         await _send_uart_byte(dut, value)
     await ClockCycles(dut.clk, 66000)
-    disc_valid = (int(dut.uio_out.value) >> 6) & 1
-    assert disc_valid == 1, (
+    disc_valid = str(dut.uio_out.value[6])
+    assert disc_valid == "1", (
         "Expected DISC_VALID (uio_out[6]) after UART-like pin activity; "
-        f"got uio_out={hex(int(dut.uio_out.value))}"
+        f"got uio_out[6]={disc_valid} (uio_out={dut.uio_out.value})"
     )
     dut._log.info("PASS test_project: DISC_VALID=1 after synthetic UART-like input")
