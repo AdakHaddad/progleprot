@@ -11,8 +11,13 @@ RTL = rtl/edge_interval.v rtl/histogram.v rtl/log_bucket.v rtl/peak_detect.v \
       rtl/pin_role_discovery.v rtl/m5_top.v \
       rtl/pdis_sequencer.v rtl/sequencer_compiler.v rtl/prog_rom.v rtl/m6_top.v \
       rtl/ps2_detect.v rtl/can_detect.v
+TT_TOP_RTL = rtl/tt_um_protocol_emu.v rtl/emu_top.v rtl/cpu_core.v rtl/timer_coproc.v \
+             rtl/pin_matrix.v rtl/host_if.v rtl/prog_ram.v rtl/disc_top.v \
+             rtl/histogram.v rtl/peak_detect.v rtl/gen/edge_interval.v \
+             rtl/gen/log_bucket.v rtl/gen/async_framer.v rtl/gen/clock_infer.v \
+             rtl/gen/pin_role_infer.v
 
-.PHONY: all sim sweep m1 m2 m3 m4 m5 m6 ps2 clean disc mutate hc_test nco_test demo tt_sim stress formal
+.PHONY: all sim sweep m1 m2 m3 m4 m5 m6 ps2 clean disc mutate hc_test nco_test demo trace_test host_trace_test tt_host_test tt_sim stress formal
 
 all: m1 m2 m3 m4 m5 m6
 
@@ -109,7 +114,10 @@ vivado_proj:
 # Help
 help:
 	@echo "Targets:"
-	@echo "  demo        - End-to-end discovery -> Model Record -> config demo (D3)"
+	@echo "  demo        - Discovery, UART echo, and protocol-neutral/host-assisted trace replay simulations"
+	@echo "  trace_test  - Capture/replay UART-, SPI-, I2C-like, and unnamed digital traces"
+	@echo "  host_trace_test - Compile a CSV trace and replay it through the host SPI/program RAM"
+	@echo "  tt_host_test - Verify mode-0 host loading, RUN status, and CPU WAIT timing at the TT wrapper"
 	@echo "  disc        - Run A1/A2/A3 + C4 discovery testbenches (iverilog)"
 	@echo "  hc_test     - Run Hardcaml-native tests (dune runtest)"
 	@echo "  mutate      - Run M1 mutation testing (B2)"
@@ -134,6 +142,24 @@ nco_test:
 	python3 ref/trace_gen.py --test
 	python3 scripts/model_to_config.py --test
 
+trace_test:
+	$(IVERILOG) -o /tmp/tb_trace_capture_replay.vvp rtl/trace_capture_replay.v sim/tb_trace_capture_replay.v
+	$(VVP) /tmp/tb_trace_capture_replay.vvp
+
+host_trace_test:
+	python3 scripts/trace_to_program.py sim/host_trace_fixture.csv --end-cycle 300 --output /tmp/host_trace_program.json --frames-mem /tmp/host_trace_frames.mem
+	python3 scripts/trace_to_program.py --test
+	$(IVERILOG) -DSYNTHESIS -o /tmp/tb_host_trace_replay.vvp sim/tb_host_trace_replay.v rtl/host_trace_replay.v rtl/host_trace_player.v rtl/host_if.v rtl/prog_ram.v
+	$(VVP) /tmp/tb_host_trace_replay.vvp +frames=/tmp/host_trace_frames.mem
+
+tt_host_test:
+	@set -e; for tco in 0.0 2.0 5.0; do \
+	  $(IVERILOG) -DSYNTHESIS -Ptb_tt_hostspi.TCO=$$tco -o /tmp/tb_tt_hostspi_$$tco.vvp sim/tb_tt_hostspi.v $(TT_TOP_RTL); \
+	  $(VVP) /tmp/tb_tt_hostspi_$$tco.vvp; \
+	done
+	$(IVERILOG) -DSYNTHESIS -o /tmp/tb_tt_wait.vvp sim/tb_tt_wait.v $(TT_TOP_RTL)
+	$(VVP) /tmp/tb_tt_wait.vvp
+
 demo:
 	python3 scripts/run_demo.py
 
@@ -144,4 +170,4 @@ formal:
 	cd formal && sby -f histogram.sby && sby -f pin_matrix.sby && sby -f host_if.sby
 
 tt_sim:
-	$(IVERILOG) -DFUNCTIONAL -Irtl -o /tmp/tb_tt_ihp.vvp sim/tb_tt_ihp.v rtl/tt_um_protocol_emu.v rtl/emu_top_ihp.v rtl/cpu_core.v rtl/timer_coproc.v rtl/pin_matrix.v rtl/host_if.v rtl/prog_ram_ihp.v RM_IHPSG13_1P_1024x16_c2_bm_bist.v ihp_extracted/IHP-Open-PDK-main/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_1P_core_behavioral_bm_bist.v rtl/disc_top.v rtl/histogram.v rtl/peak_detect.v rtl/gen/edge_interval.v rtl/gen/log_bucket.v rtl/gen/async_framer.v rtl/gen/clock_infer.v rtl/gen/pin_role_infer.v && $(VVP) /tmp/tb_tt_ihp.vvp
+	$(IVERILOG) -Irtl -o /tmp/tb_tt_ihp.vvp sim/tb_tt_ihp.v $(TT_TOP_RTL) && $(VVP) /tmp/tb_tt_ihp.vvp

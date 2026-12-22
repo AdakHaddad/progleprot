@@ -234,11 +234,17 @@ Device → Host: [STATUS(8)][DATA(16)] = 24 bits (for READ/VERIFY/STATUS)
 
 ---
 
-## 6. Capture Buffer (`capture_buf.v`)
+## 6. Capture Buffers
 
-### Structure
-- 256-entry FIFO
-- Each entry: 48 bits = {timestamp[23:0], pins[7:0], event[7:0], timer_id[3:0], reserved[10:0]}
+### Planned event-stream buffer
+
+The following event-buffer design is a sketch; `capture_buf.v`, its event
+encoding, and host readout are not implemented in the active RTL. The listed
+entry fields are
+`{timestamp[23:0], pins[7:0], event[7:0], timer_id[3:0], reserved[10:0]}`.
+Those widths total 55 bits, not the previously stated 48 bits. The entry width
+and event-stream implementation remain unresolved; this note does not change
+the frozen G0 interface.
 
 ### Event Encoding
 | Event[7:0] | Meaning |
@@ -255,6 +261,40 @@ Device → Host: [STATUS(8)][DATA(16)] = 24 bits (for READ/VERIFY/STATUS)
 ### Readout
 - Host reads via SPI: CMD_CAPTURE_READ → returns FIFO entries
 - Auto-stops on full (configurable)
+
+### Standalone raw pin-trace capture/replay
+
+`rtl/trace_capture_replay.v` is a separate, protocol-neutral RTL primitive. It
+stores an initial pin-vector snapshot and timestamped snapshots whenever the
+input vector changes, then replays the raw waveform under an explicit output
+enable mask. It reports capture overflow and rejects replay of an overflowed
+trace. `sim/tb_trace_capture_replay.v` exercises UART-, SPI-, and I2C-like
+waveforms plus an unnamed multi-pin trace.
+
+This primitive is not the planned event-stream buffer, does not infer protocol
+semantics, and is not connected to the Model Record, host interface, or product
+top. In particular, the I2C-like fixture checks digital pin timing only; it
+does not provide open-drain output behavior.
+
+### Standalone host-assisted pin-trace playback prototype
+
+`scripts/trace_to_program.py` converts an externally captured `cycle,pins,oe`
+CSV trace into 64-bit `CMD_WRITE`/`CMD_RUN` host frames. The separate
+`rtl/host_trace_replay.v` top reuses `host_if` and `prog_ram`; its player reads
+two 16-bit words per state in the format
+`{pins[7:0], oe[7:0], duration_cycles[15:0]}`. With the Tiny Tapeout
+configuration of 128 program words, the trace can contain at most 64 states.
+The synchronous RAM read path requires each state to last at least 4 cycles;
+durations are limited to 65,535 cycles.
+
+This is a simulation prototype, not off-chip streaming or physical capture:
+the host compiles the CSV externally, then loads the whole trace into the
+existing on-chip program RAM. The playback top is separate from the CPU and is
+not connected to `emu_top`, the Tiny Tapeout wrapper, or physical pads. It
+replays digital output masks but does not interpret protocol transactions,
+respond to live device inputs, implement open-drain behavior, or change the
+frozen Model Record/event-stream interfaces. `make host_trace_test` exercises
+the compiler output through the simulated SPI host interface and program RAM.
 
 ---
 

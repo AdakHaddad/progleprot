@@ -14,6 +14,48 @@
 | `make formal` | SymbiYosys `formal/histogram.sby` (BMC 20) & `formal/pin_matrix.sby` (BMC 16) via `.github/workflows/formal.yaml` | ✅ PASS (`histogram` 20/20, `pin_matrix` 16/16, `rc=0`, <1s each) |
 | TT GitHub Actions (`gds.yaml`, `docs.yaml`, `test.yaml`) | Full `ihp-sg13cmos5l` GDS build, Precheck, Gate-Level sim, Viewer, Docs, and cocotb RTL test | ✅ ALL PASS (`20,957` synth cells, `3,857` flops, `40.32%` util, `fmax=75.08 MHz` slow / `118.63 MHz` typ, `0` DRC/LVS/antenna, `16.11 mW`) |
 
+## UART Discovery-to-Echo Simulation (2026-12-22)
+
+| Suite / Command | Description | Result |
+|---|---|---|
+| `make demo` | Discover synthetic UART 8N1, compile its Model Record, and feed compiled timing into standalone RTL echo block | ✅ PASS (`MR[0..7]=9f00 0064 0000 0070 0800 0110 0000 0300`, `tuning_word=0x028F5C`, echoed back-to-back bytes `0xA6`, `0x59` at 100 cycles/bit) |
+| Temporary serializer bit-order mutation | Changed the transmitted bit selection from bit 0 to bit 1, then restored it | ✅ KILLED (echo regression failed at bit 0; restored RTL and reran `make demo` successfully) |
+| `make disc` | A1/A2/A3 discovery tests and C4 Model Record integration test | ✅ PASS |
+| `make nco_test` | Model Record, trace generator, NCO tuning, and config compiler checks | ✅ PASS |
+| `make tt_sim` | Tiny Tapeout wrapper test compiled against the `emu_top` module actually instantiated by `rtl/tt_um_protocol_emu.v` | ✅ PASS (`uio_oe=0x78`, `disc_valid=1`) |
+| Generic synthesis area for `uart_auto_echo` | Yosys 0.33, default `BIT_PERIOD=100`, hierarchy including `async_framer` | ✅ MEASURED (981 generic cells, 121 flops) |
+
+This is a simulation-only 8N1 UART echo slice. The Model Record does not contain captured payload history, so the test echoes a fresh byte rather than replaying earlier traffic. Only the compiled bit period is consumed by the standalone echo block; it is not integrated into `emu_top`/`emu_top_ihp`, the pin matrix, or the Tiny Tapeout pads. Generic area is measured, but no IHP-mapped area or top-level integration has been verified. The `tt_sim` result exercises the generic core selected by the wrapper RTL, not the IHP SRAM core mentioned in the wrapper comment.
+
+Clarification to the earlier `make tt_sim` entry: the current `rtl/tt_um_protocol_emu.v` instantiates `emu_top`, despite its header comment naming `emu_top_ihp`. The updated `tt_sim` recipe follows the actual instance; it does not validate the IHP SRAM core.
+
+## Protocol-Neutral Raw Trace Capture/Replay (2026-12-22)
+
+| Suite / Command | Description | Result |
+|---|---|---|
+| `make trace_test` | Timestamped 8-pin-vector capture and masked replay; UART-, SPI-, I2C-like, unnamed multi-pin traces, invalid operations, and capacity exhaustion | ✅ PASS (all six checks) |
+| One-cycle replay timestamp mutation | Changed the event-time comparison to replay one cycle late | ✅ KILLED (UART-like trace failed at cycle 3); restored RTL and reran `make trace_test` successfully |
+| `make demo` | Discovery/configuration, standalone UART echo, and generic trace fixtures | ✅ PASS |
+| `make disc` | A1/A2/A3 discovery tests and C4 Model Record integration test | ✅ PASS |
+| `make nco_test` | Model Record, trace generator, NCO tuning, and config compiler checks | ✅ PASS |
+| Generic synthesis area for `trace_capture_replay` | Yosys 0.33; default `DEPTH=256`, `NUM_PINS=8`, `TIME_W=24` | ⚠ MEASURED (27,555 generic cells, 8,313 flops; 8,192 enabled flops for trace storage, no memories inferred) |
+| Trace-buffer depth trade-off | Same synthesis flow, `DEPTH=64` and `DEPTH=32` | ⚠ MEASURED (`64`: 8,086 cells/2,165 flops; `32`: 4,839 cells/1,139 flops) |
+
+The capture/replay block is a standalone simulation primitive, not an integrated product feature. It stores raw digital pin states and cycle timestamps; it does not use or alter the frozen G0 Model Record or implement the planned event-stream buffer. It does not infer protocol semantics, adapt the Model Record into a trace, connect to the product top or pads, or supply open-drain electrical behavior. Its default storage maps to 8,192 enabled flops in generic synthesis, so it must not be assumed to fit the product top without a more area-efficient storage strategy. These generic Yosys counts are not IHP-mapped area. The architecture document now labels the pre-existing event-entry layout as unresolved because its listed fields total 55 bits, not 48.
+
+## Host-Assisted Trace Playback Prototype (2026-12-22)
+
+| Suite / Command | Description | Result |
+|---|---|---|
+| `make host_trace_test` | Compile `sim/host_trace_fixture.csv`, load generated `CMD_WRITE`/`CMD_RUN` frames through simulated SPI and program RAM, then play the vectors | ✅ PASS (3 states, 100 cycles/state, 8-pin output masks) |
+| `make host_trace_test` invalid cases | Reject a state shorter than 4 cycles and an odd program-word count | ✅ PASS (error asserted; outputs released) |
+| `make demo`, `make disc`, `make nco_test`, `make tt_sim` | Broader discovery/configuration, trace, and wrapper regressions after integration | ✅ PASS |
+| One-cycle playback timing mutation | Changed the pending-state countdown by one cycle | ✅ KILLED (`third trace state/timing mismatch at cycle 1823`) |
+| Generic synthesis area for `host_trace_player` | Yosys 0.33, default parameters | ✅ MEASURED (1,057 generic cells, 120 flops) |
+| Generic synthesis area for `host_trace_replay` | Yosys 0.33, includes host SPI logic and 128×16-bit `prog_ram` | ⚠ MEASURED (6,013 generic cells, 2,375 flops; 2,048 flops are the program RAM) |
+
+The tested path is an externally compiled CSV uploaded in full to the existing on-chip program RAM; it is not real-time off-chip streaming or physical pin capture. The playback top is separate from the CPU, `emu_top`, Tiny Tapeout wrapper, and physical pads. It replays digital pin states only and does not interpret protocol transactions, respond to live inputs, or implement open-drain behavior. The program holds at most 64 states, each lasting 4–65,535 cycles. Generic Yosys results are not IHP-mapped area. The frozen Model Record and event-stream interfaces were not changed.
+
 ## TT Gate-Level Regression (2026-12-22)
 
 | Suite / Run | Description | Result |
@@ -23,6 +65,30 @@
 | GitHub Actions `gds` run 41, `gl_test` (commit `e42e501`) | Gate-level cocotb test with the testbench lifecycle fix | ✅ PASS (`gl_test`, GDS build, viewer, and precheck all passed) |
 
 The local run validates the RTL-level test flow; run 41 additionally validates the gate-level netlist and passes precheck. No RTL block changed, so no area delta applies.
+
+## Tiny Tapeout Wrapper Discovery Test Extension (2026-12-22)
+
+| Suite / Command | Description | Result |
+|---|---|---|
+| `cd test && make` | Cocotb 2.0.1 / Icarus 12.0 RTL test through `tt_um_protocol_emu`: SPI WRITE/RUN, then three 8N1 bytes at 100 cycles/bit on `ui_in[0]`; wait for auto-evaluation and check `DISC_VALID` | ✅ PASS (`1/1`, `DISC_VALID=1`, simulation time 1,401,720 ns, 14.33 s) |
+| Discovery-input mutation | Temporarily tied the interval measurement input high instead of connecting `pin_in[0]` | ✅ KILLED (test failed because `DISC_VALID` stayed low); restored RTL and clean-rebuilt to PASS |
+| Tiny Tapeout gate-level run with the expanded cocotb test | Same discovery activity on the routed netlist | ⏳ NOT RUN locally; requires the GDS workflow's generated netlist and PDK cell models |
+
+This extends verification of the actual wrapper beyond CPU startup, but only checks the valid status bit for synthetic UART-like activity on input pin 0. Full Model Record contents are checked by `sim/tb_c4_closed_loop.v`; this new top-level test does not prove generic multi-pin inference, automatic model-to-emulator configuration, arbitrary protocol transactions, or hardware behavior. The prior gate-level CI pass predates this test extension, so its result does not cover the new discovery stimulus.
+
+## Host SPI and CPU WAIT regression (2026-12-22)
+
+| Suite / Command | Description | Result |
+|---|---|---|
+| `make tt_host_test` | Tiny Tapeout wrapper, documented SPI Mode 0 at MOSI TCO 0/2/5 ns; verifies program words, x1, CPU run duration, and `STATUS_RUN` | ✅ PASS (all offsets; 118 run/status cycles) |
+| `tb_tt_wait` | Loads an 8-word program through Mode 0 and measures pin 0 around `WAIT 100` | ✅ PASS (pin high 113 cycles; `STATUS_RUN` high 134 cycles) |
+| Original-RTL mutation | Ran `tb_tt_wait` against the pre-fix `cpu_core.v` from `HEAD` | ✅ KILLED (pin high only 12 cycles; test exits with `$fatal`) |
+| `make tt_sim`, `make disc`, `make demo` | Wrapper smoke, discovery/C4, and integrated simulation demo | ✅ PASS |
+| Yosys generic `cpu_core` synthesis | Yosys 0.33, `synth -top cpu_core`; compared with pre-fix `HEAD` source | ✅ MEASURED (3,137 generic cells, 481 flops; pre-fix 3,138 cells/481 flops) |
+| `formal/host_if.sby` | SymbiYosys host-interface properties | ⏳ NOT RUN locally (`sby` is not installed) |
+| Post-fix Tiny Tapeout gate-level run | Requires a new generated gate-level netlist/CI run | ⏳ NOT RUN |
+
+The reported Mode 0 sampling and `STATUS_RUN` fixes were already present in the checkout and passed the new wrapper-level regressions. The remaining defect was the blocking assignment to `wait_stall` in the same sequential process as its nonblocking default; changing it to nonblocking makes RTL simulation hold the WAIT state as intended. No Model Record or event-stream interface changed. Results are simulation and generic synthesis only; no post-fix IHP area or gate-level result is claimed.
 
 ## Legacy Emulator Test Status Summary (All Passing ✅)
 
