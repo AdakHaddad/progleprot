@@ -21,15 +21,12 @@ OPCODES = {
     'SRA':  (0x8, 'ALU'),
     'SLT':  (0x5, 'ALU'),
     
-    # Immediate (opcode 0x8): rd=[11:8], imm8=[7:0] (sign-extended), rs1=x0
+    # Immediate and peripheral-memory instructions supported by cpu_core.v
     'ADDI': (0x8, 'IMM'),
-    'SUBI': (0x9, 'IMM'),
-    'ANDI': (0xA, 'IMM'),
-    'ORI':  (0xB, 'IMM'),
-    'XORI': (0xC, 'IMM'),
-    'SHLI': (0xD, 'IMM'),
-    'SHRI': (0xE, 'IMM'),
-    'SRAI': (0xF, 'IMM'),
+    'LOAD': (0x1, 'LOAD'),
+    'STORE': (0x2, 'STORE'),
+    'ORI':  (0x3, 'ORI'),
+    'LUI':  (0x9, 'LUI'),
     
     # Branch (opcodes 0xA-0xE): rs1=[11:8], offset8=[7:0]
     'BEQZ': (0xA, 'BR'),
@@ -156,6 +153,40 @@ def assemble_line(line, pc, labels, equates, labels_upper=None):
         imm8 = parse_operand(args[-1])[1] & 0xFF
         # IMM: opcode=8-F, rd=[11:8], imm8=[7:0], rs1=x0
         return (opcode << 12) | (rd << 8) | imm8
+
+    elif inst_type == 'ORI':
+        if len(args) != 2:
+            raise ValueError("ORI needs rd, imm8")
+        rd = parse_operand(args[0])[1]
+        imm8 = parse_operand(args[1])[1]
+        if imm8 > 0xFF:
+            raise ValueError("ORI immediate must fit in 8 bits")
+        return (opcode << 12) | (rd << 8) | imm8
+
+    elif inst_type == 'LUI':
+        if len(args) != 2:
+            raise ValueError("LUI needs rd, imm8")
+        rd = parse_operand(args[0])[1]
+        imm8 = parse_operand(args[1])[1]
+        if imm8 > 0xFF:
+            raise ValueError("LUI immediate must fit in 8 bits")
+        return (opcode << 12) | (rd << 8) | imm8
+
+    elif inst_type in ('LOAD', 'STORE'):
+        if len(args) != 3:
+            raise ValueError(f"{mnemonic} needs three operands")
+        first = parse_operand(args[0])[1]
+        second = parse_operand(args[1])[1]
+        offset = parse_operand(args[2])[1]
+        if offset >= 0x8000:
+            offset -= 0x10000
+        if not -8 <= offset <= 7:
+            raise ValueError("memory offset must be in range -8..7")
+        if inst_type == 'LOAD':
+            rd, base = first, second
+            return (opcode << 12) | (rd << 8) | (base << 4) | (offset & 0xF)
+        base, src = first, second
+        return (opcode << 12) | (base << 8) | (src << 4) | (offset & 0xF)
         
     elif inst_type == 'BR':
         # rs1, label/offset

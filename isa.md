@@ -27,14 +27,16 @@
 | Opcode | Mnemonic | Format | Description |
 |--------|----------|--------|-------------|
 | 0x0    | ALU      | R-type | ALU operations (see funct) |
+| 0x1    | LOAD     | I-type | `rd = mem[base + signext(off4)]` |
+| 0x2    | STORE    | I-type | `mem[base + signext(off4)] = src` |
+| 0x3    | ORI      | I-type | `rd = rd | zero_ext(imm8)` |
 | 0x8    | ADDI     | I-type | Add sign-extended immediate |
-| 0x9    | ORI      | I-type | OR zero-extended immediate |
+| 0x9    | LUI      | I-type | `rd = imm8 << 8` |
 | 0xA    | BEQZ     | B-type | Branch if rs1 == 0 |
 | 0xB    | BNEZ     | B-type | Branch if rs1 != 0 |
 | 0xC    | BLTZ     | B-type | Branch if rs1 < 0 (signed) |
 | 0xD    | BGEZ     | B-type | Branch if rs1 >= 0 (signed) |
 | 0xE    | JAL      | J-type | Jump and Link (rd = PC+2, PC += offset) |
-| 0xC    | MEM      | I-type | Memory ops (LOAD/STORE) - TBD |
 | 0xF    | CUSTOM   | Custom | Timing/peripheral instructions |
 
 ## ALU Funct Codes (opcode 0x0)
@@ -56,7 +58,22 @@
 | Opcode | Mnemonic | Format | Operation |
 |--------|----------|--------|-----------|
 | 0x8    | ADDI     | rd, imm8 | rd = 0 + sign_ext(imm8) |
-| 0x9    | ORI      | rd, imm8 | rd = 0 \| zero_ext(imm8) |
+| 0x3    | ORI      | rd, imm8 | rd = rd OR zero_ext(imm8) |
+| 0x9    | LUI      | rd, imm8 | rd = imm8 << 8 |
+
+## Memory Instructions
+
+| Opcode | Mnemonic | Encoding | Operation |
+|---|---|---|---|
+| `0x1` | LOAD | `rd[11:8], base[7:4], off4[3:0]` | Read timer, pin-matrix, or host register at `base + signext(off4)` |
+| `0x2` | STORE | `base[11:8], src[7:4], off4[3:0]` | Write `src` to a memory-mapped register at `base + signext(off4)` |
+| `0x9` | LUI | `rd[11:8], imm8[7:0]` | `rd = imm8 << 8` |
+| `0x3` | ORI | `rd[11:8], imm8[7:0]` | `rd = rd | zero_extend(imm8)` |
+
+Offsets are signed four-bit byte offsets (-8 through +7). These operations
+currently cover memory-mapped peripheral registers; the chip has no separate
+general-purpose data RAM. LUI followed by ORI forms a full 16-bit address or
+register value.
 
 ## Branch Instructions
 

@@ -1,5 +1,12 @@
 # plan.md — Protocol Discovery + Emulator (Tiny Tapeout IHP challenge)
 
+## Submission readiness update (2026-12-23)
+
+- **C4:** Model Record–generated firmware now runs in `emu_top` simulation and completes a GPIO request/ack transaction; the compiler uses a synthetic UART-like Model Record fixture. Automatic discovery-to-compiler hookup is still open.
+- **D2 (partial):** Basys3 UART loading and the same GPIO handshake were demonstrated with JA1–JA2 loopback. No real peripheral has been tested, so G9 and the generic-protocol proof remain open.
+- **G6 / ASIC area:** Refresh area from final integrated RTL and report the Tiny Tapeout P&R result; the earlier figures in `docs/submission.md` are from an older run.
+- **Submission gate:** Run the Tiny Tapeout GDS and precheck workflows on final RTL, keep the repo public, and submit the final entry form once published. Deadline is Jan 18, 2027 at 11:59 pm AoE; aim to finish by Jan 16.
+
 Status: v0.4. Deadline confirmed from the competition page: **January 18th, 2027**. Plan to submit by Jan 16 for buffer. Hardcaml adopted on a go/no-go basis (see hardcaml.md).
 
 ## Positioning
@@ -40,13 +47,13 @@ Today's alternative: logic analyzer + sigrok + manual guessing. The demo must sh
 | G0 | Model record spec frozen | model-record.md reviewed; fields and widths fixed |
 | G1 | Generic async framer | Noise suite (stress) passes on UART + a non-standard async format (e.g. 9N2) |
 | G2 | Clock + pin-role inference | Finds clock/data/select among 8 pins on synthetic SPI-like and I2C-like traces |
-| G3 | Model -> config compiler, first closed loop | Detect a UART on real hardware, configure NCO/pins, echo it back, no hand firmware |
+| G3 | Model -> config compiler, first closed loop | **Partial:** compiler emits runnable emulator programs; actual discovery-generated record is not yet automatically fed into a real-device echo |
 | G4 | Encoding layer | NRZI+stuffing and Manchester inferred; USB-LS-like and CAN-like traces described |
 | G5 | Field + CRC inference | Finds fixed fields and the right CRC on traces with known ground truth |
-| G6 | Integrate into emu_top_ihp, recount area | Full synthesis incl. SRAM macros; budget table updated with real numbers |
+| G6 | Integrate into emu_top_ihp, recount area | **Partial:** integrated module-transaction simulation added; final ASIC area including SRAM macros still needs refresh |
 | G7 | Verification pass | Reference model, mutation kill rate, formal properties on handshake/safety logic |
 | G8 | Hold-out trial | See below |
-| G9 | Real-hardware demo | UART adapter, SPI flash, I2C sensor, one unknown device |
+| G9 | Real-hardware demo | **Open:** Basys3 loopback validates loader and GPIO handshake only; prove a transaction against an actual peripheral |
 | G10 | One-command demo + README | `make demo` runs end to end; screenshots/waveforms |
 
 ## Hold-out trial (pre-registered, like Nuntius's random trial)

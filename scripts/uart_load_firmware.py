@@ -26,6 +26,10 @@ def load_firmware(port, firmware_file, baudrate=115200):
         words.append(word)
     
     print(f"Loaded {len(words)} words ({len(firmware)} bytes) from {firmware_file}")
+    if not words:
+        raise ValueError("firmware image is empty")
+    if len(words) > 2048:
+        raise ValueError("firmware exceeds the Basys3 2048-word program RAM")
     
     # Open serial port
     ser = serial.Serial(port, baudrate, timeout=1)
@@ -54,13 +58,9 @@ def load_firmware(port, firmware_file, baudrate=115200):
     
     print(f"Sent {len(words)} words")
     
-    # Send start command: CMD=0x02, LEN_H, LEN_L
+    # Send start command: CMD=0x02, LEN_H, LEN_L (three-byte frame).
     prog_len = len(words)
-    start_cmd = bytes([
-        0x02,                     # CMD: Start CPU
-        (prog_len >> 8) & 0xFF,  # LEN_H
-        prog_len & 0xFF          # LEN_L
-    ])
+    start_cmd = bytes([0x02, (prog_len >> 8) & 0xFF, prog_len & 0xFF])
     ser.write(start_cmd)
     print(f"Sent start command (length={prog_len})")
     
