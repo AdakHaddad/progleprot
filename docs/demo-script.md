@@ -2,7 +2,7 @@
 
 ## Current proof status
 
-The PCM5102A firmware image assembles and passes an integrated `emu_top` simulation with an I2S receiver decoding the sample words. The earlier Basys3 clock measurements confirmed BCK and LRCK. The analog DAC output still needs verification with the framed image.
+The PCM5102A firmware image assembles and passes an integrated `emu_top` simulation with an I2S receiver decoding the sample words. After loading the framed image on the Basys3, the user reported approximately 440 Hz at LROUT relative to AGND. A scope screenshot remains to be captured for the submission evidence.
 
 ## 1. Build and verify the I2S image
 

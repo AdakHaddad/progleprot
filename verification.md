@@ -230,5 +230,9 @@ Basys3 Vivado implementation for the tested image reported 1,896 LUTs, 1,833 reg
 | `make pcm5102_i2s_test` | Generate a 50-word `emu_top` image, compare the assembler source, load through the external host port and decode I2S samples over 3 ms | ✅ PASS (BCK 4608, LCK 144, 287 decoded words) |
 | Pin-route mutation | Changed the pin-matrix select word for BCK from Timer 0 to CPU | ✅ KILLED (`tb_pcm5102_i2s` reports unexpected BCK source) |
 
-The programmed rates are BCK `1,535,987.85 Hz` and LCK `47,999.62 Hz`. The transmitter divides BCK by 32 for LCK and sends signed 16-bit samples with a nominal 440.18 Hz test pattern. DIN carries framed data. Earlier hardware measurements used the clock-only image and gave varying readings at LROUT. The framed image still needs an analog measurement on the connected module.
+The programmed rates are BCK `1,535,987.85 Hz` and LCK `47,999.62 Hz`. The transmitter divides BCK by 32 for LCK and sends signed 16-bit samples with a nominal 440.18 Hz test pattern. DIN carries framed data. Earlier hardware measurements used the clock-only image and gave varying readings at LROUT.
+
+After the framed bitstream and 50-word firmware were loaded onto the Basys3, the user reported approximately 440 Hz at PCM5102A LROUT relative to AGND. This matches the test pattern and provides a user-reported analog output check. A scope screenshot and amplitude measurement were not provided.
+
+The framed Basys3 image built with Vivado 2024.2 used 1,943 LUTs, 1,862 registers and one BRAM tile. Routed timing met the constraints with +8.282 ns setup slack and +0.038 ns hold slack. These are FPGA results.
 
