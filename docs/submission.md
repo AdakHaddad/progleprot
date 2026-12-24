@@ -31,22 +31,18 @@ Connect up to 8 unknown digital pins (`ui_in[7:0]`). The on-chip discovery engin
 
 ## Physical Implementation & Hardware Demo
 - **Target:** Tiny Tapeout IHP 130nm CMOS5L (`ihp-sg13cmos5l`, `8x4` tiles, 50 MHz)
-- **GitHub Actions TT Flow:** Run 46 on the run-44 documentation commit passed `gds`, `precheck`, `gl_test`, `viewer`, `docs`, and `test`. That run predates the current RTL integration changes; a fresh run on the engineering branch is required before submission.
+- **GitHub Actions TT Flow:** [Run 51350919527](https://github.com/AdakHaddad/progleprot/actions/runs/51350919527) for merged commit `95bee57` passed GDS, precheck, gate-level simulation, and viewer. The matching docs and RTL test jobs also passed.
 - **Die / Core area:** `1724.16 × 710.64 µm` (`1,225,260 µm²` die / `1,208,170 µm²` core)
-- **Yosys synthesis:** `20,957` cells (`385,397 µm²`), `3,857` flip-flops (`188,950 µm²`, `49.03%`), `0` latches, `0` check errors
-- **Current integrated generic Yosys estimate (2026-12-23):** `25,571` cells and `4,787` flip-flops for `tt_um_protocol_emu` (including the 2,048×16 program RAM mapped to generic logic); `check` found 0 problems. This is an RTL estimate, not IHP-mapped area. The physical figures above are from run 46's earlier documentation revision and must be refreshed by the new Tiny Tapeout build before representing the final RTL.
-- **Post-P&R stdcells & utilization:** `27,689` stdcells (`487,081 µm²`), **`40.32%`** utilization (`99,068` total instances incl. fill)
-- **Timing @ 50 MHz (20 ns):** `0` setup violations, `0` hold violations
-  - Slow (`1.08V, 125°C`): **`fmax = 75.08 MHz`** (setup slack `+6.68 ns`, hold slack `+0.606 ns`)
-  - Typ (`1.20V, 25°C`): **`fmax = 118.63 MHz`** (setup slack `+11.57 ns`, hold slack `+0.286 ns`)
-  - Fast (`1.32V, -40°C`): **`fmax = 182.29 MHz`** (setup slack `+13.81 ns`, hold slack `+0.108 ns`)
-- **Power / IR drop:** `16.11 mW` total (`13.47 mW` internal, `2.59 mW` switching, `48.7 µW` leakage); worst IR drop `0.316 mV` (`VPWR`) / `0.203 mV` (`VGND`)
-- **Routing & Signoff:** `1,556,438 µm` wirelength, `178,608` vias, **`0` route DRC**, **`0` antenna**, **`0` Magic DRC**, **`0` LVS** errors *(minor non-fatal DRVs: `0` slew, `28` fanout, `2` cap)*
+- **IHP-mapped Yosys synthesis:** `395,272.48 µm²` mapped cell area; sequential elements use `190,860.36 µm²` (`48.29%`).
+- **Generic Yosys estimate:** `25,571` cells and `4,787` flip-flops for `tt_um_protocol_emu`, including the 2,048×16-bit program RAM mapped to generic logic; `check` found 0 problems.
+- **Placement:** `419,502.43 µm²` standard-cell area at global placement (`34.722%` utilization); detailed placement reports `496,294.65 µm²` movable instances (`41.1%` utilization).
+- **Possible clock frequency:** `80.815 MHz` slow (`1.08V, 125°C`), `127.147 MHz` typical (`1.20V, 25°C`), and `193.9705 MHz` fast (`1.32V, -40°C`). The slow-corner estimate exceeds the configured 50 MHz clock.
+- **Precheck:** All reported checks passed, including KLayout SG13CMOS5L DRC, zero-area, pin, boundary, layer, cell-name, and Verilog syntax checks.
 - **Basys3 proof (D2 partial):** A generated test program was UART-loaded and run on a Basys3 with JA1 looped to JA2. The physical transaction sampled low/high request responses as `R5=0x00FC` and `R6=0x00FF`; Vivado implementation reported 1,896 LUTs, 1,833 registers, one BRAM tile, +7.899 ns routed WNS at 50 MHz, and zero setup/hold failing endpoints. This validates the board loader and GPIO handshake with a jumper, not emulation of a real UART/SPI/I2C peripheral. The board utilization is FPGA evidence, not ASIC area.
 
 ## Submission status
 
-The repository is public and contains RTL, tests, architecture/ISA documentation, toolchain examples, verification notes, and AI-use records. Remaining gates are a fresh passing Tiny Tapeout GDS/precheck on the final RTL, updated ASIC area from the same final source, a real peripheral transaction if claiming a working generic protocol emulator, and the competition's final entry form when it is published. The stated competition deadline is January 18, 2027 (11:59 pm AoE); see the [official challenge page](https://www.tinytapeout.com/competitions/jane-street-tt-protocol-emulator/).
+The repository is public and contains RTL, tests, architecture/ISA documentation, toolchain examples, verification notes, and AI-use records. The merged RTL has a passing Tiny Tapeout GDS/precheck and updated area/timing measurements. The remaining proof item is a transaction against a real peripheral; the Basys3 result is a JA1–JA2 jumper loopback. Submit through the final entry form once Tiny Tapeout publishes it. The stated deadline is January 18, 2027 (11:59 pm AoE); see the [official challenge page](https://www.tinytapeout.com/competitions/jane-street-tt-protocol-emulator/).
 
 ![Routed Tiny Tapeout IHP GDS Render](gds_render.png)
 
