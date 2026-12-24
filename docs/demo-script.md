@@ -2,7 +2,7 @@
 
 ## Current proof status
 
-The PCM5102A firmware image now assembles and passes an integrated `emu_top` simulation. The board/module wiring and analog DAC output are not yet verified. The earlier Basys3 JA1–JA2 jumper result is a separate GPIO loopback proof.
+The PCM5102A firmware image assembles and passes an integrated `emu_top` simulation with an I2S receiver decoding the sample words. The earlier Basys3 clock measurements confirmed BCK and LRCK. The analog DAC output still needs verification with the framed image.
 
 ## 1. Build and verify the I2S image
 
@@ -13,7 +13,7 @@ python3 scripts/pcm5102_i2s.py \
   --json-out /tmp/pcm5102_i2s.json
 ```
 
-The assembler's 50-word image must match the generated binary. The simulation checks the programmed timer words, output routes, and BCK/LCK/DIN edge rates over 3 ms. BCK uses exactly 32 times the LRCK tuning word; this keeps the two clocks coherent. DIN is a 441.07 Hz NCO square test signal, so this is a DAC bring-up signal rather than music.
+The assembler's 50-word image must match the generated binary. The simulation checks the programmed timer words, output routes, clock rates and decoded I2S samples over 3 ms. LRCK is divided from BCK. DIN carries 16-bit samples with a 440 Hz square test pattern on both channels.
 
 ## 2. Program the Basys3
 
@@ -48,7 +48,7 @@ python3 scripts/uart_load_firmware.py \
   --port /dev/ttyUSB1 --firmware /tmp/pcm5102_i2s.bin
 ```
 
-The program configures timer 0 for BCK, timer 1 for LRCK, and timer 2 for DIN, then routes them to emulator pins 0–2 (JA1–JA3). The Basys3 center button `BTNC` is reset if a restart is needed.
+The program configures timer 0 for BCK, timer 1 for LRCK, and timer 2 for serialized DIN, then routes them to emulator pins 0–2 (JA1–JA3). Reload the firmware after resetting the Basys3.
 
 ## 5. Capture the hardware evidence
 
@@ -56,7 +56,7 @@ Probe JA1, JA2, and JA3 relative to board ground. Expected signals are approxima
 
 - BCK: 1.536 MHz
 - LCK/LRCK: 48 kHz; 32 BCK cycles per LRCK period
-- DIN: 441 Hz square test signal
+- DIN: serial I2S sample data with a 440 Hz test pattern
 
 Then probe the DAC's left analog output relative to module ground using the oscilloscope's high-impedance input and AC coupling. Do not connect the DAC analog output to a Basys3 input. Record the measured frequencies and a scope screenshot. Mark the real-peripheral proof complete only after the PCM5102A's output responds.
 

@@ -194,7 +194,7 @@ Until all items are checked, describe the result as a simulation or work-in-prog
 
 ## PCM5102A I2S Basys3 proof
 
-The generated firmware configures three emulator NCOs and routes them through the pin matrix: BCK is about 1.536 MHz, LRCK is about 48 kHz, and DIN is a 441 Hz square test signal. BCK is generated as 32 times the LRCK tuning word so the frame ratio stays coherent. This is an I2S/DAC bring-up stream, not music. The target is the PCM5102A in I2S mode; see the [TI datasheet](https://www.ti.com/lit/ds/symlink/pcm5102a.pdf).
+The generated firmware configures BCK at about 1.536 MHz, divides BCK by 32 for LRCK at about 48 kHz, and enables the I2S transmitter on DIN. The transmitter sends 16-bit signed samples on both channels with a 440 Hz square test pattern. DIN carries serial data and has no single expected frequency. See the [TI datasheet](https://www.ti.com/lit/ds/symlink/pcm5102a.pdf).
 
 First run the integrated simulator and build both binary forms:
 
@@ -213,7 +213,7 @@ python3 scripts/uart_load_firmware.py \
   --port /dev/ttyUSB1 --firmware /tmp/pcm5102_i2s.bin
 ```
 
-On the oscilloscope, check the digital signals first: JA1 ≈ 1.536 MHz, JA2 ≈ 48 kHz, with 32 BCK cycles per LRCK period, and JA3 ≈ 441 Hz. Then measure the PCM5102A left analog output relative to module ground using a high-impedance scope input; use AC coupling to inspect the test tone. Do not connect the DAC analog output to a Basys3 input. Record scope observations before marking the physical module transaction as passed.
+On the oscilloscope, check JA1 ≈ 1.536 MHz and JA2 ≈ 48 kHz, with 32 BCK cycles per LRCK period. JA3 carries framed samples. Measure the PCM5102A left analog output relative to module ground using a high-impedance scope input and AC coupling. The expected test tone is about 440 Hz. Keep the DAC analog output disconnected from Basys3 inputs. Record scope observations before marking the physical module transaction as passed.
 
 ## Related files
 

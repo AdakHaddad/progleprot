@@ -17,11 +17,45 @@ module tb_pcm5102_i2s;
     integer bck_edges = 0;
     integer lck_edges = 0;
     integer din_edges = 0;
+    integer decoded_words = 0;
+    integer invalid_words = 0;
+    integer decode_bits = 0;
+    reg decode_ws = 0;
+    reg decode_synced = 0;
+    reg [15:0] decode_word = 16'h0000;
 
     always #10 clk = ~clk;
     always @(posedge pin_out[0]) if (pin_oe[0]) bck_edges = bck_edges + 1;
     always @(posedge pin_out[1]) if (pin_oe[1]) lck_edges = lck_edges + 1;
     always @(posedge pin_out[2]) if (pin_oe[2]) din_edges = din_edges + 1;
+
+    // Decode the pin-level stream as an I2S receiver would: DIN is sampled on
+    // BCK rising edges, with the WS transition separating 16-bit channel words.
+    always @(posedge pin_out[0]) begin
+        if (pin_oe[0]) begin
+            #1;
+            if (pin_oe[1] && pin_oe[2]) begin
+                if (pin_out[1] !== decode_ws) begin
+                    // At the WS transition the sampled bit completes the
+                    // previous word. The next rising edge samples the MSB.
+                    if (decode_synced) begin
+                        decode_word = {decode_word[14:0], pin_out[2]};
+                        if (decode_bits != 15 ||
+                            (decode_word !== 16'h4000 && decode_word !== 16'hC000))
+                            invalid_words = invalid_words + 1;
+                        decoded_words = decoded_words + 1;
+                    end
+                    decode_ws = pin_out[1];
+                    decode_synced = 1;
+                    decode_bits = 0;
+                    decode_word = 16'h0000;
+                end else if (decode_synced) begin
+                    decode_word = {decode_word[14:0], pin_out[2]};
+                    decode_bits = decode_bits + 1;
+                end
+            end
+        end
+    end
 
     emu_top #(.USE_EXTERNAL_HOST(1), .ENABLE_DISCOVERY(0), .PROG_DEPTH(128)) dut (
         .clk(clk), .rst_n(rst_n), .pin_in(pin_in),
@@ -54,14 +88,14 @@ module tb_pcm5102_i2s;
         @(negedge clk);
         ext_start = 0;
         wait (dut.u_timers.mode[0] == 8'h03 &&
-              dut.u_timers.mode[1] == 8'h03 &&
-              dut.u_timers.mode[2] == 8'h03);
+              dut.u_timers.mode[1] == 8'h09 &&
+              dut.u_timers.mode[2] == 8'h08);
         wait (dut.u_pin_matrix.pin_dir[2:0] == 3'b111);
         repeat (150000) @(negedge clk); // 3 ms at 50 MHz
         if (error) begin $display("FAIL CPU error"); $fatal(1); end
         if (dut.u_timers.tuning_word[0] !== 24'h07DD40 ||
             dut.u_timers.tuning_word[1] !== 24'h003EEA ||
-            dut.u_timers.tuning_word[2] !== 24'h000094) begin
+            dut.u_timers.tuning_word[2] !== 24'h000259) begin
             $display("FAIL tuning words: %h %h %h",
                      dut.u_timers.tuning_word[0], dut.u_timers.tuning_word[1],
                      dut.u_timers.tuning_word[2]);
@@ -76,13 +110,16 @@ module tb_pcm5102_i2s;
             $fatal(1);
         end
         if (bck_edges < 4600 || bck_edges > 4615 ||
-            lck_edges < 142 || lck_edges > 146 || din_edges < 1 || din_edges > 2) begin
+            lck_edges < 142 || lck_edges > 146 || din_edges < 100 ||
+            decoded_words < 270 || invalid_words != 0) begin
             $display("FAIL edges over 3 ms: BCK=%0d LCK=%0d DIN=%0d",
                      bck_edges, lck_edges, din_edges);
+            $display("FAIL I2S decode: words=%0d invalid=%0d",
+                     decoded_words, invalid_words);
             $fatal(1);
         end
-        $display("PASS PCM5102A I2S clocks/routes: BCK=%0d LCK=%0d DIN=%0d rising edges/3 ms",
-                 bck_edges, lck_edges, din_edges);
+        $display("PASS PCM5102A framed I2S: BCK=%0d LCK=%0d DIN=%0d edges, decoded=%0d words/3 ms",
+                 bck_edges, lck_edges, din_edges, decoded_words);
         $finish;
     end
 

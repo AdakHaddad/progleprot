@@ -227,8 +227,8 @@ Basys3 Vivado implementation for the tested image reported 1,896 LUTs, 1,833 reg
 
 | Suite / Command | Description | Result |
 |---|---|---|
-| `make pcm5102_i2s_test` | Generate a 50-word `emu_top` image; compare the Python-generated image with the checked-in assembler source; load through the external host port; inspect timer and pin configuration; count output edges over 3 ms | ✅ PASS (BCK 4608, LCK 144, DIN 1 rising edges) |
+| `make pcm5102_i2s_test` | Generate a 50-word `emu_top` image, compare the assembler source, load through the external host port and decode I2S samples over 3 ms | ✅ PASS (BCK 4608, LCK 144, 287 decoded words) |
 | Pin-route mutation | Changed the pin-matrix select word for BCK from Timer 0 to CPU | ✅ KILLED (`tb_pcm5102_i2s` reports unexpected BCK source) |
 
-The programmed rates are BCK `1,535,987.85 Hz` (tuning word `0x07DD40`), LCK `47,999.62 Hz` (`0x003EEA`), and DIN `441.07 Hz` (`0x000094`). The BCK tuning word is exactly 32 times the LCK tuning word to keep I2S clocks coherent. This is simulation evidence only; the user's PCM5102A module has not yet been connected to the Basys3 or measured on the oscilloscope.
+The programmed rates are BCK `1,535,987.85 Hz` and LCK `47,999.62 Hz`. The transmitter divides BCK by 32 for LCK and sends signed 16-bit samples with a nominal 440.18 Hz test pattern. DIN carries framed data. Earlier hardware measurements used the clock-only image and gave varying readings at LROUT. The framed image still needs an analog measurement on the connected module.
 
