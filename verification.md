@@ -1,5 +1,20 @@
 # Verification Results — Protocol Discovery + Emulator ASIC
 
+## C4/D2 Generated Program Integration (2026-12-23)
+
+| Suite / Command | Description | Result |
+|---|---|---|
+| `make emu_config_test` | Compile a UART Model Record into an executable program, configure Timer 0 and the pin matrix, drive GPIO request low/high, and sample pin 1 after each transition | ✅ PASS (NCO `0x009701`; simulator observes ack low then high) |
+| `make basys3_loader_test` | Timed UART frames into Basys3 RTL: five-byte WRITE followed by three-byte START and HALT execution | ✅ PASS |
+| Basys3 rev B hardware, UART-loaded demo Model Record program | Synthetic `--demo-uart` image; Vivado 2024.2, `xc7a35tcpg236-1`; JA1-to-JA2 jumper; UART debug reads | ✅ PASS (`R5=0x00FC`, `R6=0x00FF`; ack bit 1 followed request low/high) |
+| Vivado Basys3 implementation with discovery omitted | `ENABLE_DISCOVERY=0` only in Basys3 top; host compiles Model Record | ✅ PASS (1,896 LUTs, 1,833 registers, 1 BRAM tile, +7.899 ns WNS at 50 MHz, 0 DRC errors) |
+| `make disc` | A1/A2/A3 and C4 discovery integration | ✅ PASS |
+| `make nco_test` | Model Record, trace, NCO, and generated-program compiler self-tests | ✅ PASS |
+| `make tt_host_test` | TT wrapper host SPI loading, WAIT timing, and run status | ✅ PASS (all three MOSI offsets) |
+| Yosys generic integrated TT top | Yosys 0.33, `synth -top tt_um_protocol_emu`, includes discovery, CPU, timers, pin matrix, host, and default 2048×16 program RAM | ⚠ MEASURED (25,573 generic cells, 4,786 flops; program RAM mapped to flops) |
+
+The generated image uses CPU load/store to access memory-mapped peripherals and LUI/ORI to form 16-bit register values. The physical transaction is a GPIO loopback: the program drives JA1 low/high and reads JA2 through the pin matrix. It proves the generated program, UART loader, CPU peripheral accesses, and real FPGA pins work together. It does not prove UART/SPI/I2C framing or arbitrary module transactions. Generic Yosys cell counts are not IHP-mapped area, and the Basys3 utilization numbers are for the Artix-7 FPGA, not the IHP ASIC. Tiny Tapeout discovery remains enabled by default; a post-change GDS run has not yet been submitted.
+
 ## Discovery & Hardcaml Verification Status (2026-12-20)
 
 | Suite / Command | Description | Result |
@@ -74,9 +89,9 @@ The local run validates the RTL-level test flow; run 41 additionally validates t
 | Discovery-input mutation | Temporarily tied the interval measurement input high instead of connecting `pin_in[0]` | ✅ KILLED (test failed because `DISC_VALID` stayed low); restored RTL and clean-rebuilt to PASS |
 | GitHub Actions GDS run 43, GL test (commit `77d767c`) | SPI WRITE/RUN passed; after discovery stimulus, the test attempted to convert the whole `uio_out` vector to an integer, which raised because at least one bit was unresolved | ❌ FAIL at 1,401,720 ns |
 | Local `cd test && make` after bit-specific sampling change | Reads `STATUS_RUN` and `DISC_VALID` individually instead of converting the complete output bus | ✅ PASS (`1/1`, `DISC_VALID=1`, simulation time 1,401,720 ns) |
-| Post-fix Tiny Tapeout gate-level run | Requires a new GDS workflow run | ⏳ PENDING |
+| GitHub Actions GDS run 44, GL test (commit `6c3d633`) | Routed-netlist regression with bit-specific status sampling | ✅ PASS |
 
-This extends verification of the actual wrapper beyond CPU startup, but only checks the valid status bit for synthetic UART-like activity on input pin 0. The cocotb test now inspects only the two specified status bits, so unrelated unresolved output bits do not mask them; an unresolved status bit still fails its assertion. Full Model Record contents are checked by `sim/tb_c4_closed_loop.v`; this top-level test does not prove generic multi-pin inference, automatic model-to-emulator configuration, arbitrary protocol transactions, or hardware behavior. The latest gate-level failure is a test-read failure, not proof that the discovery logic itself failed; a rerun is needed to establish the status bit on the routed netlist.
+This extends verification of the actual wrapper beyond CPU startup, but only checks the valid status bit for synthetic UART-like activity on input pin 0. The cocotb test now inspects only the two specified status bits, so unrelated unresolved output bits do not mask them; an unresolved status bit still fails its assertion. Run 44 passed the GDS build, gate-level test, precheck, viewer, test, and docs workflows. Full Model Record contents are checked by `sim/tb_c4_closed_loop.v`; this top-level test does not prove generic multi-pin inference, automatic model-to-emulator configuration, arbitrary protocol transactions, or behavior on physical hardware.
 
 ## Host SPI and CPU WAIT regression (2026-12-22)
 
@@ -168,7 +183,7 @@ vvp sim_wait_wait.vvp
 | Issue | Impact | Workaround |
 |-------|--------|------------|
 | `WAIT N` stalls for `N` cycles | Deterministic 20 ns/cycle @ 50 MHz (no drift) | Use `WAITE` when syncing to external edges or NCO events |
-| No LOAD/STORE instructions yet (opcode 0xC) | Memory access via peripheral addresses | Memory-mapped I/O works for all peripherals |
+| No general-purpose data RAM | LOAD/STORE cover memory-mapped peripheral registers only | Keep runtime state in CPU registers or add a data-memory block |
 | Branch offset limited to 8-bit (-128 to +127 instructions) | Limited jump range | Use JALR for far jumps |
 | Synthesis infers prog_ram as distributed RAM without block attribute | Large area, slow synthesis | Added `(* ram_style = "block" *)` |
 
@@ -192,4 +207,19 @@ vvp sim_wait_wait.vvp
 | Single clock domain (50 MHz) | TT default, simplifies CDC |
 | Block RAM for program memory | 10× synthesis speedup, 8× area reduction |
 | NCO formula: f = tuning × 50MHz / 2^24 | 24-bit phase accumulator, cycle-accurate |
+
+# Product integration and submission check (2026-12-23)
+
+| Check | Result |
+|---|---|
+| `make emu_config_test` | ✅ PASS — generated Model Record firmware ran in `emu_top`; GPIO low/high request/ack transaction completed |
+| `make basys3_loader_test` | ✅ PASS — five-byte WRITE and three-byte START frames reached `emu_top` |
+| `make nco_test` | ✅ PASS — Model Record, trace generation, compiler, NCO, and assembler checks |
+| `make tt_host_test` | ✅ PASS — host SPI and WAIT tests at 0/2/5 ns TCO |
+| Generic Yosys `tt_um_protocol_emu` | ✅ MEASURED — 25,571 generic cells, 4,787 flops; 2,048×16 program RAM mapped to generic logic; `check` found 0 problems |
+| Basys3 physical jumper demo | ✅ PASS — JA1–JA2 loopback, generated UART-loaded firmware; R5=0x00FC and R6=0x00FF. This is a GPIO transaction proof, not a real peripheral protocol demo. |
+| Tiny Tapeout GDS and precheck for this RTL revision | ⏳ PENDING — run 46 passed for the preceding documentation-only commit; this branch needs a fresh run |
+| Actual UART/SPI/I2C peripheral transaction | ⏳ OPEN — no real module is connected |
+
+Basys3 Vivado implementation for the tested image reported 1,896 LUTs, 1,833 registers, one BRAM tile, routed WNS +7.899 ns at 50 MHz, and zero setup/hold failing endpoints. These are FPGA results, not ASIC area or timing.
 

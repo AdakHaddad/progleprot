@@ -48,7 +48,11 @@ module cpu_core #(
 
     // ISA Opcodes
     localparam OP_ALU      = 4'h0;  // ALU ops (ADD, etc.) - rd, rs1, rs2 in [11:8],[7:4],[3:0]
+    localparam OP_LOAD     = 4'h1;  // LOAD rd, [rs1 + signext(off4)]
+    localparam OP_STORE    = 4'h2;  // STORE rs2, [rs1 + signext(off4)]
+    localparam OP_ORI      = 4'h3;  // ORI rd, imm8 (in-place, zero-extended)
     localparam OP_IMM      = 4'h8;  // Immediate ops - rd in [11:8], imm8 in [7:0]
+    localparam OP_LUI      = 4'h9;  // LUI rd, imm12 -> rd = imm12 << 4
     localparam OP_MEM      = 4'hC;  // Memory ops (not fully implemented)
     localparam OP_BRANCH   = 4'hE;  // Branch ops (not fully implemented)
     localparam OP_CUSTOM   = 4'hF;  // Custom timing instructions
@@ -331,12 +335,37 @@ module cpu_core #(
                     dec_rs2  = if_instr[3:0];
                     id_funct <= 4'h0; // ADD only for now
                 end
+                OP_LOAD: begin
+                    dec_rd   = if_instr[11:8];
+                    dec_rs1  = if_instr[7:4];
+                    dec_rs2  = 4'd0;
+                    id_mem_read <= 1'b1;
+                    id_reg_write <= 1'b1;
+                end
+                OP_STORE: begin
+                    dec_rd   = 4'd0;
+                    dec_rs1  = if_instr[11:8];
+                    dec_rs2  = if_instr[7:4];
+                    id_mem_write <= 1'b1;
+                end
                 OP_IMM: begin
                     dec_rd   = if_instr[11:8];
                     dec_rs1  = 4'd0;
                     dec_rs2  = 4'd0;
                     id_imm8  <= if_instr[7:0];
                     id_funct <= 4'h0; // ADDI
+                end
+                OP_LUI: begin
+                    dec_rd   = if_instr[11:8];
+                    dec_rs1  = 4'd0;
+                    dec_rs2  = 4'd0;
+                    id_reg_write <= 1'b1;
+                end
+                OP_ORI: begin
+                    dec_rd   = if_instr[11:8];
+                    dec_rs1  = if_instr[11:8];
+                    dec_rs2  = 4'd0;
+                    id_reg_write <= 1'b1;
                 end
                 // Branch instructions (opcodes 0xA-0xE)
                 OP_BEQZ: begin  // BEQZ rs1, offset8
@@ -417,6 +446,11 @@ module cpu_core #(
 
             id_rs1_val <= rs1_val;
             id_rs2_val <= rs2_val;
+
+            if (if_instr[15:12] == OP_LOAD || if_instr[15:12] == OP_STORE)
+                id_mem_addr <= rs1_val + {{12{if_instr[3]}}, if_instr[3:0]};
+            if (if_instr[15:12] == OP_STORE)
+                id_mem_wdata <= rs2_val;
 
             id_rd   <= dec_rd;
             id_rs1  <= dec_rs1;
@@ -518,6 +552,9 @@ module cpu_core #(
                     id_alu_result <= alu_op(4'h0, rs1_val, rs2_val); // ADD
                     id_reg_write <= 1;
                 end
+                OP_LOAD, OP_STORE: begin
+                    // Address and memory controls were captured above.
+                end
                 OP_IMM: begin
                     // ADDI: rs1_val (x0=0) + sign_extended_imm8
                     imm8_sext = {{8{if_instr[7]}}, if_instr[7:0]};
@@ -525,6 +562,14 @@ module cpu_core #(
                     id_reg_write <= 1;
                     // Override rs2_val for immediate
                     id_rs2_val <= imm8_sext;
+                end
+                OP_LUI: begin
+                    id_alu_result <= {if_instr[7:0], 8'h00};
+                    id_reg_write <= 1'b1;
+                end
+                OP_ORI: begin
+                    id_alu_result <= rs1_val | {8'h00, if_instr[7:0]};
+                    id_reg_write <= 1'b1;
                 end
                 // Branch instructions - target computed in ID
                 OP_BEQZ, OP_BNEZ, OP_BLTZ, OP_BGEZ: begin

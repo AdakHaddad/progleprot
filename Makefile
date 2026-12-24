@@ -17,7 +17,7 @@ TT_TOP_RTL = rtl/tt_um_protocol_emu.v rtl/emu_top.v rtl/cpu_core.v rtl/timer_cop
              rtl/gen/log_bucket.v rtl/gen/async_framer.v rtl/gen/clock_infer.v \
              rtl/gen/pin_role_infer.v
 
-.PHONY: all sim sweep m1 m2 m3 m4 m5 m6 ps2 clean disc mutate hc_test nco_test demo trace_test host_trace_test tt_host_test tt_sim stress formal
+.PHONY: all sim sweep m1 m2 m3 m4 m5 m6 ps2 clean disc mutate hc_test nco_test demo trace_test host_trace_test tt_host_test tt_sim stress formal emu_config_test basys3_loader_test
 
 all: m1 m2 m3 m4 m5 m6
 
@@ -118,6 +118,8 @@ help:
 	@echo "  trace_test  - Capture/replay UART-, SPI-, I2C-like, and unnamed digital traces"
 	@echo "  host_trace_test - Compile a CSV trace and replay it through the host SPI/program RAM"
 	@echo "  tt_host_test - Verify mode-0 host loading, RUN status, and CPU WAIT timing at the TT wrapper"
+	@echo "  emu_config_test - Run a Model Record-generated program through emu_top and mock module transaction"
+	@echo "  basys3_loader_test - Verify Basys3 UART firmware WRITE and START framing in RTL"
 	@echo "  disc        - Run A1/A2/A3 + C4 discovery testbenches (iverilog)"
 	@echo "  hc_test     - Run Hardcaml-native tests (dune runtest)"
 	@echo "  mutate      - Run M1 mutation testing (B2)"
@@ -141,6 +143,17 @@ nco_test:
 	python3 ref/model_record.py --test
 	python3 ref/trace_gen.py --test
 	python3 scripts/model_to_config.py --test
+	python3 scripts/test_asm.py
+
+emu_config_test:
+	python3 scripts/model_to_config.py --demo-uart --transaction --program-mem-out /tmp/emu_generated_program.mem --program-bin-out /tmp/emu_generated_program.bin > /tmp/emu_generated_config.json
+	python3 -c 'from pathlib import Path; b = Path("/tmp/emu_generated_program.bin").read_bytes(); assert b and len(b) % 2 == 0 and b[-2:] == bytes([255, 255])'
+	$(IVERILOG) -DSYNTHESIS -o /tmp/tb_emu_generated_config.vvp sim/tb_emu_generated_config.v rtl/emu_top.v rtl/cpu_core.v rtl/timer_coproc.v rtl/pin_matrix.v rtl/host_if.v rtl/prog_ram.v rtl/disc_top.v rtl/histogram.v rtl/peak_detect.v rtl/gen/edge_interval.v rtl/gen/log_bucket.v rtl/gen/async_framer.v rtl/gen/clock_infer.v rtl/gen/pin_role_infer.v
+	$(VVP) /tmp/tb_emu_generated_config.vvp +program=/tmp/emu_generated_program.mem
+
+basys3_loader_test:
+	$(IVERILOG) -DSYNTHESIS -o /tmp/tb_basys3_uart_loader.vvp sim/tb_basys3_uart_loader.v fpga/basys3/basys3_protocol_emu.v rtl/emu_top.v rtl/cpu_core.v rtl/timer_coproc.v rtl/pin_matrix.v rtl/host_if.v rtl/prog_ram.v rtl/disc_top.v rtl/histogram.v rtl/peak_detect.v rtl/gen/edge_interval.v rtl/gen/log_bucket.v rtl/gen/async_framer.v rtl/gen/clock_infer.v rtl/gen/pin_role_infer.v
+	$(VVP) /tmp/tb_basys3_uart_loader.vvp
 
 trace_test:
 	$(IVERILOG) -o /tmp/tb_trace_capture_replay.vvp rtl/trace_capture_replay.v sim/tb_trace_capture_replay.v

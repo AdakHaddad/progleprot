@@ -30,13 +30,7 @@ module basys3_protocol_emu #(
     
     // UART (USB-UART bridge)
     input  wire                    uart_rx,
-    output wire                    uart_tx,
-    
-    // SPI flash (optional - for firmware storage)
-    output wire                    spi_cs_n,
-    output wire                    spi_sck,
-    output wire                    spi_mosi,
-    input  wire                    spi_miso
+    output wire                    uart_tx
 );
 
     // ------------------------------------------------------------------------
@@ -80,8 +74,9 @@ module basys3_protocol_emu #(
     wire [1:0]         host_state;
     
     // Simple UART receiver for host commands
-    // Format: [CMD:8][ADDR_H:8][ADDR_L:8][DATA_H:8][DATA_L:8]
-    // CMD: 0x01 = Write RAM, 0x02 = Start CPU, 0x03 = Read Reg
+    // Write: [CMD:8][ADDR_H:8][ADDR_L:8][DATA_H:8][DATA_L:8]
+    // Start: [CMD:8][LEN_H:8][LEN_L:8]
+    // Read: [CMD:8][INDEX:8]
     
     wire [7:0] uart_rx_data;
     wire       uart_rx_valid;
@@ -181,7 +176,18 @@ module basys3_protocol_emu #(
                     end
                     2: begin // ADDR_L
                         uart_addr[7:0] <= uart_rx_data;
-                        uart_state <= 3;
+                        if (uart_cmd == 8'h02) begin
+                            host_seq_prog_len <= {uart_addr[15:8], uart_rx_data};
+                            host_seq_start <= 1'b1;
+                            uart_state <= 0;
+                        end else if (uart_cmd == 8'h03) begin
+                            uart_dbg_sel <= 1'b1;
+                            uart_dbg_idx <= uart_rx_data[3:0];
+                            tx_resp_state <= 3'd1;
+                            uart_state <= 0;
+                        end else begin
+                            uart_state <= 3;
+                        end
                     end
                     3: begin // DATA_H
                         uart_data[15:8] <= uart_rx_data;
@@ -196,15 +202,6 @@ module basys3_protocol_emu #(
                                 host_wr_en <= 1;
                                 host_wr_addr <= uart_addr;
                                 host_wr_data <= {uart_data[15:8], uart_rx_data};
-                            end
-                            8'h02: begin // Start CPU
-                                host_seq_start <= 1;
-                                host_seq_prog_len <= {uart_data[15:8], uart_rx_data};
-                            end
-                            8'h03: begin // Read Debug / Model Record word (uart_addr[3:0])
-                                uart_dbg_sel <= 1'b1;
-                                uart_dbg_idx <= uart_addr[3:0];
-                                tx_resp_state <= 3'd1;
                             end
                         endcase
                     end
@@ -224,6 +221,8 @@ module basys3_protocol_emu #(
     wire [3:0]          dbg_reg_idx;
     
     emu_top #(
+        .USE_EXTERNAL_HOST(1),
+        .ENABLE_DISCOVERY(0),
         .NUM_PINS(NUM_PINS),
         .PROG_DEPTH(PROG_DEPTH),
         .PROG_W(PROG_W),
@@ -238,15 +237,18 @@ module basys3_protocol_emu #(
         .spi_mosi(host_wr_data[0]),
         .spi_miso(),
         .spi_cs_n(1'b1),
+        .ext_host_wr_en(host_wr_en),
+        .ext_host_wr_addr(host_wr_addr),
+        .ext_host_wr_data(host_wr_data),
+        .ext_host_start(host_seq_start),
+        .ext_host_prog_len(host_seq_prog_len),
         .cpu_running(cpu_running),
         .cpu_error(cpu_error),
         .dbg_reg_idx(dbg_reg_idx),
         .dbg_reg_data(dbg_reg_data)
     );
     
-    // Override host interface with UART
-    // (Need to modify emu_top to accept external host interface)
-    // For now, connect host_if internally and use UART for loading
+    // UART commands now drive the emu_top program RAM and CPU start interface.
     
     // ------------------------------------------------------------------------
     // Status LEDs
@@ -338,10 +340,19 @@ module uart_rx #(
             
             case (state)
                 0: begin // Wait for start bit
-                    if (!rx_d2 && rx_d1) begin // Falling edge
-                        state <= 1;
+                    if (rx_d2 && !rx_d1) begin // Falling edge: idle high to start low
+                        state <= 3;
                         baud_cnt <= 0;
                         bit_idx <= 0;
+                    end
+                end
+                3: begin // Validate the start bit at its midpoint
+                    if (baud_cnt == (DIVISOR / 2) - 1) begin
+                        baud_cnt <= 0;
+                        if (!rx_d2) state <= 1;
+                        else state <= 0;
+                    end else begin
+                        baud_cnt <= baud_cnt + 1;
                     end
                 end
                 1: begin // Receive 8 data bits

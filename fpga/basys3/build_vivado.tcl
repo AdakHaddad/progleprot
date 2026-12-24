@@ -1,7 +1,11 @@
 # Vivado TCL Script for Basys3 Protocol Emulator Demo
 # Run in Vivado TCL Console: source build_vivado.tcl
 
-create_project -force basys3_proto_emu ./basys3_proto_emu -part xc7a35tcpg236-1
+set project_dir ./basys3_proto_emu
+if {$argc > 0} {
+    set project_dir [lindex $argv 0]
+}
+create_project -force basys3_proto_emu $project_dir -part xc7a35tcpg236-1
 
 # Add sources (uart_rx/uart_tx are embedded in basys3_protocol_emu.v)
 add_files -norecurse \
@@ -29,7 +33,7 @@ add_files -fileset constrs_1 -norecurse ./basys3.xdc
 set_property top basys3_protocol_emu [current_fileset]
 
 # Synthesis settings
-set_property strategy Flow_AreaOptimized_high [get_runs synth_1]
+set_property strategy Flow_AreaOptimized_medium [get_runs synth_1]
 
 # Implementation settings  
 set_property strategy Performance_Explore [get_runs impl_1]
@@ -41,12 +45,16 @@ wait_on_run synth_1
 launch_runs impl_1 -jobs 4
 wait_on_run impl_1
 
-write_bitstream -force $PROJECT_DIR/basys3_proto_emu.runs/impl_1/basys3_protocol_emu.bit
+# wait_on_run closes the run's design context in batch mode. Reopen the routed
+# implementation checkpoint before writing the bitstream and reports.
+open_run impl_1
+
+write_bitstream -force [file join $project_dir basys3_proto_emu.runs impl_1 basys3_protocol_emu.bit]
 
 # Report utilization
-report_utilization -file utilization.txt
+report_utilization -file [file join $project_dir utilization.txt]
 
 # Report timing
-report_timing_summary -file timing.txt
+report_timing_summary -file [file join $project_dir timing.txt]
 
 puts "Build complete! Bitstream at basys3_proto_emu.runs/impl_1/basys3_protocol_emu.bit"

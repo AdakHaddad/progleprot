@@ -9,10 +9,12 @@
  *   0xF200-0xF207: Host Interface
  */
 module emu_top #(
+    parameter USE_EXTERNAL_HOST = 0,
     parameter NUM_PINS = 8,
     parameter PROG_DEPTH = 2048,  // 4KB = 2048 × 16-bit
     parameter PROG_W = 16,
-    parameter ADDR_W = 16
+    parameter ADDR_W = 16,
+    parameter ENABLE_DISCOVERY = 1
 ) (
     input  wire                    clk,
     input  wire                    rst_n,
@@ -25,6 +27,12 @@ module emu_top #(
     input  wire                    spi_mosi,
     output wire                    spi_miso,
     input  wire                    spi_cs_n,
+    // Optional parallel host path for board-specific loaders (e.g. Basys3 UART).
+    input  wire                    ext_host_wr_en,
+    input  wire [ADDR_W-1:0]       ext_host_wr_addr,
+    input  wire [PROG_W-1:0]       ext_host_wr_data,
+    input  wire                    ext_host_start,
+    input  wire [ADDR_W-1:0]       ext_host_prog_len,
     // Status
     output wire                    cpu_running,
     output wire                    cpu_error,
@@ -76,11 +84,16 @@ module emu_top #(
     wire [NUM_PINS-1:0] matrix_pin_oe;
 
     // Host interface
-    wire                host_ram_wr_en;
-    wire [ADDR_W-1:0]   host_ram_wr_addr;
-    wire [PROG_W-1:0]   host_ram_wr_data;
-    wire                host_seq_start;
-    wire [ADDR_W-1:0]   host_seq_prog_len;
+    wire                spi_ram_wr_en;
+    wire [ADDR_W-1:0]   spi_ram_wr_addr;
+    wire [PROG_W-1:0]   spi_ram_wr_data;
+    wire                spi_seq_start;
+    wire [ADDR_W-1:0]   spi_seq_prog_len;
+    wire                host_ram_wr_en = USE_EXTERNAL_HOST ? ext_host_wr_en : spi_ram_wr_en;
+    wire [ADDR_W-1:0]   host_ram_wr_addr = USE_EXTERNAL_HOST ? ext_host_wr_addr : spi_ram_wr_addr;
+    wire [PROG_W-1:0]   host_ram_wr_data = USE_EXTERNAL_HOST ? ext_host_wr_data : spi_ram_wr_data;
+    wire                host_seq_start = USE_EXTERNAL_HOST ? ext_host_start : spi_seq_start;
+    wire [ADDR_W-1:0]   host_seq_prog_len = USE_EXTERNAL_HOST ? ext_host_prog_len : spi_seq_prog_len;
     wire [1:0]          host_state;
 
     // Program memory
@@ -122,19 +135,28 @@ module emu_top #(
         .dbg_reg_data(cpu_dbg_reg_data)
     );
 
-    // Protocol Discovery Engine (M1 + A1 + A2 + A3)
-    disc_top u_disc (
-        .clk(clk),
-        .rst_n(rst_n),
-        .pin_in(pin_in),
-        .clear(1'b0),
-        .eval_start(1'b0),
-        .mr_rd_idx(dbg_reg_idx[2:0]),
-        .mr_rd_data(disc_mr_data),
-        .disc_valid(disc_valid),
-        .disc_unknown(disc_unknown),
-        .disc_done(disc_done)
-    );
+    // Basys3 compiles Model Records on the host and can omit this unused block.
+    generate
+        if (ENABLE_DISCOVERY) begin : g_discovery
+            disc_top u_disc (
+                .clk(clk),
+                .rst_n(rst_n),
+                .pin_in(pin_in),
+                .clear(1'b0),
+                .eval_start(1'b0),
+                .mr_rd_idx(dbg_reg_idx[2:0]),
+                .mr_rd_data(disc_mr_data),
+                .disc_valid(disc_valid),
+                .disc_unknown(disc_unknown),
+                .disc_done(disc_done)
+            );
+        end else begin : g_no_discovery
+            assign disc_mr_data = 16'h0000;
+            assign disc_valid = 1'b0;
+            assign disc_unknown = 1'b0;
+            assign disc_done = 1'b0;
+        end
+    endgenerate
 
     assign dbg_reg_data = dbg_reg_idx[3] ? disc_mr_data : cpu_dbg_reg_data;
 
@@ -205,11 +227,11 @@ module emu_top #(
         .spi_mosi(spi_mosi),
         .spi_miso(spi_miso),
         .spi_cs_n(spi_cs_n),
-        .ram_wr_en(host_ram_wr_en),
-        .ram_wr_addr(host_ram_wr_addr),
-        .ram_wr_data(host_ram_wr_data),
-        .seq_start(host_seq_start),
-        .seq_prog_len(host_seq_prog_len),
+        .ram_wr_en(spi_ram_wr_en),
+        .ram_wr_addr(spi_ram_wr_addr),
+        .ram_wr_data(spi_ram_wr_data),
+        .seq_start(spi_seq_start),
+        .seq_prog_len(spi_seq_prog_len),
         .host_state(host_state)
     );
 
