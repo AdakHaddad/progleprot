@@ -11,9 +11,20 @@
 | `make disc` | A1/A2/A3 and C4 discovery integration | ✅ PASS |
 | `make nco_test` | Model Record, trace, NCO, and generated-program compiler self-tests | ✅ PASS |
 | `make tt_host_test` | TT wrapper host SPI loading, WAIT timing, and run status | ✅ PASS (all three MOSI offsets) |
-| Yosys generic integrated TT top | Yosys 0.33, `synth -top tt_um_protocol_emu`, includes discovery, CPU, timers, pin matrix, host, and default 2048×16 program RAM | ⚠ MEASURED (25,573 generic cells, 4,786 flops; program RAM mapped to flops) |
+| Yosys generic integrated TT top | Yosys 0.33, `synth -top tt_um_protocol_emu`, includes discovery, CPU, timers, pin matrix, host, and default 2048×16 program RAM | ⚠ MEASURED (25,571 generic cells, 4,787 flops; program RAM mapped to flops) |
 
-The generated image uses CPU load/store to access memory-mapped peripherals and LUI/ORI to form 16-bit register values. The physical transaction is a GPIO loopback: the program drives JA1 low/high and reads JA2 through the pin matrix. It proves the generated program, UART loader, CPU peripheral accesses, and real FPGA pins work together. It does not prove UART/SPI/I2C framing or arbitrary module transactions. Generic Yosys cell counts are not IHP-mapped area, and the Basys3 utilization numbers are for the Artix-7 FPGA, not the IHP ASIC. Tiny Tapeout discovery remains enabled by default; a post-change GDS run has not yet been submitted.
+The generated image uses CPU load/store to access memory-mapped peripherals and LUI/ORI to form 16-bit register values. The physical transaction is a GPIO loopback: the program drives JA1 low/high and reads JA2 through the pin matrix. It proves the generated program, UART loader, CPU peripheral accesses, and real FPGA pins work together. It does not prove UART/SPI/I2C framing or arbitrary module transactions. Generic Yosys cell counts are not IHP-mapped area, and the Basys3 utilization numbers are for the Artix-7 FPGA, not the IHP ASIC. Tiny Tapeout discovery remains enabled by default.
+
+## Merged Tiny Tapeout Integration Flow (2026-12-23)
+
+| Suite / Run | Description | Result |
+|---|---|---|
+| GitHub Actions `gds` run [51350919527](https://github.com/AdakHaddad/progleprot/actions/runs/51350919527) | GDS build for commit `95bee57`; same run executed precheck, gate-level simulation, and viewer | ✅ ALL PASS |
+| Precheck report artifact | KLayout SG13CMOS5L DRC, zero-area, pin, boundary, layer, cell-name, and Verilog syntax checks | ✅ ALL PASS |
+| GDS Yosys mapped synthesis | `tt_um_protocol_emu` mapped with IHP library | ✅ MEASURED (`395,272.48 µm²` cell area; `190,860.36 µm²` sequential area, `48.29%`) |
+| OpenROAD placement and timing | 8×4 tile core; SS/TT/FF corners | ✅ MEASURED (`80.815 MHz` worst/slow corner, `127.147 MHz` typical, `193.9705 MHz` fast; configured clock is 50 MHz) |
+
+The separate precheck report lists all ten checks as passing. Placement logs report `419,502.43 µm²` standard-cell area at global placement and `496,294.65 µm²` movable instance area at detailed placement (`41.1%` utilization). These are implementation-stage metrics and should not be mixed with the generic Yosys count or the earlier run-46 figures.
 
 ## Discovery & Hardcaml Verification Status (2026-12-20)
 
@@ -27,7 +38,7 @@ The generated image uses CPU load/store to access memory-mapped peripherals and 
 | `make mutate` | M1 mutation testing (`scripts/mutate.py --suite m1`) | ✅ RUN (`12/17` killed = `70.6%`; `histogram` `2/2`, `peak_detect` `7/7`, `edge_interval` `3/8` — 5 reset-branch mutants survived) |
 | `make tt_sim` | `tt_um_protocol_emu` + `emu_top_ihp` + `RM_IHPSG13_1P_1024x16_c2_bm_bist` | ✅ PASS (`uio_oe=0x78 disc_valid=1`) |
 | `make formal` | SymbiYosys `formal/histogram.sby` (BMC 20) & `formal/pin_matrix.sby` (BMC 16) via `.github/workflows/formal.yaml` | ✅ PASS (`histogram` 20/20, `pin_matrix` 16/16, `rc=0`, <1s each) |
-| TT GitHub Actions (`gds.yaml`, `docs.yaml`, `test.yaml`) | Full `ihp-sg13cmos5l` GDS build, Precheck, Gate-Level sim, Viewer, Docs, and cocotb RTL test | ✅ ALL PASS (`20,957` synth cells, `3,857` flops, `40.32%` util, `fmax=75.08 MHz` slow / `118.63 MHz` typ, `0` DRC/LVS/antenna, `16.11 mW`) |
+| TT GitHub Actions run 46 (before C4/D2 integration) | Earlier IHP flow baseline | ✅ ALL PASS (historical metrics; superseded for area/timing by run 51350919527 above) |
 
 ## UART Discovery-to-Echo Simulation (2026-12-22)
 

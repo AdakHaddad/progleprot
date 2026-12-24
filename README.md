@@ -4,7 +4,7 @@
 
 **Nuntius speaks protocols you program. This chip figures out the ones you don't know, then speaks them.**
 
-The design combines an 8-input discovery engine, a frozen 128-bit **Model Record** ([model-record.md](model-record.md)), and a programmable 16-bit emulator core. The repository has simulation prototypes for model-to-config compilation and trace playback; the discovery result is **not yet automatically compiled into and applied by the on-chip emulator**. Discovery reports ambiguity through `unknown`, `ambig_flags`, and `confidence`.
+The design combines an 8-input discovery engine, a frozen 128-bit **Model Record** ([model-record.md](model-record.md)), a host-side Model Record-to-program compiler, and a programmable 16-bit emulator core. The compiler emits firmware for the real `emu_top`; its generated GPIO request/ack transaction passes integrated simulation. The Basys3 loader has also run that generated program with a JA1–JA2 loopback. This proves loading and pin-level transaction behavior, but no real peripheral transaction has been demonstrated yet. Discovery reports ambiguity through `unknown`, `ambig_flags`, and `confidence`.
 
 - [Tiny Tapeout Datasheet](docs/info.md)
 - [Model Record Spec (G0)](model-record.md)
@@ -22,20 +22,19 @@ make disc           # A1/A2/A3 + C4 discovery testbenches (iverilog)
 make stress         # 10-variant jitter/glitch/hold-out suite (0 silent-wrong)
 make hc_test        # Hardcaml-native tests (dune runtest)
 make nco_test       # NCO tuning-word, reference model, and compiler self-tests
+make emu_config_test # Run generated configuration and a full GPIO transaction in emu_top
+make basys3_loader_test # Verify Basys3 UART WRITE/START framing
 make mutate         # M1 mutation testing
 ```
 
 ## Architecture
 
 ```
-pin_in[7:0] ──► disc_top ──► 8x16-bit G0 Model Record
-                                  │
-                                  ▼
-                         model_to_config.py ──► host-side config output
-                                                (not applied on-chip yet)
-
-Host-loaded program ──► emu_top (CPU + timers + pin matrix)
-                        (separate from the demo's standalone UART fixture)
+pin_in[7:0] ──► disc_top ──► 8x16-bit G0 Model Record ──► model_to_config.py
+                                                                │
+                                                                ▼
+Host firmware loader ───────────────────────────────────────► emu_top
+                                                        (CPU + timers + pin matrix)
 ```
 
 | Layer | Location | Notes |
@@ -49,13 +48,12 @@ Host-loaded program ──► emu_top (CPU + timers + pin matrix)
 
 ## Current Status (Honest)
 
-- **Simulation verified:** `make demo`, `make disc`, `make stress` (10/10 variants, 0 silent-wrong), `make hc_test`, `make nco_test`, and `make tt_sim` pass. The UART discovery-to-echo portion uses a standalone echo fixture; it is not an integrated protocol emulator.
-- **Basys3 hardware demo (`D2`):** Pending board access; Vivado script and USB-UART host readout (`scripts/basys3_read_model.py`) are ready.
-- **Tiny Tapeout physical-design flow:** GDS generation, precheck, gate-level simulation, viewer, docs, and RTL test previously passed for the configured `tt_um_protocol_emu` sources on `ihp-sg13cmos5l`. This means the submitted RTL can be synthesized and routed under the flow; it does **not** mean the complete protocol-emulation product is implemented or hardware-validated. The current cocotb test now checks SPI WRITE/RUN and discovery-valid after synthetic UART-like input on pin 0. That expanded test passed locally against RTL; it has **not yet been rerun against the gate-level netlist**. The design uses generic `emu_top` and 128×16-bit program RAM, not the separate host trace-player prototype or an IHP SRAM macro.
+- **Simulation verified:** `make emu_config_test`, `make basys3_loader_test`, `make nco_test`, and `make tt_host_test` pass on the merged integration. `make demo` also includes discovery/configuration examples; its standalone UART echo fixture is distinct from the new integrated module-transaction test.
+- **Basys3 hardware proof (`D2`, partial):** The generated firmware was UART-loaded and executed with JA1 looped to JA2. It sampled low/high responses as `R5=0x00FC` and `R6=0x00FF`. This validates the loader and GPIO handshake; no real UART/SPI/I2C peripheral has been tested.
+- **Tiny Tapeout physical-design flow:** GDS run [51350919527](https://github.com/AdakHaddad/progleprot/actions/runs/51350919527) passed GDS, precheck, gate-level simulation, and viewer on commit `95bee57`. The docs and RTL test jobs passed as well. This confirms the merged RTL builds and passes the Tiny Tapeout flow, not that a real peripheral has been emulated.
 
 ### Product completion status
 
-The project is **not complete** against its stated goal yet. The shipped Tiny Tapeout wrapper includes discovery RTL, but the asynchronous interval/framing path in `disc_top` is currently connected to input pin 0 with fixed 8N1 settings. The Python Model Record compiler is not integrated into an automatic on-chip configure-and-replay flow. The host trace player is a separate simulation top, limited to 64 recorded digital states, and is not included in the GDS source list. Generic request/response behavior for arbitrary protocols, a verified target-module transaction, gate-level verification of the expanded discovery test, and a real-board demo remain unfinished. A green workflow badge or routed GDS render means only that the configured RTL passed that particular flow; it is not the product-completion checklist. See [FIRMWARE_GUIDE.md](FIRMWARE_GUIDE.md) and [verification.md](verification.md) for precise limits.
+The project has a passing Tiny Tapeout GDS/precheck and integrated emulator transaction simulation. Remaining product proof is a transaction against an actual peripheral, plus a polished end-to-end demonstration connecting a captured discovery Model Record to appropriate firmware and the target. The separate raw trace player remains a simulation prototype, limited to 64 recorded digital states, and is not included in the GDS source list. See [FIRMWARE_GUIDE.md](FIRMWARE_GUIDE.md) and [verification.md](verification.md) for precise limits.
 
 ![Routed Tiny Tapeout IHP GDS Render](docs/gds_render.png)
-- **Real-world signals:** All results above are **simulation** until proven on Basys3 hardware.
