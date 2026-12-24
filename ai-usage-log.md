@@ -40,3 +40,9 @@ Competition rule: entrants must describe AI usage in the write-up. Append an ent
 - Where AI output was wrong and how it was caught (e.g. wrong NCO tuning words in PROJECT_SUMMARY.md were found by recomputing against the stated formula)
 - How agent-written tests were validated (mutation, injected bugs)
 - What was NOT delegated (TT flow decisions, hardware demo, final review)
+
+## Continued task entries
+
+| Date | Track / task | Tool | What it produced | What the human reviewed or changed | Outcome |
+|---|---|---|---|---|---|
+| 2026-12-24 | PCM5102A I2S emulator proof preparation | Codex | Added coherent 32:1 BCK/LRCK NCO program generation, a 50-word assembler source, integrated `emu_top` testbench, Make target, and Basys3/scope instructions | Human confirmed PCM5102A module and oscilloscope; physical module is not wired yet | `make pcm5102_i2s_test` passes; a pin-route mutation is killed. No physical DAC output claim yet. |
