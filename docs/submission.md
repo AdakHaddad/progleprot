@@ -3,7 +3,7 @@
 ## Positioning
 **Nuntius is a programmable protocol emulator with an on-chip discovery path.**
 
-The current proof demonstrates Model Record–generated configuration running on the emulator CPU and a complete mock GPIO request/acknowledgement transaction. Discovery-to-firmware automation and communication with an actual peripheral remain unfinished; claims below distinguish those goals from demonstrated behavior.
+The proof demonstrates Model Record–generated configuration running on the emulator CPU, a mock GPIO request/acknowledgement transaction, and a framed I2S test with a PCM5102A on Basys3. Discovery-to-firmware automation remains unfinished. The I2S demonstration uses a dedicated transmitter configured by firmware.
 
 ## What It Does
 Connect up to 8 unknown digital pins (`ui_in[7:0]`). The on-chip discovery engine (`rtl/disc_top.v`) measures timing, framing, clock pin, sample edge, and pin roles into a frozen **128-bit (8 × 16-bit) Model Record** ([model-record.md](../model-record.md)):
@@ -43,10 +43,11 @@ Connect up to 8 unknown digital pins (`ui_in[7:0]`). The on-chip discovery engin
 - **Power / IR drop:** `16.11 mW` total (`13.47 mW` internal, `2.59 mW` switching, `48.7 µW` leakage); worst IR drop `0.316 mV` (`VPWR`) / `0.203 mV` (`VGND`)
 - **Routing & Signoff:** `1,556,438 µm` wirelength, `178,608` vias, **`0` route DRC**, **`0` antenna**, **`0` Magic DRC**, **`0` LVS** errors *(minor non-fatal DRVs: `0` slew, `28` fanout, `2` cap)*
 - **Basys3 proof (D2 partial):** A generated test program was UART-loaded and run on a Basys3 with JA1 looped to JA2. The physical transaction sampled low/high request responses as `R5=0x00FC` and `R6=0x00FF`; Vivado implementation reported 1,896 LUTs, 1,833 registers, one BRAM tile, +7.899 ns routed WNS at 50 MHz, and zero setup/hold failing endpoints. This validates the board loader and GPIO handshake with a jumper, not emulation of a real UART/SPI/I2C peripheral. The board utilization is FPGA evidence, not ASIC area.
+- **PCM5102A I2S proof:** The framed firmware passed the integrated receiver simulation. After programming the Basys3, the user reported the scope probe at LROUT relative to AGND. The [scope photo](evidence/pcm5102a-lrout-scope.png) shows 440.096 Hz, matching the nominal 440.18 Hz test pattern. The image shows the scope display and does not establish the probe wiring by itself. The framed FPGA build used 1,943 LUTs, 1,862 registers and one BRAM tile with +8.282 ns setup slack. See [verification.md](../verification.md).
 
 ## Submission status
 
-The repository is public and contains RTL, tests, architecture/ISA documentation, toolchain examples, verification notes, and AI-use records. Remaining gates are a fresh passing Tiny Tapeout GDS/precheck on the final RTL, updated ASIC area from the same final source, a real peripheral transaction if claiming a working generic protocol emulator, and the competition's final entry form when it is published. The stated competition deadline is January 18, 2027 (11:59 pm AoE); see the [official challenge page](https://www.tinytapeout.com/competitions/jane-street-tt-protocol-emulator/).
+The repository is public and contains RTL, tests, architecture/ISA documentation, toolchain examples, verification notes, and AI-use records. Remaining gates are a fresh passing Tiny Tapeout GDS/precheck on the final RTL, updated ASIC area from the same final source, and the competition's final entry form when it is published. The stated competition deadline is January 18, 2027 (11:59 pm AoE); see the [official challenge page](https://www.tinytapeout.com/competitions/jane-street-tt-protocol-emulator/).
 
 ![Routed Tiny Tapeout IHP GDS Render](gds_render.png)
 

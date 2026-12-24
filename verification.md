@@ -232,7 +232,7 @@ Basys3 Vivado implementation for the tested image reported 1,896 LUTs, 1,833 reg
 
 The programmed rates are BCK `1,535,987.85 Hz` and LCK `47,999.62 Hz`. The transmitter divides BCK by 32 for LCK and sends signed 16-bit samples with a nominal 440.18 Hz test pattern. DIN carries framed data. Earlier hardware measurements used the clock-only image and gave varying readings at LROUT.
 
-After the framed bitstream and 50-word firmware were loaded onto the Basys3, the user reported approximately 440 Hz at PCM5102A LROUT relative to AGND. This matches the test pattern and provides a user-reported analog output check. A scope screenshot and amplitude measurement were not provided.
+After the framed bitstream and 50-word firmware were loaded onto the Basys3, the user reported approximately 440 Hz at PCM5102A LROUT relative to AGND. The [scope photo](docs/evidence/pcm5102a-lrout-scope.png) shows a square waveform and a 440.096 Hz frequency reading. The photo shows the scope display only. The probe connection was reported by the user. The display indicates DC coupling, 500 mV/div and 500 µs/div.
 
 The framed Basys3 image built with Vivado 2024.2 used 1,943 LUTs, 1,862 registers and one BRAM tile. Routed timing met the constraints with +8.282 ns setup slack and +0.038 ns hold slack. These are FPGA results.
 
