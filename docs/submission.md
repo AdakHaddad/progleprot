@@ -31,23 +31,15 @@ Connect up to 8 unknown digital pins (`ui_in[7:0]`). The on-chip discovery engin
 
 ## Physical Implementation & Hardware Demo
 - **Target:** Tiny Tapeout IHP 130nm CMOS5L (`ihp-sg13cmos5l`, `8x4` tiles, 50 MHz)
-- **GitHub Actions TT Flow:** Run 46 on the run-44 documentation commit passed `gds`, `precheck`, `gl_test`, `viewer`, `docs`, and `test`. That run predates the current RTL integration changes; a fresh run on the engineering branch is required before submission.
-- **Die / Core area:** `1724.16 × 710.64 µm` (`1,225,260 µm²` die / `1,208,170 µm²` core)
-- **Yosys synthesis:** `20,957` cells (`385,397 µm²`), `3,857` flip-flops (`188,950 µm²`, `49.03%`), `0` latches, `0` check errors
-- **Current integrated generic Yosys estimate (2026-12-23):** `25,571` cells and `4,787` flip-flops for `tt_um_protocol_emu` (including the 2,048×16 program RAM mapped to generic logic); `check` found 0 problems. This is an RTL estimate, not IHP-mapped area. The physical figures above are from run 46's earlier documentation revision and must be refreshed by the new Tiny Tapeout build before representing the final RTL.
-- **Post-P&R stdcells & utilization:** `27,689` stdcells (`487,081 µm²`), **`40.32%`** utilization (`99,068` total instances incl. fill)
-- **Timing @ 50 MHz (20 ns):** `0` setup violations, `0` hold violations
-  - Slow (`1.08V, 125°C`): **`fmax = 75.08 MHz`** (setup slack `+6.68 ns`, hold slack `+0.606 ns`)
-  - Typ (`1.20V, 25°C`): **`fmax = 118.63 MHz`** (setup slack `+11.57 ns`, hold slack `+0.286 ns`)
-  - Fast (`1.32V, -40°C`): **`fmax = 182.29 MHz`** (setup slack `+13.81 ns`, hold slack `+0.108 ns`)
-- **Power / IR drop:** `16.11 mW` total (`13.47 mW` internal, `2.59 mW` switching, `48.7 µW` leakage); worst IR drop `0.316 mV` (`VPWR`) / `0.203 mV` (`VGND`)
-- **Routing & Signoff:** `1,556,438 µm` wirelength, `178,608` vias, **`0` route DRC**, **`0` antenna**, **`0` Magic DRC**, **`0` LVS** errors *(minor non-fatal DRVs: `0` slew, `28` fanout, `2` cap)*
+- **Tiny Tapeout flow:** [Run 54](https://github.com/AdakHaddad/progleprot/actions/runs/51602599712) on commit `085832a` passed GDS, precheck, gate-level simulation and viewer. Matching RTL tests and docs passed.
+- **IHP mapped synthesis area:** `397,553.45 µm²` for `tt_um_protocol_emu`. Global placement reported `505,288.96 µm²` placed cell area and `34.881%` utilization. These figures describe different stages of the flow.
+- **Earlier render:** The image below comes from the earlier merged integration run. The run 54 artifacts contain the current routed design and precheck report.
 - **Basys3 proof (D2 partial):** A generated test program was UART-loaded and run on a Basys3 with JA1 looped to JA2. The physical transaction sampled low/high request responses as `R5=0x00FC` and `R6=0x00FF`; Vivado implementation reported 1,896 LUTs, 1,833 registers, one BRAM tile, +7.899 ns routed WNS at 50 MHz, and zero setup/hold failing endpoints. This validates the board loader and GPIO handshake with a jumper, not emulation of a real UART/SPI/I2C peripheral. The board utilization is FPGA evidence, not ASIC area.
 - **PCM5102A I2S proof:** The framed firmware passed the integrated receiver simulation. After programming the Basys3, the user reported the scope probe at LROUT relative to AGND. The [scope photo](evidence/pcm5102a-lrout-scope.png) shows 440.096 Hz, matching the nominal 440.18 Hz test pattern. The image shows the scope display and does not establish the probe wiring by itself. The framed FPGA build used 1,943 LUTs, 1,862 registers and one BRAM tile with +8.282 ns setup slack. See [verification.md](../verification.md).
 
 ## Submission status
 
-The repository is public and contains RTL, tests, architecture/ISA documentation, toolchain examples, verification notes, and AI-use records. Remaining gates are a fresh passing Tiny Tapeout GDS/precheck on the final RTL, updated ASIC area from the same final source, and the competition's final entry form when it is published. The stated competition deadline is January 18, 2027 (11:59 pm AoE); see the [official challenge page](https://www.tinytapeout.com/competitions/jane-street-tt-protocol-emulator/).
+The repository is public and contains RTL, tests, architecture/ISA documentation, toolchain examples, verification notes, and AI-use records. The framed I2S RTL passed the Tiny Tapeout flow in run 54. The remaining submission step is the competition entry form when it is published. Automatic discovery-to-firmware integration remains open. The stated competition deadline is January 18, 2027 (11:59 pm AoE); see the [official challenge page](https://www.tinytapeout.com/competitions/jane-street-tt-protocol-emulator/).
 
 ![Routed Tiny Tapeout IHP GDS Render](gds_render.png)
 

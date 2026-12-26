@@ -1,13 +1,11 @@
 # plan.md — Protocol Discovery + Emulator (Tiny Tapeout IHP challenge)
 
-## Submission readiness update (2026-12-23)
+## Submission readiness update (2026-12-26)
 
-- **C4:** Model Record–generated firmware now runs in `emu_top` simulation and completes a GPIO request/ack transaction; the compiler uses a synthetic UART-like Model Record fixture. Automatic discovery-to-compiler hookup is still open.
-- **D2 (partial):** Basys3 UART loading and the same GPIO handshake were demonstrated with JA1–JA2 loopback. No real peripheral has been tested, so G9 and the generic-protocol proof remain open.
-- **G6 / ASIC area:** Refresh area from final integrated RTL and report the Tiny Tapeout P&R result; the earlier figures in `docs/submission.md` are from an older run.
-- **Submission gate:** Run the Tiny Tapeout GDS and precheck workflows on final RTL, keep the repo public, and submit the final entry form once published. Deadline is Jan 18, 2027 at 11:59 pm AoE; aim to finish by Jan 16.
-
-Status: v0.4. Deadline confirmed from the competition page: **January 18th, 2027**. Plan to submit by Jan 16 for buffer. Hardcaml adopted on a go/no-go basis (see hardcaml.md).
+- **C4:** Host-generated firmware runs in `emu_top`; the compiler uses a synthetic Model Record. Automatic discovery-to-compiler hookup remains open.
+- **D2 / G9:** Basys3 GPIO loopback and the framed PCM5102A I2S demonstration ran on hardware. The user reported LROUT at 440 Hz; the [scope photo](docs/evidence/pcm5102a-lrout-scope.png) reads 440.096 Hz.
+- **G6 / ASIC area:** [Run 54](https://github.com/AdakHaddad/progleprot/actions/runs/51602599712) passed GDS, precheck, gate-level simulation and viewer on the I2S RTL. IHP mapped synthesis area was 397,553.45 µm².
+- **Submission:** Review the public repository and submit the competition form when available. The official deadline is January 18, 2027. The [competition page](https://www.tinytapeout.com/competitions/jane-street-tt-protocol-emulator/) gives the current requirements.
 
 ## Positioning
 Nuntius speaks protocols you program. This chip figures out the ones you don't know, then speaks them.
@@ -50,10 +48,10 @@ Today's alternative: logic analyzer + sigrok + manual guessing. The demo must sh
 | G3 | Model -> config compiler, first closed loop | **Partial:** compiler emits runnable emulator programs; actual discovery-generated record is not yet automatically fed into a real-device echo |
 | G4 | Encoding layer | NRZI+stuffing and Manchester inferred; USB-LS-like and CAN-like traces described |
 | G5 | Field + CRC inference | Finds fixed fields and the right CRC on traces with known ground truth |
-| G6 | Integrate into emu_top_ihp, recount area | **Partial:** integrated module-transaction simulation added; final ASIC area including SRAM macros still needs refresh |
+| G6 | Integrate into emu_top_ihp, recount area | **Done for the current RTL:** run 54 passed GDS/precheck; mapped area is recorded in verification.md |
 | G7 | Verification pass | Reference model, mutation kill rate, formal properties on handshake/safety logic |
 | G8 | Hold-out trial | See below |
-| G9 | Real-hardware demo | **Open:** Basys3 loopback validates loader and GPIO handshake only; prove a transaction against an actual peripheral |
+| G9 | Real-hardware demo | **Demonstrated:** Basys3 GPIO loopback and PCM5102A I2S output; other physical protocols remain unverified |
 | G10 | One-command demo + README | `make demo` runs end to end; screenshots/waveforms |
 
 ## Hold-out trial (pre-registered, like Nuntius's random trial)

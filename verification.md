@@ -1,5 +1,9 @@
 # Verification Results — Protocol Discovery + Emulator ASIC
 
+## Final framed I2S Tiny Tapeout flow
+
+[Run 54](https://github.com/AdakHaddad/progleprot/actions/runs/51602599712) on `085832a` passed GDS, precheck, gate-level simulation, viewer, RTL tests and docs. The GDS job reported IHP mapped synthesis area `397,553.45 µm²` and global placement cell area `505,288.96 µm²` with `34.881%` utilization. The run includes downloadable precheck and gate-level artifacts. The RTL in this revision includes the framed I2S transmitter.
+
 ## C4/D2 Generated Program Integration (2026-12-23)
 
 | Suite / Command | Description | Result |
