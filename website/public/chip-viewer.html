@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Chip viewer</title>
+<style>body{font:16px system-ui;background:#102438;color:#edf6f8;padding:8vw}a{color:#91ead4}</style></head>
+<body><h1>Chip viewer</h1><p><a id="viewer" href="https://gds-viewer.tinytapeout.com/">Open the Tiny Tapeout 3D viewer</a></p><p><a href="./">Return to documentation</a></p>
+<script>
+const model = new URL('tinytapeout.oas', location.href).href;
+document.getElementById('viewer').href = 'https://gds-viewer.tinytapeout.com/?pdk=ihp-sg13cmos5l&model=' + encodeURIComponent(model);
+</script></body></html>

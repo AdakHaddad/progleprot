@@ -13,6 +13,8 @@ The design combines an 8-input discovery engine, a frozen 128-bit **Model Record
 - [Hardcaml Adoption & Go/No-Go](hardcaml.md)
 - [AI Usage Log](ai-usage-log.md)
 
+[Interactive documentation and hardware guides](https://adakhaddad.github.io/progleprot/) · [Website source and local setup](website/README.md)
+
 ## Quick Start (One-Command Demo)
 
 ```bash
