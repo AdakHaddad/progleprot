@@ -1,3 +1,5 @@
+> **Historical reference** — This is a historical verification snapshot. Use the current verification log for the shipping top and latest flow evidence. [Current reference](../verification.md).
+
 # Verification Results — Protocol Emulator ASIC
 
 ## Test Status Summary (All Passing ✅)

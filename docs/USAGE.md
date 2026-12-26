@@ -1,3 +1,5 @@
+> **Historical reference** — This historical guide contains an obsolete pinout and loader format. Use the current firmware guide and the PCM5102A demo instructions for the Basys3 flow. [Current reference](../FIRMWARE_GUIDE.md).
+
 # Protocol Emulator ASIC — Usage Guide
 
 ## Overview
