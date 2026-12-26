@@ -1,35 +1,68 @@
-# Live Demo Script (Basys3 + PCM5102 + USB-UART)
+# Live Demo Script (Basys3 + PCM5102A + USB-UART)
 
-## 1. Pitch (30 seconds)
-> "Nuntius speaks protocols you program. This chip figures out the ones you don't know, then speaks them."
+## Current proof status
 
-Show [docs/gds_render.png](gds_render.png): real **Tiny Tapeout IHP CMOS5L** silicon (`8x4` tiles, `40.32%` utilization, `fmax = 75.08 MHz` slow corner, **`0` DRC / `0` LVS / `0` antenna**, `16.11 mW`).
+The PCM5102A firmware image assembles and passes an integrated `emu_top` simulation with an I2S receiver decoding the sample words. After loading the framed image on the Basys3, the user reported approximately 440 Hz at LROUT relative to AGND. The [scope photo](evidence/pcm5102a-lrout-scope.png) shows 440.096 Hz on the display. The wiring is outside the photo.
 
-## 2. Build & Program Basys3 (one time before demo)
+## 1. Build and verify the I2S image
+
+```bash
+make pcm5102_i2s_test
+python3 scripts/pcm5102_i2s.py \
+  --program-bin-out /tmp/pcm5102_i2s.bin \
+  --json-out /tmp/pcm5102_i2s.json
+```
+
+The assembler's 50-word image must match the generated binary. The simulation checks the programmed timer words, output routes, clock rates and decoded I2S samples over 3 ms. LRCK is divided from BCK. DIN carries 16-bit samples with a 440 Hz square test pattern on both channels.
+
+## 2. Program the Basys3
+
+Build the Basys3 bitstream with Vivado if the current image is not already programmed:
+
 ```bash
 cd fpga/basys3
 vivado -mode batch -source build_vivado.tcl
 ```
-Program `basys3_proto_emu.runs/impl_1/basys3_protocol_emu.bit` via Vivado Hardware Manager or `djtgcfg`.
 
-## 3. Wiring (PCM5102 DAC — no MCLK needed)
-- **Power:** `JB12 (3.3V)` → `VCC`, `JB11 (GND)` → `GND`
-- **Pads on PCM5102:** `SCK=GND`, `FMT=GND`, `FLT=GND`, `DEMP=GND`, `XSMT=3.3V` (unmute)
-- **Signals:** `JA1` → `BCK`, `JA2` → `LCK`, `JA3` → `DIN` (for firmware drive) or jumper unknown source into `JA[7:0]` (for discovery)
+Program `basys3_protocol_emu.bit` using Vivado Hardware Manager. The board loader uses the USB-UART port, typically `/dev/ttyUSB1`.
 
-## 4. Demo Flow
-1. **Live Discovery (Simulation fallback or real hardware):**
-   - Fallback (always works, zero wiring): `make demo`
-     - Shows `emu_top + disc_top` discovering an unknown UART stream (`MR[0..7] = 9f00 0064 0000 0070 0800 0110 0000 0300`) and compiling it into `Timer0` (`NCO_CLK`, `tuning_word=0x028F5C`).
-   - Hardware (Basys3 USB-UART readout):
-     ```bash
-     python3 scripts/basys3_read_model.py --port /dev/ttyUSB1
-     ```
-2. **Honest Failure Reporting:**
-   - Run `make stress` to show all 10 variants passing with **0 silent-wrong** — including `ambig_tie_2pin`, which explicitly reports `unk=1 amb_clk=1 amb=0x05 conf=2` instead of guessing.
-3. **Hardcaml Verification Story:**
-   - Show `make hc_test` (`log_bucket` exhaustively tested on all 65,536 inputs; `A1/A2/A3` authored in OCaml/Hardcaml with committed Verilog in `rtl/gen/`).
+## 3. Wire the PCM5102A
 
-## 5. Questions Judges Will Ask
-- **Why not a separate `.v` for I2S?** Using the emulator chip's own `timer_coproc` (24-bit NCO) + CPU firmware proves the chip itself is programmable; `i2s_pcm5102_gen.v` would only be needed as an *external* test-signal generator.
-- **How were AI tools used?** Point directly to [ai-usage-log.md](../ai-usage-log.md) — including bugs caught (wrong legacy NCO tuning words in `i2s_clocks.s`/`PROJECT_SUMMARY.md`, `A3` single-wire bug, Yosys multi-driver/latch errors).
+Remove the JA1–JA2 loopback jumper first. Connect:
+
+| Basys3 | PCM5102A module |
+|---|---|
+| JA1 | BCK |
+| JA2 | LCK/LRCK |
+| JA3 | DIN |
+| GND | GND |
+
+Power the breakout only at the VCC voltage specified for that breakout. The PCM5102A IC uses 3.3 V analog/charge-pump rails and 1.8 V or 3.3 V digital logic; a module's VCC input may have its own regulator. The Basys3 I/O signals are 3.3 V. If exposed, strap `FMT` low for I2S, `SCK` low for internal PLL mode without MCLK, `FLT` and `DEMP` low, and `XSMT` high to unmute. See the [TI PCM5102A datasheet](https://www.ti.com/lit/ds/symlink/pcm5102a.pdf) and the module board's own supply notes.
+
+## 4. Load the emulator program
+
+From the repository root:
+
+```bash
+python3 scripts/uart_load_firmware.py \
+  --port /dev/ttyUSB1 --firmware /tmp/pcm5102_i2s.bin
+```
+
+The program configures timer 0 for BCK, timer 1 for LRCK, and timer 2 for serialized DIN, then routes them to emulator pins 0–2 (JA1–JA3). Reload the firmware after resetting the Basys3.
+
+## 5. Capture the hardware evidence
+
+Probe JA1, JA2, and JA3 relative to board ground. Expected signals are approximately:
+
+- BCK: 1.536 MHz
+- LCK/LRCK: 48 kHz; 32 BCK cycles per LRCK period
+- DIN: serial I2S sample data with a 440 Hz test pattern
+
+Then probe the DAC's left analog output relative to module ground using the oscilloscope's high-impedance input and AC coupling. Do not connect the DAC analog output to a Basys3 input. Record the measured frequencies and a scope screenshot. Mark the real-peripheral proof complete only after the PCM5102A's output responds.
+
+## 6. Other demo material
+
+- `make demo` runs the discovery/configuration simulation and other prototype checks.
+- `make stress` runs the ten jitter/glitch variants and reports ambiguity explicitly.
+- `make hc_test` runs the Hardcaml-native test suite.
+- For the architecture, compiler, test limitations, and AI-use notes, see [README.md](../README.md), [verification.md](../verification.md), and [ai-usage-log.md](../ai-usage-log.md).

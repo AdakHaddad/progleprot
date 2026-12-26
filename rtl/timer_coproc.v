@@ -42,6 +42,11 @@ module timer_coproc #(
     localparam MODE_PWM       = 4'h5;
     localparam MODE_CAPTURE   = 4'h6;
     localparam MODE_MEASURE   = 4'h7;
+    // Proof modes used by the generated PCM5102A program. Timer 1 divides
+    // Timer 0 BCK by 32 for a phase-coherent 48 kHz LRCK; Timer 2 serializes
+    // signed test samples in I2S format on the same BCK/LRCK pair.
+    localparam MODE_I2S_TX     = 4'h8;
+    localparam MODE_I2S_LRCK   = 4'h9;
 
     // Event enable bits (8-bit)
     localparam EV_CMP_MATCH   = 8'h01;
@@ -62,6 +67,18 @@ module timer_coproc #(
     reg [7:0]  ev_status   [0:NUM_TIMERS-1];
     reg [15:0] prev_counter [0:NUM_TIMERS-1];
     reg        pin_prev    [0:NUM_TIMERS-1];
+    reg [3:0]  i2s_lrck_div_count;
+    reg        i2s_bck_prev;
+    wire       i2s_data_out;
+
+    i2s_tx u_i2s_tx (
+        .clk(clk),
+        .rst_n(rst_n),
+        .bck(nco_clk_out[0]),
+        .lrck(nco_clk_out[1]),
+        .sample_phase_inc(tuning_word[2][15:0]),
+        .data_out(i2s_data_out)
+    );
 
     integer i;
 
@@ -82,6 +99,8 @@ module timer_coproc #(
             end
             nco_clk_out <= {NUM_TIMERS{1'b0}};
             timer_event <= {NUM_TIMERS{1'b0}};
+            i2s_lrck_div_count <= 4'd0;
+            i2s_bck_prev <= 1'b0;
         end else begin
             // Default: clear event outputs
             timer_event <= {NUM_TIMERS{1'b0}};
@@ -115,8 +134,24 @@ module timer_coproc #(
                 // NCO phase accumulator
                 phase_acc[i] <= phase_acc[i] + tuning_word[i];
 
-                // NCO clock output (MSB)
-                nco_clk_out[i] <= phase_acc[i][23];
+                // NCO output is the default. The two I2S modes below replace
+                // this output with a BCK-derived LRCK or framed serial data.
+                if (mode[i][3:0] != MODE_I2S_TX && mode[i][3:0] != MODE_I2S_LRCK)
+                    nco_clk_out[i] <= phase_acc[i][23];
+
+                if (i == 1 && mode[i][3:0] == MODE_I2S_LRCK) begin
+                    if (!i2s_bck_prev && nco_clk_out[0]) begin
+                        if (i2s_lrck_div_count == 4'd15) begin
+                            i2s_lrck_div_count <= 4'd0;
+                            nco_clk_out[i] <= ~nco_clk_out[i];
+                        end else begin
+                            i2s_lrck_div_count <= i2s_lrck_div_count + 1'b1;
+                        end
+                    end
+                end
+
+                if (i == 2 && mode[i][3:0] == MODE_I2S_TX)
+                    nco_clk_out[i] <= i2s_data_out;
 
                 // Mode-specific counter logic
                 case (mode[i][3:0])
@@ -204,6 +239,8 @@ module timer_coproc #(
                 end
             end
 
+            i2s_bck_prev <= nco_clk_out[0];
+
             // Clear event status on read of REG_EV_ST (single sequential driver)
             if (!wr_en && wr_addr[3:0] == REG_EV_ST) begin
                 ev_status[wr_addr[6:4]] <= 8'h00;
@@ -227,4 +264,59 @@ module timer_coproc #(
         endcase
     end
 
+endmodule
+
+// Small, deterministic I2S source for the PCM5102A hardware proof. It sends
+// 16-bit two's-complement samples on both channels, MSB first, with the I2S
+// one-bit WS-to-MSB delay. The sample sign is a 440 Hz square test pattern;
+// this is a non-musical bring-up signal, not an audio player.
+module i2s_tx (
+    input  wire clk,
+    input  wire rst_n,
+    input  wire bck,
+    input  wire lrck,
+    input  wire [15:0] sample_phase_inc,
+    output reg  data_out
+);
+    reg bck_prev;
+    reg lrck_prev;
+    reg [4:0] bit_index;
+    reg [15:0] sample_phase;
+    reg [15:0] sample_word;
+    wire [15:0] next_phase = sample_phase + sample_phase_inc;
+    wire [15:0] next_sample = next_phase[15] ? 16'hC000 : 16'h4000;
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            bck_prev <= 1'b0;
+            lrck_prev <= 1'b0;
+            bit_index <= 5'd16;
+            sample_phase <= 16'd0;
+            sample_word <= 16'h4000;
+            data_out <= 1'b0;
+        end else begin
+            bck_prev <= bck;
+
+            // Update data on BCK's falling edge so it is stable before the
+            // receiver samples it on the next rising edge.
+            if (bck_prev && !bck) begin
+                if (lrck != lrck_prev) begin
+                    lrck_prev <= lrck;
+                    // The first bit after a WS change belongs to the
+                    // previous channel. Send the new MSB one BCK later.
+                    bit_index <= 5'd0;
+                    data_out <= 1'b0; // previous sample's LSB
+                    if (!lrck) begin
+                        sample_phase <= next_phase;
+                        sample_word <= next_sample;
+                    end
+                end else if (bit_index < 5'd16) begin
+                    data_out <= sample_word[15-bit_index];
+                    bit_index <= bit_index + 1'b1;
+                end else begin
+                    data_out <= 1'b0;
+                end
+            end
+        end
+    end
 endmodule

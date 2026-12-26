@@ -1,26 +1,72 @@
-; PCM5102 I2S Firmware (48 kHz stereo, internal PLL — no MCLK required)
+; PCM5102A I2S clock and framed-sample proof at a 50 MHz emulator clock.
+; Timer 0 makes BCK. Timer 1 divides BCK by 32 for phase-coherent LRCK.
+; Timer 2 serializes 16-bit signed samples on both channels. The sample sign
+; changes at approximately 440 Hz, producing a square test tone, not music.
 ;
-; Verified @ 50 MHz system clock via scripts/nco_tuning.py:
-;   BCLK = 1.536 MHz (16-bit stereo): tuning = 0x07DD44 (actual 1,535,999.78 Hz)
-;   BCLK = 3.072 MHz (32-bit slot):   tuning = 0x0FBA88 (actual 3,071,999.55 Hz)
-;   LRCK = 48.000 kHz:                tuning = 0x003EEA (actual    47,999.62 Hz)
+; Basys3 PMOD JA: JA1/BCK, JA2/LCK (LRCK), JA3/DIN.
+; PCM5102A: use I2S format (FMT low), SCK grounded for internal PLL mode,
+; FLT/DEMP low, and XSMT high to unmute, if those pads are exposed.
+; Power the breakout only within its documented VCC range. Share GND.
 ;
-; NOTE: Replaces legacy firmware/i2s_clocks.s & i2s_firmware.s constants, which
-; had incorrect NCO tuning words (0x2D1A94 / 0x0B46A5 / 0x00199A) and MODE_NCO=0x01
-; (actual RTL MODE_NCO_CLK in rtl/timer_coproc.v is 0x03).
-;
-; Pin mapping (Basys3 PMOD JA -> PCM5102):
-;   JA1 (Pin 0): BCK  (Timer 0 NCO -> 1.536 MHz)
-;   JA2 (Pin 1): LCK  (Timer 1 NCO -> 48 kHz)
-;   JA3 (Pin 2): DIN  (CPU data out)
-;   PCM5102 pads: SCK=GND, FMT=GND, FLT=GND, DEMP=GND, XSMT=3.3V
+; Expected tuning words at 50 MHz:
+;   BCK  0x07dd40 = 1,535,987.85 Hz
+;   LRCK 0x003eea =    47,999.62 Hz
+;   DIN  Timer 2 I2S_TX mode, sample phase increment 0x0259 = 440.18 Hz
 
-MODE_NCO_CLK    = 0x03
+; Timer 0 -> BCK, source selector 1
+LUI R1, 0xF0
+ORI R1, 0x00
+LUI R1, 0xF0
+ORI R1, 0x00
+LUI R2, 0x00
+ORI R2, 0x40
+STORE R1, R2, 0
+LUI R2, 0x07
+ORI R2, 0xDD
+STORE R1, R2, 1
+LUI R2, 0x00
+ORI R2, 0x03
+STORE R1, R2, 5
 
-; Timer 0: BCK = 1.536 MHz (0x07DD44)
-BCK_TUNING_LO   = 0xDD44
-BCK_TUNING_HI   = 0x07
+; Timer 1 -> LRCK, source selector 2
+LUI R1, 0xF0
+ORI R1, 0x10
+LUI R2, 0x00
+ORI R2, 0xEA
+STORE R1, R2, 0
+LUI R2, 0x00
+ORI R2, 0x3E
+STORE R1, R2, 1
+LUI R2, 0x00
+ORI R2, 0x09
+STORE R1, R2, 5
 
-; Timer 1: LCK = 48 kHz (0x003EEA)
-LRCK_TUNING_LO  = 0x3EEA
-LRCK_TUNING_HI  = 0x00
+; Timer 2 -> DIN, source selector 3
+LUI R1, 0xF0
+ORI R1, 0x20
+LUI R2, 0x00
+ORI R2, 0x59
+STORE R1, R2, 0
+LUI R2, 0x00
+ORI R2, 0x02
+STORE R1, R2, 1
+LUI R2, 0x00
+ORI R2, 0x08
+STORE R1, R2, 5
+
+; Enable outputs 0..2 and route timers 0..2; leave other pins input.
+LUI R1, 0xF1
+ORI R1, 0x00
+LUI R2, 0x00
+ORI R2, 0x07
+STORE R1, R2, 0
+LUI R2, 0x03
+ORI R2, 0x21
+STORE R1, R2, 1
+LUI R2, 0x00
+ORI R2, 0x00
+STORE R1, R2, 2
+LUI R2, 0x00
+ORI R2, 0x00
+STORE R1, R2, 3
+HALT

@@ -16,6 +16,9 @@ jobs:
       - name: Run integrated host SPI and WAIT tests
         run: make tt_host_test
 
+      - name: Run generated PCM5102A I2S firmware integration test
+        run: make pcm5102_i2s_test
+
       # Set Python up and install cocotb
       - name: Setup python
         uses: actions/setup-python@v6

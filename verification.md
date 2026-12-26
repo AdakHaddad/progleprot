@@ -1,5 +1,9 @@
 # Verification Results — Protocol Discovery + Emulator ASIC
 
+## Final framed I2S Tiny Tapeout flow
+
+[Run 54](https://github.com/AdakHaddad/progleprot/actions/runs/51602599712) on `085832a` passed GDS, precheck, gate-level simulation, viewer, RTL tests and docs. The GDS job reported IHP mapped synthesis area `397,553.45 µm²` and global placement cell area `505,288.96 µm²` with `34.881%` utilization. The run includes downloadable precheck and gate-level artifacts. The RTL in this revision includes the framed I2S transmitter.
+
 ## C4/D2 Generated Program Integration (2026-12-23)
 
 | Suite / Command | Description | Result |
@@ -222,4 +226,17 @@ vvp sim_wait_wait.vvp
 | Actual UART/SPI/I2C peripheral transaction | ⏳ OPEN — no real module is connected |
 
 Basys3 Vivado implementation for the tested image reported 1,896 LUTs, 1,833 registers, one BRAM tile, routed WNS +7.899 ns at 50 MHz, and zero setup/hold failing endpoints. These are FPGA results, not ASIC area or timing.
+
+## PCM5102A I2S Firmware Simulation (2026-12-24)
+
+| Suite / Command | Description | Result |
+|---|---|---|
+| `make pcm5102_i2s_test` | Generate a 50-word `emu_top` image, compare the assembler source, load through the external host port and decode I2S samples over 3 ms | ✅ PASS (BCK 4608, LCK 144, 287 decoded words) |
+| Pin-route mutation | Changed the pin-matrix select word for BCK from Timer 0 to CPU | ✅ KILLED (`tb_pcm5102_i2s` reports unexpected BCK source) |
+
+The programmed rates are BCK `1,535,987.85 Hz` and LCK `47,999.62 Hz`. The transmitter divides BCK by 32 for LCK and sends signed 16-bit samples with a nominal 440.18 Hz test pattern. DIN carries framed data. Earlier hardware measurements used the clock-only image and gave varying readings at LROUT.
+
+After the framed bitstream and 50-word firmware were loaded onto the Basys3, the user reported approximately 440 Hz at PCM5102A LROUT relative to AGND. The [scope photo](docs/evidence/pcm5102a-lrout-scope.png) shows a square waveform and a 440.096 Hz frequency reading. The photo shows the scope display only. The probe connection was reported by the user. The display indicates DC coupling, 500 mV/div and 500 µs/div.
+
+The framed Basys3 image built with Vivado 2024.2 used 1,943 LUTs, 1,862 registers and one BRAM tile. Routed timing met the constraints with +8.282 ns setup slack and +0.038 ns hold slack. These are FPGA results.
 

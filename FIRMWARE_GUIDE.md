@@ -22,7 +22,7 @@ The synthetic 50-word `--demo-uart` Model Record image was loaded onto a Basys3 
 
 To emit a deployable big-endian image from eight Model Record words, use `scripts/model_to_config.py --words ... --program-bin-out /tmp/model_program.bin`; pass that file to `scripts/uart_load_firmware.py` after programming the Basys3 bitstream.
 
-The current example `.s` files are not yet a dependable firmware path: the assembler does not implement `.macro`, `.section`, `.hword`, or `.equ`; several examples use these directives and fail assembly. `firmware/pcm5102_i2s.s` currently assembles to an empty binary. The Basys3 UART loader and parser agree on three-byte START and five-byte WRITE commands, and the parser is connected to the emulator's program RAM/start interface. The CPU supports LOAD/STORE against memory-mapped peripherals, but has no general data RAM. The physical loopback result verifies the integrated host/configuration/GPIO path; a real module still requires a chosen device, its electrical pinout, and firmware for its specific protocol transactions.
+Several legacy `.s` examples still use unsupported assembler directives and are not validated firmware. The PCM5102A example is supported. `firmware/pcm5102_i2s.s` assembles to the same image as `scripts/pcm5102_i2s.py`, and `make pcm5102_i2s_test` checks the generated program and decodes its I2S samples in `emu_top`. The Basys3 UART loader and parser agree on three-byte START and five-byte WRITE commands, and the parser is connected to the emulator's program RAM/start interface. The CPU supports LOAD/STORE against memory-mapped peripherals, but has no general data RAM. The JA1–JA2 loopback verified the integrated host/configuration/GPIO path. The user subsequently reported approximately 440 Hz at the PCM5102A LROUT with the framed image.
 
 ## 1. Gather the module requirements
 
@@ -191,6 +191,29 @@ On hardware, verify the host interface and program startup first, then connect t
 - [ ] Actual module transaction observed and results recorded
 
 Until all items are checked, describe the result as a simulation or work-in-progress—not as a working module integration.
+
+## PCM5102A I2S Basys3 proof
+
+The generated firmware configures BCK at about 1.536 MHz, divides BCK by 32 for LRCK at about 48 kHz, and enables the I2S transmitter on DIN. The transmitter sends 16-bit signed samples on both channels with a 440 Hz square test pattern. DIN carries serial data and has no single expected frequency. See the [TI datasheet](https://www.ti.com/lit/ds/symlink/pcm5102a.pdf).
+
+First run the integrated simulator and build both binary forms:
+
+```bash
+make pcm5102_i2s_test
+python3 scripts/pcm5102_i2s.py \
+  --program-bin-out /tmp/pcm5102_i2s.bin \
+```
+
+Remove the prior JA1–JA2 jumper. Connect Basys3 JA1 to PCM5102A BCK, JA2 to LCK/LRCK, JA3 to DIN, and connect board ground to module ground. Power the breakout only at the VCC voltage its own board specifies; do not infer the VCC range from the PCM5102A chip number alone. Basys3 signal levels are 3.3 V. If the PCM5102A control pads are exposed, set FMT low for I2S, SCK low for the internal PLL/no-MCLK mode, FLT and DEMP low, and XSMT high to unmute.
+
+With the Basys3 bitstream programmed and the module wiring checked, load the program through the board USB-UART (typically `/dev/ttyUSB1`):
+
+```bash
+python3 scripts/uart_load_firmware.py \
+  --port /dev/ttyUSB1 --firmware /tmp/pcm5102_i2s.bin
+```
+
+On the oscilloscope, check JA1 ≈ 1.536 MHz and JA2 ≈ 48 kHz, with 32 BCK cycles per LRCK period. JA3 carries framed samples. Measure the PCM5102A left analog output relative to module ground using a high-impedance scope input and AC coupling. The expected test tone is about 440 Hz. Keep the DAC analog output disconnected from Basys3 inputs. Record scope observations before marking the physical module transaction as passed.
 
 ## Related files
 
