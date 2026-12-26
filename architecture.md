@@ -1,3 +1,5 @@
+> **Implementation note** — This document includes earlier architectural proposals. For the shipped instruction encodings, consult [isa.md](isa.md) and `rtl/cpu_core.v`. For the implemented discovery/compiler boundary and hardware evidence, see the [submission write-up](docs/submission.md).
+
 # Protocol Discovery + Emulator ASIC — Architecture Specification
 
 ## Overview

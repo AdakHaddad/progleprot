@@ -54,7 +54,8 @@ Host-loaded program ──► emu_top (CPU + timers + pin matrix)
 - **Tiny Tapeout:** [Run 54](https://github.com/AdakHaddad/progleprot/actions/runs/51602599712) passed GDS, precheck, gate-level simulation and viewer for the framed I2S RTL. Matching tests and docs passed. IHP mapped synthesis area was 397,553.45 µm².
 - **Limits:** The I2S test uses a dedicated transmitter configured by firmware. Discovery output is not automatically compiled into firmware on the chip. Arbitrary protocol behavior and physical UART/SPI/I2C peripheral transactions remain unverified. See [verification.md](verification.md) and the [submission write-up](docs/submission.md).
 
+[Submission write-up](docs/submission.md) · [Current ISA](isa.md) · [Firmware guide](FIRMWARE_GUIDE.md) · [Hardware demo](docs/demo-script.md)
+
 Earlier routed IHP render
 
 ![Routed Tiny Tapeout IHP GDS Render](docs/gds_render.png)
-- **Real-world signals:** All results above are **simulation** until proven on Basys3 hardware.

@@ -1,3 +1,5 @@
+> **Historical reference** — This historical reference describes an earlier instruction set. Use the current ISA specification and check rtl/cpu_core.v for implementation details. [Current reference](../isa.md).
+
 # Protocol Emulator ISA Reference
 
 ## Overview

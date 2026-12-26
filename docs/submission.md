@@ -5,6 +5,27 @@
 
 The proof demonstrates Model Record–generated configuration running on the emulator CPU, a mock GPIO request/acknowledgement transaction, and a framed I2S test with a PCM5102A on Basys3. Discovery-to-firmware automation remains unfinished. The I2S demonstration uses a dedicated transmitter configured by firmware.
 
+## Entry summary
+
+**Project:** Nuntius — Protocol Discovery + Emulator
+
+**Repository:** https://github.com/AdakHaddad/progleprot
+
+Nuntius combines an eight-pin discovery engine with a programmable 16-bit CPU, timing coprocessor and pin matrix. Discovery produces a 128-bit Model Record with confidence and ambiguity indicators. A host-side compiler generates executable configuration firmware. The design includes simulation, formal checks, a Basys3 loader and a firmware-configured PCM5102A I2S demonstration. The current implementation does not automatically compile discovery results on-chip.
+
+### Submission references
+
+- [Architecture](../architecture.md) and [ISA](../isa.md)
+- [Firmware guide](../FIRMWARE_GUIDE.md) and [I2S demo procedure](demo-script.md)
+- [Verification log](../verification.md) and [AI usage log](../ai-usage-log.md)
+- [Passing routed flow, run 54](https://github.com/AdakHaddad/progleprot/actions/runs/51602599712)
+
+### Before entering
+
+1. Check the latest `main` GDS, precheck and gate-level simulation results in [Actions](https://github.com/AdakHaddad/progleprot/actions).
+2. Use the public repository URL and this write-up in the official entry form when available.
+3. Retain the scope photo and describe the dedicated I2S transmitter and host-assisted compilation accurately.
+
 ## What It Does
 Connect up to 8 unknown digital pins (`ui_in[7:0]`). The on-chip discovery engine (`rtl/disc_top.v`) measures timing, framing, clock pin, sample edge, and pin roles into a frozen **128-bit (8 × 16-bit) Model Record** ([model-record.md](../model-record.md)):
 - **M1 (`edge_interval` → `log_bucket` → `histogram` → `peak_detect`):** Measures edge intervals and finds dominant bit/clock periods.
