@@ -15,10 +15,15 @@ const overview = { slug:'overview', title:'Overview', category:'Start here', des
 const items = [overview, ...guides];
 const slides = [
   { title:'Protocol Discovery + Emulator', text:'A programmable digital protocol engine with an eight-pin discovery path.', slug:'overview' },
-  { title:'Discover the signal', text:'Measure timing and infer framing and pin roles. The 128-bit Model Record exposes confidence and ambiguity.', slug:'discovery' },
+  { title:'Architecture', text:'Eight digital inputs feed edge interval measurement, framing and clock inference, producing a 128-bit Model Record. A 16-bit CPU executes firmware compiled from that record.', slug:'architecture' },
+  { title:'Discover the signal', text:'Measure timing and infer framing and pin roles. The Model Record exposes confidence and ambiguity when the evidence is insufficient.', slug:'discovery' },
+  { title:'Read the Model Record', text:'Eight 16-bit words hold validity, link class, confidence, ambiguity, bit period and pin-role fields — the frozen interface between discovery and firmware.', slug:'architecture' },
   { title:'Program the engine', text:'Compile a Model Record on the host or write a program for the 16-bit CPU. Load it into program RAM and start execution.', slug:'firmware' },
+  { title:'Instruction set', text:'LUI and ORI form 16-bit constants. STORE writes a register to a peripheral address plus a signed four-bit offset. Timer 0 begins at 0xF000.', slug:'firmware' },
   { title:'From pins to a DAC', text:'The Basys3 demonstration configures a dedicated I2S transmitter. A PCM5102A produced an approximately 440 Hz analog test tone.', slug:'pcm5102a' },
   { title:'Verify the boundaries', text:'Directed tests, stress cases, mutation testing and bounded formal checks complement the hardware demonstration.', slug:'verification' },
+  { title:'Tiny Tapeout', text:'Run 54 passed GDS, precheck, gate-level simulation and viewer for the framed I2S RTL. IHP mapped synthesis area was 397,553.45 µm².', slug:'verification' },
+  { title:'Limits and roadmap', text:'Physical UART, SPI and I2C peripheral transactions and automatic discovery-to-firmware compilation remain unverified. Integration is open.', slug:'overview' },
 ];
 const reading: Record<string, {label:string; path:string}[]> = {
   architecture: [{label:'Architecture specification',path:'architecture.md'}, {label:'ISA reference',path:'isa.md'}, {label:'Model Record specification',path:'model-record.md'}],
@@ -116,12 +121,15 @@ function Presenter({slug, close}:{slug:string;close:()=>void}) {
       if(e.key==='Escape') close();
       if(e.key==='ArrowRight') setIndex(i=>Math.min(i+1,deck.length-1));
       if(e.key==='ArrowLeft') setIndex(i=>Math.max(i-1,0));
+      if(e.key==='Home') setIndex(0);
+      if(e.key==='End') setIndex(deck.length-1);
     }
     window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
   },[close,deck.length]);
+  const progress=deck.length>0?Math.round((index+1)/deck.length*100):0;
   return <div className="presenter" role="dialog" aria-modal="true" aria-label="Presentation mode">
-    <div className="present-top"><span><Presentation size={18}/> Presentation mode</span><button className="button ghost" onClick={close}><X size={16}/> Exit</button></div>
-    <div className="slide"><span className="hero-kicker">PROTOCOL EMULATOR / {String(index+1).padStart(2,'0')}</span><h1>{deck[index].title}</h1><p>{deck[index].text}</p></div>
+    <div className="present-top"><span><Presentation size={18}/> Presentation mode</span><span className="deck-hint">← → • Home • End • Esc to exit</span><button className="button ghost" onClick={close}><X size={16}/> Exit</button></div>
+    <div className="slide"><span className="hero-kicker">PROTOCOL EMULATOR / {String(index+1).padStart(2,'0')}</span><h1>{deck[index].title}</h1><p>{deck[index].text}</p><div className="slide-progress"><span>{index+1} / {deck.length}</span><div><i style={{width:progress+'%'}}/></div></div></div>
     <div className="present-bottom"><button className="button ghost" disabled={index===0} onClick={()=>setIndex(i=>i-1)}><ArrowLeft size={16}/> Back</button>
       <span>{index+1} / {deck.length}</span><button className="button ghost" disabled={index===deck.length-1} onClick={()=>setIndex(i=>i+1)}>Next <ArrowRight size={16}/></button></div>
   </div>;
