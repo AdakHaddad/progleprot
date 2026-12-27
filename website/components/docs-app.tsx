@@ -75,6 +75,10 @@ function Overview({ present }: {present:()=>void}) {
       </div>
     </section>
     <ArchitecturePanel/>
+    <section className="evidence" style={{marginTop:'40px'}}>
+      <img src={(process.env.NODE_ENV==='production'?'/progleprot':'')+'/gds_render.png'} alt="Routed Tiny Tapeout IHP GDS render" style={{width:'100%',maxWidth:'900px',borderRadius:'13px',border:'1px solid var(--line)',display:'block',margin:'0 auto'}}/>
+      <figcaption style={{textAlign:'center',color:'var(--muted)',fontSize:'13px',marginTop:'8px'}}>Earlier routed Tiny Tapeout IHP GDS render (CMOS5L). See <a href="https://github.com/AdakHaddad/progleprot/blob/main/docs/gds_render.png" target="_blank" rel="noreferrer" style={{color:'var(--teal)',fontWeight:600}}>source render ↗</a>.</figcaption>
+    </section>
     <div className="bottom-note"><BookOpen size={18}/> Built for reading, experimenting and presenting. <button onClick={present}>Open presentation <ArrowRight size={15}/></button></div>
   </>;
 }
