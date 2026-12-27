@@ -1,4 +1,4 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg) [![Architecture diagram of adakhaddad/progleprot](https://gitdiagram.com/adakhaddad/progleprot/diagram.png)](https://gitdiagram.com/adakhaddad/progleprot?utm_source=readme&utm_medium=picture) [![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/adakhaddad/progleprot?utm_source=readme&utm_medium=badge)
 
 # Protocol Discovery + Emulator ASIC (Tiny Tapeout IHP CMOS5L)
 
@@ -29,7 +29,9 @@ make mutate         # M1 mutation testing
 
 ## Architecture
 
-```
+[View full repository architecture diagram](https://gitdiagram.com/adakhaddad/progleprot)
+
+```text
 pin_in[7:0] ──► disc_top ──► 8x16-bit G0 Model Record
                                   │
                                   ▼
