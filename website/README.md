@@ -21,8 +21,12 @@ The files are written to `out/` and expect the `/progleprot` base path.
 - `lib/guides.ts` contains the step-by-step lessons.
 - `components/labs.tsx` contains the Model Record calculator and limited browser assembler.
 - `components/wiring.tsx` contains the PCM5102A wiring checklist.
-- `components/docs-app.tsx` contains navigation, search and presentation mode.
+- `components/docs-app.tsx` contains navigation and search.
+- `components/gds-viewer.tsx` provides zoom and pan for the routed layout.
+- `components/presenter.tsx` and `components/slide-visual.tsx` provide slide navigation, optional auto-advance and animated diagrams.
 - `app/globals.css` contains the responsive design.
+
+Presentation motion can be paused and respects the operating system’s reduced-motion preference. The GDS image is an earlier snapshot. The physical-design guide links the passing run and its exact revision.
 
 The calculator decodes user-entered values. The scratchpad supports a subset
 of the ISA and does not simulate execution. Use the repository assembler and

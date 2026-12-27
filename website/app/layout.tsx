@@ -6,8 +6,8 @@ import '@fontsource/ibm-plex-sans/latin-700.css';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Protocol Discovery + Emulator | Documentation',
-  description: 'Interactive documentation, firmware lessons and hardware guides for the Tiny Tapeout protocol emulator.',
+  title: 'ProgleProt | Documentation',
+  description: 'Interactive documentation, firmware lessons and hardware guides for ProgleProt.',
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en"><body>{children}</body></html>;

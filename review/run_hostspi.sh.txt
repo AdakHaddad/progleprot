@@ -1,0 +1,15 @@
+#!/bin/sh
+# Host-SPI loader check for tt_um_protocol_emu (Icarus Verilog 12.0, -g2012).
+# usage: ./run_hostspi.sh <path-to-progleprot-checkout> <MODE> <TCO_ns>
+#   MODE=0 : SPI mode 0 host (SCK idles low, MOSI changes TCO ns after each falling edge)
+#   MODE=2 : SCK idles high, MOSI changes before the falling edge (style of the sim/ benches)
+# example: ./run_hostspi.sh ../progleprot 0 2.0   -> FAIL on the current RTL
+#          ./run_hostspi.sh ../progleprot 2 2.0   -> PASS
+# To check the fixes, apply host_if.diff and emu_top.diff (patch -p0 from the
+# repo root, or by hand) and run MODE=0 again.
+R=$1
+iverilog -g2012 -DSYNTHESIS -P tb_hostspi.MODE=$2 -P tb_hostspi.TCO=$3 -o hs_$2.vvp tb_hostspi.v \
+  $R/rtl/gen/edge_interval.v $R/rtl/gen/log_bucket.v $R/rtl/gen/async_framer.v $R/rtl/gen/clock_infer.v \
+  $R/rtl/gen/pin_role_infer.v $R/rtl/histogram.v $R/rtl/peak_detect.v $R/rtl/disc_top.v $R/rtl/cpu_core.v \
+  $R/rtl/timer_coproc.v $R/rtl/pin_matrix.v $R/rtl/host_if.v $R/rtl/prog_ram.v $R/rtl/emu_top.v \
+  $R/rtl/tt_um_protocol_emu.v && vvp -n hs_$2.vvp

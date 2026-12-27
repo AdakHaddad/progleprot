@@ -6,26 +6,18 @@ import { guides, repo } from '../lib/guides';
 import { CodeBlock, DiscoveryLab, FirmwareLab } from './labs';
 import { ChipArt } from './chip-art';
 import { WiringChecklist } from './wiring';
+import { GdsViewer } from './gds-viewer';
+import { Presenter } from './presenter';
 
-const icons = { architecture: Layers3, discovery: Activity, firmware: Code2, pcm5102a: AudioLines, verification: FileCheck2 };
+const icons = { 'physical-design': CircuitBoard, 'programming-reference': Code2, architecture: Layers3, discovery: Activity, firmware: Code2, pcm5102a: AudioLines, verification: FileCheck2 };
 type GuideKey = keyof typeof icons;
 const getIcon = (slug: string) => icons[slug as GuideKey] || BookOpen;
 const href = (slug: string) => slug === 'overview' ? '/' : '/guide/' + slug + '/';
-const overview = { slug:'overview', title:'Overview', category:'Start here', description:'Introduction to the protocol emulator.' };
+const overview = { slug:'overview', title:'Overview', category:'Start here', description:'Introduction to ProgleProt.' };
 const items = [overview, ...guides];
-const slides = [
-  { title:'Protocol Discovery + Emulator', text:'A programmable digital protocol engine with an eight-pin discovery path.', slug:'overview' },
-  { title:'Architecture', text:'Eight digital inputs feed edge interval measurement, framing and clock inference, producing a 128-bit Model Record. A 16-bit CPU executes firmware compiled from that record.', slug:'architecture' },
-  { title:'Discover the signal', text:'Measure timing and infer framing and pin roles. The Model Record exposes confidence and ambiguity when the evidence is insufficient.', slug:'discovery' },
-  { title:'Read the Model Record', text:'Eight 16-bit words hold validity, link class, confidence, ambiguity, bit period and pin-role fields — the frozen interface between discovery and firmware.', slug:'architecture' },
-  { title:'Program the engine', text:'Compile a Model Record on the host or write a program for the 16-bit CPU. Load it into program RAM and start execution.', slug:'firmware' },
-  { title:'Instruction set', text:'LUI and ORI form 16-bit constants. STORE writes a register to a peripheral address plus a signed four-bit offset. Timer 0 begins at 0xF000.', slug:'firmware' },
-  { title:'From pins to a DAC', text:'The Basys3 demonstration configures a dedicated I2S transmitter. A PCM5102A produced an approximately 440 Hz analog test tone.', slug:'pcm5102a' },
-  { title:'Verify the boundaries', text:'Directed tests, stress cases, mutation testing and bounded formal checks complement the hardware demonstration.', slug:'verification' },
-  { title:'Tiny Tapeout', text:'Run 54 passed GDS, precheck, gate-level simulation and viewer for the framed I2S RTL. IHP mapped synthesis area was 397,553.45 µm².', slug:'verification' },
-  { title:'Limits and roadmap', text:'Physical UART, SPI and I2C peripheral transactions and automatic discovery-to-firmware compilation remain unverified. Integration is open.', slug:'overview' },
-];
 const reading: Record<string, {label:string; path:string}[]> = {
+  'physical-design': [{label:'Submission write-up',path:'docs/submission.md'}, {label:'Verification log',path:'verification.md'}],
+  'programming-reference': [{label:'ISA reference',path:'isa.md'}, {label:'Timer RTL',path:'rtl/timer_coproc.v'}, {label:'Pin matrix RTL',path:'rtl/pin_matrix.v'}, {label:'Host interface RTL',path:'rtl/host_if.v'}],
   architecture: [{label:'Architecture specification',path:'architecture.md'}, {label:'ISA reference',path:'isa.md'}, {label:'Model Record specification',path:'model-record.md'}],
   discovery: [{label:'Model Record specification',path:'model-record.md'}, {label:'Configuration compiler',path:'scripts/model_to_config.py'}],
   firmware: [{label:'ISA reference',path:'isa.md'}, {label:'Firmware guide',path:'FIRMWARE_GUIDE.md'}, {label:'Example source',path:'firmware/pcm5102_i2s.s'}],
@@ -75,9 +67,10 @@ function Overview({ present }: {present:()=>void}) {
       </div>
     </section>
     <ArchitecturePanel/>
-    <section className="evidence" style={{marginTop:'40px'}}>
-      <img src={(process.env.NODE_ENV==='production'?'/progleprot':'')+'/gds_render.png'} alt="Routed Tiny Tapeout IHP GDS render" style={{width:'100%',maxWidth:'900px',borderRadius:'13px',border:'1px solid var(--line)',display:'block',margin:'0 auto'}}/>
-      <figcaption style={{textAlign:'center',color:'var(--muted)',fontSize:'13px',marginTop:'8px'}}>Earlier routed Tiny Tapeout IHP GDS render (CMOS5L). See <a href="https://github.com/AdakHaddad/progleprot/blob/main/docs/gds_render.png" target="_blank" rel="noreferrer" style={{color:'var(--teal)',fontWeight:600}}>source render ↗</a>.</figcaption>
+    <section className="architecture-section">
+      <div className="section-heading"><div><span className="eyebrow">PHYSICAL IMPLEMENTATION</span><h2>Explore the routed chip</h2></div>
+        <Link className="text-link" href={href('physical-design')}>Evidence guide <ArrowRight size={16}/></Link></div>
+      <GdsViewer/>
     </section>
     <div className="bottom-note"><BookOpen size={18}/> Built for reading, experimenting and presenting. <button onClick={present}>Open presentation <ArrowRight size={15}/></button></div>
   </>;
@@ -100,11 +93,18 @@ function GuideContent({ slug, present }: {slug:string;present:()=>void}) {
         <div className="progress-line"><span>STEP {step+1} OF {guide.steps.length}</span><div><i style={{width:((step+1)/guide.steps.length*100)+'%'}}/></div></div>
         <h2>{current.title}</h2><p>{current.body}</p>
         {current.code && <CodeBlock code={current.code}/>}
+        {current.table && <div className="reference-table"><table><thead><tr>{current.table.headers.map(h=><th key={h} scope="col">{h}</th>)}</tr></thead>
+          <tbody>{current.table.rows.map((row,i)=><tr key={i}>{row.map((cell,j)=>j===0?<th key={j} scope="row">{cell}</th>:<td key={j}>{cell}</td>)}</tr>)}</tbody></table></div>}
         {current.note && <div className="callout">{current.note}</div>}
+        {slug==='physical-design' && step===0 && <GdsViewer/>}
         {slug==='discovery' && step===1 && <DiscoveryLab/>}
         {slug==='firmware' && step===1 && <FirmwareLab/>}
         {slug==='pcm5102a' && step===1 && <WiringChecklist/>}
-        {slug==='pcm5102a' && step===3 && <figure className="evidence"><img src={(process.env.NODE_ENV==='production'?'/progleprot':'')+'/pcm5102a-scope.png'} alt="Oscilloscope display showing approximately 440 Hz"/><figcaption>Reported PCM5102A LROUT measurement. The display reads 440.096 Hz; the wiring is outside the photo.</figcaption></figure>}
+        {slug==='physical-design' && step===1 && <div className="artifact-links">
+          <a href="https://github.com/AdakHaddad/progleprot/actions/runs/51602599712" target="_blank" rel="noreferrer">Open passing run 54 <ArrowRight size={15}/></a>
+          <a href="https://github.com/AdakHaddad/progleprot/commit/085832a0cb4828379939ea4d8f4ccfdc7263dc80" target="_blank" rel="noreferrer">View submitted revision <ArrowRight size={15}/></a>
+        </div>}
+        {(slug==='pcm5102a' && step===3 || slug==='physical-design' && step===2) && <figure className="evidence"><img src={(process.env.NODE_ENV==='production'?'/progleprot':'')+'/pcm5102a-scope.png'} alt="Oscilloscope display showing approximately 440 Hz"/><figcaption>Reported PCM5102A LROUT measurement. The display reads 440.096 Hz; the wiring is outside the photo.</figcaption></figure>}
         <div className="step-actions"><button className="button subtle" disabled={step===0} onClick={()=>setStep(s=>s-1)}><ArrowLeft size={16}/> Previous</button>
           {step<guide.steps.length-1 ? <button className="button primary" onClick={()=>setStep(s=>s+1)}>Next step <ArrowRight size={16}/></button> :
           <Link className="button primary" href={href(guides[(idx+1)%guides.length].slug)}>Next guide <ArrowRight size={16}/></Link>}</div>
@@ -114,29 +114,6 @@ function GuideContent({ slug, present }: {slug:string;present:()=>void}) {
       {reading[slug].map(r=><div className="source-link" key={r.path}><GitBranch size={15}/><a href={repo+'/blob/main/'+r.path} target="_blank" rel="noreferrer">{r.label} ↗</a></div>)}
     </div>
   </>;
-}
-
-function Presenter({slug, close}:{slug:string;close:()=>void}) {
-  const guide=guides.find(g=>g.slug===slug);
-  const deck=guide ? guide.steps.map(s=>({title:s.title,text:s.body,slug})) : slides;
-  const [index,setIndex]=useState(0);
-  useEffect(()=>{
-    function key(e:KeyboardEvent) {
-      if(e.key==='Escape') close();
-      if(e.key==='ArrowRight') setIndex(i=>Math.min(i+1,deck.length-1));
-      if(e.key==='ArrowLeft') setIndex(i=>Math.max(i-1,0));
-      if(e.key==='Home') setIndex(0);
-      if(e.key==='End') setIndex(deck.length-1);
-    }
-    window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
-  },[close,deck.length]);
-  const progress=deck.length>0?Math.round((index+1)/deck.length*100):0;
-  return <div className="presenter" role="dialog" aria-modal="true" aria-label="Presentation mode">
-    <div className="present-top"><span><Presentation size={18}/> Presentation mode</span><span className="deck-hint">← → • Home • End • Esc to exit</span><button className="button ghost" onClick={close}><X size={16}/> Exit</button></div>
-    <div className="slide"><span className="hero-kicker">PROTOCOL EMULATOR / {String(index+1).padStart(2,'0')}</span><h1>{deck[index].title}</h1><p>{deck[index].text}</p><div className="slide-progress"><span>{index+1} / {deck.length}</span><div><i style={{width:progress+'%'}}/></div></div></div>
-    <div className="present-bottom"><button className="button ghost" disabled={index===0} onClick={()=>setIndex(i=>i-1)}><ArrowLeft size={16}/> Back</button>
-      <span>{index+1} / {deck.length}</span><button className="button ghost" disabled={index===deck.length-1} onClick={()=>setIndex(i=>i+1)}>Next <ArrowRight size={16}/></button></div>
-  </div>;
 }
 
 export function DocsApp({slug}:{slug:string}) {
@@ -155,7 +132,7 @@ export function DocsApp({slug}:{slug:string}) {
   return <div className="app-shell">
     {menu && <button className="menu-scrim" aria-label="Close navigation" onClick={()=>setMenu(false)}/>}
     <aside className={'sidebar '+(menu?'open':'')}>
-      <Link className="brand" href="/" onClick={()=>setMenu(false)}><span className="brand-mark"><CircuitBoard size={25}/></span><span><strong>Protocol Emulator</strong><small>Documentation</small></span></Link>
+      <Link className="brand" href="/" onClick={()=>setMenu(false)}><span className="brand-mark"><CircuitBoard size={25}/></span><span><strong>ProgleProt</strong><small>Documentation</small></span></Link>
       <div className="sidebar-divider"/>
       <nav aria-label="Documentation navigation">
         {['Start here','Guides','Reference'].map(category=><div className="nav-group" key={category}>

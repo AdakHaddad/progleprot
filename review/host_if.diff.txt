@@ -1,0 +1,50 @@
+--- rtl/host_if.v	2026-12-20 15:00:18.171360959 +0000
++++ rtl/host_if.v	2026-12-20 15:11:38.379102731 +0000
+@@ -39,10 +39,15 @@
+     reg cs_n_prev;
+     reg [1:0] write_phase; // For 16-bit mode: 0=write low 16 bits, 1=write high 16 bits
+ 
+-    wire sck_rise = !sck_prev && spi_sck;
+-    wire sck_fall = sck_prev && !spi_sck;
+-    wire cs_fall = cs_n_prev && !spi_cs_n;
+-    wire cs_rise = !cs_n_prev && spi_cs_n;
++    // 2-FF synchronizers for the asynchronous SPI pins
++    reg [1:0] sck_s, mosi_s, csn_s;
++    always @(posedge clk or negedge rst_n)
++        if (!rst_n) begin sck_s <= 2'b00; mosi_s <= 2'b00; csn_s <= 2'b11; end
++        else begin sck_s <= {sck_s[0], spi_sck}; mosi_s <= {mosi_s[0], spi_mosi}; csn_s <= {csn_s[0], spi_cs_n}; end
++    wire sck_rise = !sck_prev && sck_s[1];
++    wire sck_fall = sck_prev && !sck_s[1];
++    wire cs_fall = cs_n_prev && !csn_s[1];
++    wire cs_rise = !cs_n_prev && csn_s[1];
+ 
+     always @(posedge clk or negedge rst_n) begin
+         if (!rst_n) begin
+@@ -58,12 +63,12 @@
+             seq_start <= 1'b0;
+             seq_prog_len <= {ADDR_W{1'b0}};
+             host_state <= 2'd0;
+-            sck_prev <= 1'b1;
++            sck_prev <= 1'b0;
+             cs_n_prev <= 1'b1;
+             write_phase <= 2'd0;
+         end else begin
+-            sck_prev <= spi_sck;
+-            cs_n_prev <= spi_cs_n;
++            sck_prev <= sck_s[1];
++            cs_n_prev <= csn_s[1];
+             ram_wr_en <= 1'b0;
+             
+             // seq_start pulse: assert for 1 cycle when RUN command completes on CS rise
+@@ -86,9 +91,9 @@
+                 end
+ 
+                 S_SHIFT: begin
+-                    if (sck_fall) begin
++                    if (sck_rise) begin   // SPI mode 0: sample on the rising edge
+                         // Shift LEFT: MSB-first, new bit goes to LSB
+-                        shift_reg = {shift_reg[62:0], spi_mosi};
++                        shift_reg = {shift_reg[62:0], mosi_s[1]};
+                         bit_cnt = bit_cnt + 1'b1;
+                         if (bit_cnt <= 8) begin
+ `ifndef SYNTHESIS

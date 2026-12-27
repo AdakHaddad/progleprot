@@ -185,3 +185,82 @@ pre{font-family:var(--mono);font-size:13px;line-height:1.6;overflow:auto;margin:
 @media(max-width:560px){.presenter{padding:16px}.slide h1{font-size:36px}.slide p{font-size:17px}.present-bottom .button{padding:0 10px;min-height:36px}}
 .reading-links{margin-top:24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .reading-links .source-link{margin-top:0}
+
+/* Routed layout and technical tables */
+.gds-viewer{margin:0;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:white}
+.gds-toolbar,.gds-controls,.gds-viewer figcaption,.gds-viewer figcaption a{display:flex;align-items:center}
+.gds-toolbar{justify-content:space-between;gap:12px;padding:13px 16px}
+.gds-toolbar strong,.gds-toolbar small{display:block}
+.gds-toolbar small,.gds-viewer figcaption,.gds-hint{color:var(--muted);font-size:12px}
+.gds-controls{gap:5px}
+.gds-controls button{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--line);border-radius:7px;background:#f8fafb;color:var(--ink)}
+.gds-controls span{min-width:42px;text-align:center;font:12px var(--mono)}
+.gds-viewport{width:100%;aspect-ratio:2048/844;overflow:hidden;background:#172a35;position:relative}
+.gds-viewport img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:center;user-select:none}
+.gds-viewport.zoomed{cursor:grab;touch-action:none}
+.gds-viewport.zoomed:active{cursor:grabbing}
+.gds-viewer figcaption{justify-content:space-between;gap:10px;padding:11px 16px}
+.gds-viewer figcaption a{gap:5px;color:var(--teal);font-weight:650;white-space:nowrap}
+.gds-hint{padding:0 16px 10px;margin:0}
+.reference-table{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:9px}
+.reference-table table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}
+.reference-table th,.reference-table td{padding:9px 12px;border-bottom:1px solid var(--line)}
+.reference-table thead th{background:#eaf4f0;color:#245b51;font-weight:700}
+.reference-table tbody th{font-family:var(--mono);font-weight:600;white-space:nowrap}
+.reference-table tr:last-child>*{border-bottom:0}
+
+/* Presentation diagrams */
+.presenter .presentation-stage{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.85fr);gap:clamp(24px,4vw,70px);align-items:center;width:min(1400px,100%);margin:12px auto}
+.presenter .presentation-stage .slide{display:block;overflow:visible;margin:0;width:100%;min-height:0}
+.presentation-stage .slide h1{font-size:clamp(36px,5.5vw,80px)}
+.presentation-stage .slide p{font-size:clamp(17px,2vw,28px)}
+.slide-art{background:#142d40;border:1px solid #35576b;border-radius:16px;padding:clamp(14px,2vw,27px);min-width:0;overflow:hidden;box-shadow:0 12px 32px #08172544}
+.visual-caption{font:11px var(--mono);letter-spacing:.1em;color:#98c6c7;margin-bottom:12px}
+.slide-art svg{display:block;width:100%;height:auto}
+.slide-art p,.slide-photo figcaption{font-size:12px;color:#b7d0d8;margin:9px 0 0}
+.slide-photo{margin:0}
+.slide-photo img{display:block;width:100%;border-radius:7px}
+.visual-label{font:12px var(--mono);fill:#aac6d2}
+.signal-line{stroke:#8cebd0;stroke-width:2.5;fill:none;stroke-linejoin:round}
+.signal-line.secondary{stroke:#91baff}
+.signal-line.amber-line{stroke:#f1c37c}
+.scan-line{stroke:#e5f6ff;stroke-width:2;opacity:.8;animation:scan-signal 4s linear infinite}
+.flow-line{stroke:#76d4bb;stroke-width:3;stroke-dasharray:8 5;fill:none;animation:flow-signal 1.6s linear infinite}
+.flow-node rect{fill:#214659;stroke:#6ca99f;stroke-width:1.5;animation:node-glow 4s ease-in-out infinite}
+.flow-node text{fill:#e3f6f2;font:600 13px "IBM Plex Sans",sans-serif}
+.record-row,.trace-line{display:flex;align-items:center;gap:10px;padding:7px 10px;margin:4px 0;border-radius:6px;background:#1e3a4e;color:#e0f2f0;animation:node-glow 4s ease-in-out infinite}
+.record-row span,.trace-line span,.record-row small{font:11px var(--mono);color:#9dbfc9}
+.record-row strong{font-size:13px;flex:1}
+.trace-line{font:13px var(--mono)}
+.presentation-progress{display:flex;align-items:center;gap:10px;flex:1;max-width:200px;min-width:55px}
+.presentation-progress>div{height:4px;flex:1;background:#355165;border-radius:4px;overflow:hidden}
+.presentation-progress i{display:block;width:100%;height:100%;background:#91ead4;transform-origin:left;transition:transform .3s ease}
+.present-bottom{flex-wrap:wrap}
+.presenter[data-motion="off"] *{animation-play-state:paused!important;transition:none!important}
+@keyframes flow-signal{to{stroke-dashoffset:-26}}
+@keyframes scan-signal{from{transform:translateX(0)}to{transform:translateX(354px)}}
+@keyframes node-glow{0%,25%,100%{filter:brightness(1)}10%{filter:brightness(1.45)}}
+@media(max-width:800px){
+  .presenter .presentation-stage{grid-template-columns:1fr;align-content:start;gap:15px}
+  .presentation-stage .slide h1{font-size:clamp(30px,7vw,48px);margin:8px 0}
+  .presentation-stage .slide p{font-size:17px;margin:0}
+  .slide-art{max-width:520px;width:100%;margin:0 auto}
+}
+@media(max-width:560px){
+  .gds-toolbar,.gds-viewer figcaption{align-items:flex-start;flex-wrap:wrap}
+  .deck-hint{display:none}
+  .present-bottom .button{font-size:11px;padding:0 8px}
+  .presentation-progress{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .slide-art *,.presentation-progress i{animation:none!important;transition:none!important}
+}
+
+.flow-node rect{animation-delay:inherit}
+.presentation-stage{animation:stage-in .32s cubic-bezier(.16,1,.3,1)}
+.presenter[data-motion="off"] .presentation-stage{animation:none}
+@keyframes stage-in{from{opacity:.75;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.presentation-stage{animation:none!important}}
+.artifact-links{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.artifact-links a{display:flex;align-items:center;gap:7px;border:1px solid #cce1d9;background:#eaf5f0;color:#086e60;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:650}
+.artifact-links a:hover{text-decoration:underline}

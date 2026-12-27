@@ -1,0 +1,50 @@
+`timescale 1ns/1ps
+// Loads a small pin-toggle program (with the SCK-idle-high style that host_if accepts)
+// and measures how long pin 0 stays high around a WAIT of 100 cycles.
+module tb_cpu_wait;
+    reg clk = 0; always #10 clk = ~clk;
+    reg rst_n = 0;
+    reg sck = 1, mosi = 0, csn = 1;
+    wire [7:0] uo_out, uio_out, uio_oe;
+    tt_um_protocol_emu dut(.ui_in(8'h00), .uo_out(uo_out), .uio_in({5'b0, csn, mosi, sck}),
+                           .uio_out(uio_out), .uio_oe(uio_oe), .ena(1'b1), .clk(clk), .rst_n(rst_n));
+    task frame(input [31:0] data, input [15:0] addr, input [7:0] cmd);
+        reg [63:0] f; integer b;
+        begin
+            f = {data, addr, cmd, 8'h00};
+            @(negedge clk); #3 csn = 0;
+            for (b = 63; b >= 0; b = b - 1) begin mosi = f[b]; #100 sck = 0; #100 sck = 1; end
+            #100 csn = 1; #400;
+        end
+    endtask
+    // 0: ADDI x1,0     1: DIR x1      2: ADDI x2,100   3: OUT x1 (pin0=1)
+    // 4: WAIT x0,x2    5: ADDI x3,1   6: OUT x3 (pin1=1, pin0=0)   7: HALT
+    reg [15:0] prog [0:7];
+    integer i, t_rise = -1, t_fall = -1, cyc = 0, run_cycles = 0, st_run = 0;
+    always @(posedge clk) begin
+        cyc = $time/20;
+        if (dut.u_emu_ihp.u_cpu.cpu_running) run_cycles = run_cycles + 1;
+        if (uio_out[4]) st_run = st_run + 1;
+    end
+    reg p0d = 0;
+    always @(posedge clk) begin
+        p0d <= uo_out[0];
+        if (uo_out[0] && !p0d) begin t_rise = cyc; $display("cycle %0d: pin0 rises (pc=%h)", cyc, dut.u_emu_ihp.u_cpu.pc); end
+        if (!uo_out[0] && p0d) begin t_fall = cyc; $display("cycle %0d: pin0 falls (pc=%h)", cyc, dut.u_emu_ihp.u_cpu.pc); end
+    end
+    always @(posedge clk) if (dut.u_emu_ihp.u_cpu.cpu_running)
+        $display("cycle %0d: pc=%h pipe_st=%0d ex_wait_cnt=%0d pin_wr_en=%b pin_wr_addr=%h pin_wr_data=%h uo_out=%b",
+          cyc, dut.u_emu_ihp.u_cpu.pc, dut.u_emu_ihp.u_cpu.pipe_st, dut.u_emu_ihp.u_cpu.ex_wait_cnt,
+          dut.u_emu_ihp.u_cpu.pin_wr_en, dut.u_emu_ihp.u_cpu.pin_wr_addr, dut.u_emu_ihp.u_cpu.pin_wr_data, uo_out);
+    initial begin
+        prog[0]=16'h8100; prog[1]=16'hF110; prog[2]=16'h8264; prog[3]=16'hF010;
+        prog[4]=16'hF202; prog[5]=16'h8301; prog[6]=16'hF030; prog[7]=16'hFFFF;
+        #100 rst_n = 1; #200;
+        for (i = 0; i < 8; i = i + 2) frame({prog[i+1], prog[i]}, i, 8'h01);
+        frame(32'h0, 16'd16, 8'h03);
+        #20000;
+        $display("pin0 high for %0d cycles (WAIT requested 100); CPU ran %0d cycles; STATUS_RUN high %0d cycles",
+                 (t_fall >= 0 && t_rise >= 0) ? t_fall - t_rise : -1, run_cycles, st_run);
+        $finish;
+    end
+endmodule
