@@ -76,3 +76,6 @@ set_property SLEW FAST [get_ports {ja[*]}]
 set_property DRIVE 12 [get_ports {ja[*]}]
 set_property SLEW FAST [get_ports {jb[*]}]
 set_property DRIVE 12 [get_ports {jb[*]}]
+
+## Discovery clock, divided from the emulator clock.
+create_generated_clock -name clk_25mhz -source [get_ports clk_100mhz] -divide_by 4 [get_pins -hierarchical -filter {NAME =~ *clk_25mhz_reg/Q}]

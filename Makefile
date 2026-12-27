@@ -17,7 +17,7 @@ TT_TOP_RTL = rtl/tt_um_protocol_emu.v rtl/emu_top.v rtl/cpu_core.v rtl/timer_cop
              rtl/gen/log_bucket.v rtl/gen/async_framer.v rtl/gen/clock_infer.v \
              rtl/gen/pin_role_infer.v
 
-.PHONY: all sim sweep m1 m2 m3 m4 m5 m6 ps2 clean disc mutate hc_test nco_test demo trace_test host_trace_test tt_host_test tt_sim stress formal emu_config_test basys3_loader_test pcm5102_i2s_test
+.PHONY: all sim sweep m1 m2 m3 m4 m5 m6 ps2 clean disc mutate hc_test nco_test demo trace_test host_trace_test tt_host_test tt_sim stress formal emu_config_test basys3_loader_test basys3_discovery_test pcm5102_i2s_test i2s_discovery_replay_test basys3_i2s_uart_test
 
 all: m1 m2 m3 m4 m5 m6
 
@@ -153,7 +153,7 @@ emu_config_test:
 	$(VVP) /tmp/tb_emu_generated_config.vvp +program=/tmp/emu_generated_program.mem
 
 basys3_loader_test:
-	$(IVERILOG) -DSYNTHESIS -o /tmp/tb_basys3_uart_loader.vvp sim/tb_basys3_uart_loader.v fpga/basys3/basys3_protocol_emu.v rtl/emu_top.v rtl/cpu_core.v rtl/timer_coproc.v rtl/pin_matrix.v rtl/host_if.v rtl/prog_ram.v rtl/disc_top.v rtl/histogram.v rtl/peak_detect.v rtl/gen/edge_interval.v rtl/gen/log_bucket.v rtl/gen/async_framer.v rtl/gen/clock_infer.v rtl/gen/pin_role_infer.v
+	$(IVERILOG) -DSYNTHESIS -o /tmp/tb_basys3_uart_loader.vvp sim/tb_basys3_uart_loader.v fpga/basys3/i2s_capture.v fpga/basys3/basys3_protocol_emu.v rtl/emu_top.v rtl/cpu_core.v rtl/timer_coproc.v rtl/pin_matrix.v rtl/host_if.v rtl/prog_ram.v rtl/disc_top.v rtl/histogram.v rtl/peak_detect.v rtl/gen/edge_interval.v rtl/gen/log_bucket.v rtl/gen/async_framer.v rtl/gen/clock_infer.v rtl/gen/pin_role_infer.v
 	$(VVP) /tmp/tb_basys3_uart_loader.vvp
 
 pcm5102_i2s_test:
@@ -193,3 +193,23 @@ formal:
 
 tt_sim:
 	$(IVERILOG) -Irtl -o /tmp/tb_tt_ihp.vvp sim/tb_tt_ihp.v $(TT_TOP_RTL) && $(VVP) /tmp/tb_tt_ihp.vvp
+
+# Exercise the board capture command and UART Model Record response.
+basys3_discovery_test:
+	$(IVERILOG) -DSYNTHESIS -o /tmp/tb_basys3_discovery.vvp sim/tb_basys3_discovery.v fpga/basys3/i2s_capture.v fpga/basys3/basys3_protocol_emu.v rtl/emu_top.v rtl/cpu_core.v rtl/timer_coproc.v rtl/pin_matrix.v rtl/host_if.v rtl/prog_ram.v rtl/disc_top.v rtl/histogram.v rtl/peak_detect.v rtl/gen/edge_interval.v rtl/gen/log_bucket.v rtl/gen/async_framer.v rtl/gen/clock_infer.v rtl/gen/pin_role_infer.v
+	$(VVP) /tmp/tb_basys3_discovery.vvp +record=/tmp/basys3_discovered_words.txt
+	python3 scripts/model_to_config.py --words $$(cat /tmp/basys3_discovered_words.txt) --program-bin-out /tmp/basys3_discovered.bin > /tmp/basys3_discovered_config.json
+
+# Capture a real RTL-generated I2S stream, infer its framing, compile and replay.
+i2s_discovery_replay_test:
+	python3 -B scripts/test_i2s_discover_replay.py
+	python3 -B scripts/pcm5102_i2s.py --program-mem-out /tmp/pcm5102_i2s.mem > /dev/null
+	$(IVERILOG) -DSYNTHESIS -o /tmp/tb_i2s_capture.vvp sim/tb_i2s_capture.v fpga/basys3/i2s_capture.v $(filter-out rtl/tt_um_protocol_emu.v,$(TT_TOP_RTL))
+	$(VVP) /tmp/tb_i2s_capture.vvp +program=/tmp/pcm5102_i2s.mem +capture=/tmp/i2s_capture.json
+	python3 -B scripts/i2s_discover_replay.py --capture-file /tmp/i2s_capture.json --tone-hz 440 --program-mem-out /tmp/i2s_replay.mem --program-bin-out /tmp/i2s_replay.bin > /tmp/i2s_analysis.json
+	$(IVERILOG) -DSYNTHESIS -o /tmp/tb_i2s_replay.vvp sim/tb_i2s_replay.v $(filter-out rtl/tt_um_protocol_emu.v,$(TT_TOP_RTL))
+	$(VVP) /tmp/tb_i2s_replay.vvp +program=/tmp/i2s_replay.mem
+
+basys3_i2s_uart_test:
+	$(IVERILOG) -DSYNTHESIS -o /tmp/tb_basys3_i2s_uart.vvp sim/tb_basys3_i2s_uart.v fpga/basys3/i2s_capture.v fpga/basys3/basys3_protocol_emu.v $(filter-out rtl/tt_um_protocol_emu.v,$(TT_TOP_RTL))
+	$(VVP) /tmp/tb_basys3_i2s_uart.vvp

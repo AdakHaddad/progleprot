@@ -3,7 +3,7 @@ export type VisualKind = 'flow'|'timing'|'record'|'code'|'i2s'|'physical'|'scope
 export const assetBase = process.env.NODE_ENV === 'production' ? '/progleprot' : '';
 
 export function SlideVisual({kind}:{kind:VisualKind}) {
-  if(kind==='scope') return <figure className="slide-art slide-photo"><img src={assetBase+'/pcm5102a-scope.png'} alt="Oscilloscope display reading approximately 440 Hz"/><figcaption>Reported PCM5102A LROUT measurement</figcaption></figure>;
+  if(kind==='scope') return <figure className="slide-art slide-photo"><img src={assetBase+'/i2s-replay-scope.jpeg'} alt="Oscilloscope display reading approximately 440 Hz"/><figcaption>Generated replay · reported PCM5102A LROUT measurement</figcaption></figure>;
   if(kind==='physical') return <figure className="slide-art slide-photo"><img src={assetBase+'/gds_render.png'} alt="Earlier routed IHP GDS render"/><figcaption>Earlier routed GDS snapshot</figcaption></figure>;
   if(kind==='code') return <div className="slide-art slide-code" aria-label="Example instructions loading a timer address">
     <div className="visual-caption">CPU / INSTRUCTION TRACE</div>

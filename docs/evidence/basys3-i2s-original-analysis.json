@@ -1,0 +1,70 @@
+{
+  "bck_hz": 1535959.5229490423,
+  "lrck_hz": 47998.73509215757,
+  "bits_per_slot": 16,
+  "complete_slots": 15,
+  "i2s_fixture_match": true,
+  "left_justified_fixture_match": false,
+  "decoded_slots": [
+    {
+      "ws": 1,
+      "word": 49152
+    },
+    {
+      "ws": 0,
+      "word": 49152
+    },
+    {
+      "ws": 1,
+      "word": 49152
+    },
+    {
+      "ws": 0,
+      "word": 49152
+    },
+    {
+      "ws": 1,
+      "word": 49152
+    },
+    {
+      "ws": 0,
+      "word": 49152
+    },
+    {
+      "ws": 1,
+      "word": 49152
+    },
+    {
+      "ws": 0,
+      "word": 49152
+    },
+    {
+      "ws": 1,
+      "word": 49152
+    },
+    {
+      "ws": 0,
+      "word": 49152
+    },
+    {
+      "ws": 1,
+      "word": 49152
+    },
+    {
+      "ws": 0,
+      "word": 49152
+    },
+    {
+      "ws": 1,
+      "word": 49152
+    },
+    {
+      "ws": 0,
+      "word": 49152
+    },
+    {
+      "ws": 1,
+      "word": 49152
+    }
+  ]
+}

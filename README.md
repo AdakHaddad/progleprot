@@ -63,3 +63,7 @@ Host-loaded program ──► emu_top (CPU + timers + pin matrix)
 Earlier routed IHP render
 
 ![Routed Tiny Tapeout IHP GDS Render](docs/gds_render.png)
+
+## Basys3 discovery experiment
+
+The [discovery capture guide](docs/basys3-discovery.md) covers the separate JB observation inputs, UART readout, firmware export, and remaining physical checks.

@@ -1,0 +1,159 @@
+{
+  "test": "Basys3 physical I2S capture and generated replay",
+  "bitstream_sha256": "50f7f12cf169d8c20e8d9c81b898cec74bb35ba3a9e65ccc3cf569ff69086293",
+  "program_sha256": "cd4906f5c32ebb332b73e97f4974f87e623d22e6fe1f7101354a99cf2c8157f7",
+  "stimulus": "PCM5102A test firmware, 440 Hz tone supplied as fixture parameter",
+  "capture_clock_hz": 50000000,
+  "roles": {
+    "bck": "JA1 to JB1",
+    "lrck": "JA2 to JB2",
+    "din": "JA3 to JB3"
+  },
+  "original": {
+    "bck_hz": 1535959.5229490423,
+    "lrck_hz": 47998.73509215757,
+    "bits_per_slot": 16,
+    "complete_slots": 15,
+    "i2s_fixture_match": true,
+    "left_justified_fixture_match": false,
+    "decoded_slots": [
+      {
+        "ws": 1,
+        "word": 49152
+      },
+      {
+        "ws": 0,
+        "word": 49152
+      },
+      {
+        "ws": 1,
+        "word": 49152
+      },
+      {
+        "ws": 0,
+        "word": 49152
+      },
+      {
+        "ws": 1,
+        "word": 49152
+      },
+      {
+        "ws": 0,
+        "word": 49152
+      },
+      {
+        "ws": 1,
+        "word": 49152
+      },
+      {
+        "ws": 0,
+        "word": 49152
+      },
+      {
+        "ws": 1,
+        "word": 49152
+      },
+      {
+        "ws": 0,
+        "word": 49152
+      },
+      {
+        "ws": 1,
+        "word": 49152
+      },
+      {
+        "ws": 0,
+        "word": 49152
+      },
+      {
+        "ws": 1,
+        "word": 49152
+      },
+      {
+        "ws": 0,
+        "word": 49152
+      },
+      {
+        "ws": 1,
+        "word": 49152
+      }
+    ]
+  },
+  "replay": {
+    "bck_hz": 1536144.5783132531,
+    "lrck_hz": 48004.51807228916,
+    "bits_per_slot": 16,
+    "complete_slots": 15,
+    "i2s_fixture_match": true,
+    "left_justified_fixture_match": false,
+    "decoded_slots": [
+      {
+        "ws": 0,
+        "word": 16384
+      },
+      {
+        "ws": 1,
+        "word": 16384
+      },
+      {
+        "ws": 0,
+        "word": 16384
+      },
+      {
+        "ws": 1,
+        "word": 16384
+      },
+      {
+        "ws": 0,
+        "word": 16384
+      },
+      {
+        "ws": 1,
+        "word": 16384
+      },
+      {
+        "ws": 0,
+        "word": 16384
+      },
+      {
+        "ws": 1,
+        "word": 16384
+      },
+      {
+        "ws": 0,
+        "word": 16384
+      },
+      {
+        "ws": 1,
+        "word": 16384
+      },
+      {
+        "ws": 0,
+        "word": 16384
+      },
+      {
+        "ws": 1,
+        "word": 16384
+      },
+      {
+        "ws": 0,
+        "word": 16384
+      },
+      {
+        "ws": 1,
+        "word": 16384
+      },
+      {
+        "ws": 0,
+        "word": 16384
+      }
+    ]
+  },
+  "limits": "The user confirmed LROUT relative to AGND. The photo displays 440.095 Hz and does not show the wiring. The 440 Hz tone parameter was supplied to the replay generator.",
+  "analog_scope": {
+    "display_frequency_hz": 440.095,
+    "photo": "docs/evidence/basys3-i2s-replay-scope.jpeg",
+    "source": "User-supplied oscilloscope photo during replay verification",
+    "probe_location": "User confirmed probe tip at PCM5102A LROUT and ground clip at AGND; wiring is outside the photo."
+  }
+}

@@ -104,7 +104,11 @@ function GuideContent({ slug, present }: {slug:string;present:()=>void}) {
           <a href="https://github.com/AdakHaddad/progleprot/actions/runs/51602599712" target="_blank" rel="noreferrer">Open passing run 54 <ArrowRight size={15}/></a>
           <a href="https://github.com/AdakHaddad/progleprot/commit/085832a0cb4828379939ea4d8f4ccfdc7263dc80" target="_blank" rel="noreferrer">View submitted revision <ArrowRight size={15}/></a>
         </div>}
-        {(slug==='pcm5102a' && step===3 || slug==='physical-design' && step===2) && <figure className="evidence"><img src={(process.env.NODE_ENV==='production'?'/progleprot':'')+'/pcm5102a-scope.png'} alt="Oscilloscope display showing approximately 440 Hz"/><figcaption>Reported PCM5102A LROUT measurement. The display reads 440.096 Hz; the wiring is outside the photo.</figcaption></figure>}
+        {(slug==='pcm5102a' && step===3) && <figure className="evidence"><img src={(process.env.NODE_ENV==='production'?'/progleprot':'')+'/pcm5102a-scope.png'} alt="Oscilloscope display showing approximately 440 Hz"/><figcaption>Reported PCM5102A LROUT measurement. The display reads 440.096 Hz; the wiring is outside the photo.</figcaption></figure>}
+        {(slug==='pcm5102a' && step===4 || slug==='physical-design' && step===2) && <>
+          <figure className="evidence"><img src={(process.env.NODE_ENV==='production'?'/progleprot':'')+'/i2s-replay-scope.jpeg'} alt="Oscilloscope showing the generated I2S replay at 440.095 Hz"/><figcaption>Generated replay at PCM5102A LROUT relative to AGND, as reported by the user. The photo shows the scope display.</figcaption></figure>
+          <div className="artifact-links"><a href="https://github.com/AdakHaddad/progleprot/blob/main/docs/basys3-discovery.md" target="_blank" rel="noreferrer">Replay guide <ArrowRight size={15}/></a><a href="https://github.com/AdakHaddad/progleprot/blob/main/docs/evidence/basys3-i2s-replay-proof.json" target="_blank" rel="noreferrer">Replay evidence <ArrowRight size={15}/></a></div>
+        </>}
         <div className="step-actions"><button className="button subtle" disabled={step===0} onClick={()=>setStep(s=>s-1)}><ArrowLeft size={16}/> Previous</button>
           {step<guide.steps.length-1 ? <button className="button primary" onClick={()=>setStep(s=>s+1)}>Next step <ArrowRight size={16}/></button> :
           <Link className="button primary" href={href(guides[(idx+1)%guides.length].slug)}>Next guide <ArrowRight size={16}/></Link>}</div>

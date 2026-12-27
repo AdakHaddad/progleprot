@@ -23,6 +23,7 @@ add_files -norecurse \
     ../../rtl/gen/async_framer.v \
     ../../rtl/gen/clock_infer.v \
     ../../rtl/gen/pin_role_infer.v \
+    ./i2s_capture.v \
     ./basys3_protocol_emu.v \
     ./axi_lite_wrapper.v
 
@@ -36,7 +37,10 @@ set_property top basys3_protocol_emu [current_fileset]
 set_property strategy Flow_AreaOptimized_medium [get_runs synth_1]
 
 # Implementation settings  
-set_property strategy Performance_Explore [get_runs impl_1]
+# Use the default implementation strategy unless explicitly overridden.
+if {[info exists ::env(BASYS3_IMPL_STRATEGY)]} {
+    set_property strategy $::env(BASYS3_IMPL_STRATEGY) [get_runs impl_1]
+}
 
 # Generate bitstream
 launch_runs synth_1 -jobs 4
@@ -48,6 +52,13 @@ wait_on_run impl_1
 # wait_on_run closes the run's design context in batch mode. Reopen the routed
 # implementation checkpoint before writing the bitstream and reports.
 open_run impl_1
+
+# A generated bitstream is not evidence of timing closure.
+set setup_paths [get_timing_paths -quiet -setup -max_paths 1]
+if {[llength $setup_paths] && [get_property SLACK $setup_paths] < 0} {
+    report_timing_summary -file [file join $project_dir timing_failed.txt]
+    error "Setup timing failed. Inspect timing_failed.txt before programming."
+}
 
 write_bitstream -force [file join $project_dir basys3_proto_emu.runs impl_1 basys3_protocol_emu.bit]
 

@@ -15,7 +15,8 @@ module basys3_protocol_emu #(
     parameter PROG_W = 16,
     parameter ADDR_W = 16,
     parameter CLK_FREQ_HZ = 100_000_000,
-    parameter TARGET_FREQ_HZ = 50_000_000
+    parameter TARGET_FREQ_HZ = 50_000_000,
+    parameter DISC_CAPTURE_CYCLES = 524288
 ) (
     input  wire                    clk_100mhz,    // Basys3 100MHz clock
     input  wire                    btn0,          // Reset (active high)
@@ -42,6 +43,9 @@ module basys3_protocol_emu #(
     end
     
     wire clk = clk_50mhz;
+    // Discovery uses a separate 25 MHz clock to meet the inference path timing.
+    reg clk_25mhz = 1'b0;
+    always @(posedge clk_50mhz) clk_25mhz <= ~clk_25mhz;
     wire rst_n = ~btn0;
 
     // ------------------------------------------------------------------------
@@ -113,12 +117,74 @@ module basys3_protocol_emu #(
     
     // UART command parser
     reg [2:0] uart_state;
+    reg disc_capture_start;
+    reg i2s_arm, i2s_read_sel;
+    reg [8:0] i2s_roles;
+    reg [5:0] i2s_rd_idx;
+    wire [15:0] i2s_rd_data;
+    i2s_capture u_i2s_capture (
+        .clk(clk), .rst_n(rst_n), .pins(jb), .arm(i2s_arm),
+        .roles(i2s_roles), .rd_idx(i2s_rd_idx), .rd_data(i2s_rd_data)
+    );
+    reg disc_clear, disc_eval;
+    reg [31:0] disc_capture_count;
+    reg disc_arm_sync1, disc_arm_sync2, disc_arm_seen;
+    reg [7:0] jb_sync1, jb_sync2;
+    wire [3:0] dbg_reg_idx;
+    wire [15:0] dbg_reg_data;
+    wire [15:0] board_disc_data;
+    wire board_disc_valid, board_disc_unknown, board_disc_done;
+
+    // JB is input-only. The detector observes physical signals independently
+    // of the JA emulator outputs. Capture is armed by UART command 0x04.
+    disc_top u_board_discovery (
+        .clk(clk_25mhz), .rst_n(rst_n), .pin_in(jb_sync2),
+        .clear(disc_clear), .eval_start(disc_eval),
+        .mr_rd_idx(dbg_reg_idx[2:0]), .mr_rd_data(board_disc_data),
+        .disc_valid(board_disc_valid), .disc_unknown(board_disc_unknown),
+        .disc_done(board_disc_done)
+    );
+
+    // Transfer the arm event as a toggle. Synchronize the asynchronous Pmod
+    // inputs before sampling. Model words are read only after capture settles.
+    always @(posedge clk_25mhz or negedge rst_n) begin
+        if (!rst_n) begin
+            disc_arm_sync1 <= 0;
+            disc_arm_sync2 <= 0;
+            disc_arm_seen <= 0;
+            jb_sync1 <= 0;
+            jb_sync2 <= 0;
+            disc_clear <= 1'b0;
+            disc_eval <= 1'b0;
+            disc_capture_count <= 0;
+        end else begin
+            disc_arm_sync1 <= disc_capture_start;
+            disc_arm_sync2 <= disc_arm_sync1;
+            jb_sync1 <= jb;
+            jb_sync2 <= jb_sync1;
+            disc_clear <= (disc_arm_sync2 != disc_arm_seen);
+            disc_eval <= 1'b0;
+            if (disc_arm_sync2 != disc_arm_seen) begin
+                disc_arm_seen <= disc_arm_sync2;
+                disc_capture_count <= DISC_CAPTURE_CYCLES;
+            end else if (disc_capture_count != 0) begin
+                disc_capture_count <= disc_capture_count - 1'b1;
+                if (disc_capture_count == 1)
+                    disc_eval <= 1'b1;
+            end
+        end
+    end
     reg [7:0] uart_cmd;
     reg [15:0] uart_addr;
     reg [15:0] uart_data;
     
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
+            disc_capture_start <= 1'b0;
+            i2s_arm <= 1'b0;
+            i2s_read_sel <= 1'b0;
+            i2s_roles <= 0;
+            i2s_rd_idx <= 0;
             uart_state <= 0;
             host_wr_en <= 0;
             host_wr_addr <= 0;
@@ -135,11 +201,12 @@ module basys3_protocol_emu #(
             host_wr_en <= 0;
             host_seq_start <= 0;
             uart_tx_valid <= 1'b0;
+            i2s_arm <= 1'b0;
 
             // UART TX response state machine for CMD 0x03 (Read Debug / Model Record)
             case (tx_resp_state)
                 3'd1: begin // 1 cycle after uart_dbg_idx set: latch dbg_reg_data
-                    tx_word_buf <= dbg_reg_data;
+                    tx_word_buf <= i2s_read_sel ? i2s_rd_data : dbg_reg_data;
                     uart_dbg_sel <= 1'b0;
                     tx_resp_state <= 3'd2;
                 end
@@ -180,7 +247,20 @@ module basys3_protocol_emu #(
                             host_seq_prog_len <= {uart_addr[15:8], uart_rx_data};
                             host_seq_start <= 1'b1;
                             uart_state <= 0;
+                        end else if (uart_cmd == 8'h05) begin
+                            i2s_roles <= {uart_addr[8], uart_rx_data};
+                            i2s_arm <= 1'b1;
+                            uart_state <= 0;
+                        end else if (uart_cmd == 8'h06) begin
+                            i2s_read_sel <= 1'b1;
+                            i2s_rd_idx <= uart_rx_data[5:0];
+                            tx_resp_state <= 3'd1;
+                            uart_state <= 0;
+                        end else if (uart_cmd == 8'h04) begin
+                            disc_capture_start <= ~disc_capture_start;
+                            uart_state <= 0;
                         end else if (uart_cmd == 8'h03) begin
+                            i2s_read_sel <= 1'b0;
                             uart_dbg_sel <= 1'b1;
                             uart_dbg_idx <= uart_rx_data[3:0];
                             tx_resp_state <= 3'd1;
@@ -217,8 +297,7 @@ module basys3_protocol_emu #(
     wire [NUM_PINS-1:0] pin_oe;
     wire                cpu_running;
     wire                cpu_error;
-    wire [15:0]         dbg_reg_data;
-    wire [3:0]          dbg_reg_idx;
+    wire [15:0]         cpu_debug_data;
     
     emu_top #(
         .USE_EXTERNAL_HOST(1),
@@ -245,7 +324,7 @@ module basys3_protocol_emu #(
         .cpu_running(cpu_running),
         .cpu_error(cpu_error),
         .dbg_reg_idx(dbg_reg_idx),
-        .dbg_reg_data(dbg_reg_data)
+        .dbg_reg_data(cpu_debug_data)
     );
     
     // UART commands now drive the emu_top program RAM and CPU start interface.
@@ -264,6 +343,7 @@ module basys3_protocol_emu #(
     
     // Debug register select via UART CMD 0x03 or switches
     assign dbg_reg_idx = uart_dbg_sel ? uart_dbg_idx : sw[3:0];
+    assign dbg_reg_data = dbg_reg_idx[3] ? board_disc_data : cpu_debug_data;
 
     // ------------------------------------------------------------------------
     // Optional: AXI-Lite Interface for Custom Modules (JX PMOD)

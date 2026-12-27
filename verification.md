@@ -240,3 +240,19 @@ After the framed bitstream and 50-word firmware were loaded onto the Basys3, the
 
 The framed Basys3 image built with Vivado 2024.2 used 1,943 LUTs, 1,862 registers and one BRAM tile. Routed timing met the constraints with +8.282 ns setup slack and +0.038 ns hold slack. These are FPGA results.
 
+
+## Basys3 capture and generated replay (2026-12-27)
+
+`make basys3_loader_test basys3_discovery_test basys3_i2s_uart_test i2s_discovery_replay_test`
+passed. On the physical board, a host-assisted capture identified the fixture
+roles and checked I2S slot alignment. The generated 50-word replay was loaded
+and captured again. BCK measured approximately 1,535,960 Hz before replay and
+1,536,145 Hz afterward. The user confirmed LROUT relative to AGND and the
+[scope photo](docs/evidence/basys3-i2s-replay-scope.jpeg) displays 440.095 Hz.
+The tone frequency was supplied to the generator. See the
+[proof record](docs/evidence/basys3-i2s-replay-proof.json) and
+[reproduction guide](docs/basys3-discovery.md).
+
+This FPGA experiment does not change the ASIC GDS from
+[run 54](https://github.com/AdakHaddad/progleprot/actions/runs/51602599712)
+at `085832a0cb4828379939ea4d8f4ccfdc7263dc80`.

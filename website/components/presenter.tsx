@@ -12,13 +12,14 @@ const slides = [
   { title:'Program the engine', text:'Compile a Model Record on the host or write a program for the 16-bit CPU. Load it into program RAM and start execution.', slug:'firmware' },
   { title:'Instruction set', text:'LUI and ORI form 16-bit constants. STORE writes a register to a peripheral address plus a signed four-bit offset. Timer 0 begins at 0xF000.', slug:'firmware' },
   { title:'From pins to a DAC', text:'The Basys3 demonstration configures a dedicated I2S transmitter. A PCM5102A produced an approximately 440 Hz analog test tone.', slug:'pcm5102a' },
+  { title:'Capture and replay I2S', text:'The Basys3 captured a known I2S fixture. Host software generated replay firmware, and the PCM5102A output measured 440.095 Hz. The tone parameter was supplied to the generator.', slug:'pcm5102a' },
   { title:'Verify the boundaries', text:'Directed tests, stress cases, mutation testing and bounded formal checks complement the hardware demonstration.', slug:'verification' },
   { title:'Tiny Tapeout', text:'Run 54 passed GDS, precheck, gate-level simulation and viewer for the framed I2S RTL. IHP mapped synthesis area was 397,553.45 µm².', slug:'verification' },
-  { title:'Limits and roadmap', text:'Physical UART, SPI and I2C peripheral transactions and automatic discovery-to-firmware compilation remain unverified. Integration is open.', slug:'overview' },
+  { title:'Limits and roadmap', text:'Physical UART, SPI and I2C peripheral transactions and general automatic discovery-to-firmware compilation remain unverified.', slug:'overview' },
 ];
 function visualFor(slug:string, title:string, index:number):VisualKind {
   const t=title.toLowerCase();
-  if(t.includes('hardware evidence')) return 'scope';
+  if(t.includes('hardware evidence') || t.includes('generated replay') || t.includes('capture and replay i2s')) return 'scope';
   if(t.includes('routed') || t.includes('tapeout') || t.includes('physical') || slug==='physical-design') return 'physical';
   if(t.includes('record') || t.includes('fields')) return 'record';
   if(t.includes('timing') || t.includes('signal') || t.includes('discover')) return 'timing';
