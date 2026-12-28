@@ -1,0 +1,162 @@
+[
+  {
+    "title": "Tiny Tapeout wrapper",
+    "path": "rtl/tt_um_protocol_emu.v",
+    "start": 38,
+    "end": 52,
+    "code": "    emu_top #(\n        .NUM_PINS(NUM_PINS),\n        .PROG_DEPTH(128),\n        .PROG_W(16),\n        .ADDR_W(16)\n    ) u_emu_ihp (\n        .clk(clk),\n        .rst_n(rst_n),\n        .pin_in(ui_in),\n        .pin_out(pin_out),\n        .pin_oe(pin_oe),\n        .spi_sck(uio_in[0]),\n        .spi_mosi(uio_in[1]),\n        .spi_miso(spi_miso),\n        .spi_cs_n(uio_in[2]),",
+    "text": "The package wrapper connects the external pins to the emulator.",
+    "notes": "This instance connects ui_in to the protocol inputs and uio_in[0:2] to the SPI host. The wrapper exposes status and masks protocol outputs with the direction bits.",
+    "question": "Why separate the package wrapper from the core?"
+  },
+  {
+    "title": "Core integration",
+    "path": "rtl/emu_top.v",
+    "start": 138,
+    "end": 153,
+    "code": "    // Basys3 compiles Model Records on the host and can omit this unused block.\n    generate\n        if (ENABLE_DISCOVERY) begin : g_discovery\n            disc_top u_disc (\n                .clk(clk),\n                .rst_n(rst_n),\n                .pin_in(pin_in),\n                .clear(1'b0),\n                .eval_start(1'b0),\n                .mr_rd_idx(dbg_reg_idx[2:0]),\n                .mr_rd_data(disc_mr_data),\n                .disc_valid(disc_valid),\n                .disc_unknown(disc_unknown),\n                .disc_done(disc_done)\n            );\n        end else begin : g_no_discovery",
+    "text": "The discovery block is instantiated inside the integrated core.",
+    "notes": "The generate condition controls whether discovery is included. Follow pin_in into disc_top and the debug index/data back out. The Tiny Tapeout instance uses the default enabled setting.",
+    "question": "What changes if discovery is disabled at elaboration?"
+  },
+  {
+    "title": "Measure transitions",
+    "path": "rtl/disc_top.v",
+    "start": 24,
+    "end": 37,
+    "code": "    edge_interval #(.CNT_W(16)) u_ei (\n        .clk(clk), .rst_n(rst_n), .signal_in(pin_in[0]),\n        .event_valid(ei_ev), .interval_cycles(ei_interval),\n        .idle(ei_idle), .level(ei_level)\n    );\n\n    log_bucket #(.W(16), .FRAC(1)) u_lb (\n        .x(ei_interval), .idx(lb_idx)\n    );\n\n    histogram #(.IDX_W(5), .CNT_W(8)) u_hist (\n        .clk(clk), .rst_n(rst_n), .clear(clear),\n        .inc_valid(ei_ev), .inc_idx(lb_idx),\n        .rd_idx(pk_rd_idx), .rd_data(hist_rd_data)",
+    "text": "Edge intervals feed the timing histogram.",
+    "notes": "The interval unit observes pin zero here. The log bucket converts an interval to an index and the histogram counts observations. This timing path is not a general per-pin waveform recorder.",
+    "question": "Why use a histogram instead of one interval?"
+  },
+  {
+    "title": "Infer clock candidates",
+    "path": "hc/clock_infer.ml",
+    "start": 50,
+    "end": 62,
+    "code": "  let pin_rise = sync_qq.value &: ~: (prev.value) in\n  let pin_fall = ~: (sync_qq.value) &: prev.value in\n  let pin_edge = pin_rise |: pin_fall in\n\n  let sat_inc (v : Variable.t) =\n    when_ (v.value <>: ones 12) [ v <-- v.value +:. 1 ]\n  in\n\n  (* Combinational argmax over edge_cnt[0..7] *)\n  let max_idx, max_cnt, second_cnt =\n    let best_i = ref (zero 3) in\n    let best_c = ref (zero 12) in\n    let sec_c = ref (zero 12) in",
+    "text": "Hardcaml expresses edge detection and saturating counters.",
+    "notes": "The synchronized current and previous samples produce rising and falling masks. The saturating increment prevents counter wraparound. This Hardcaml source generates the Verilog used by the design.",
+    "question": "What happens when two pins have similar edge counts?"
+  },
+  {
+    "title": "Frame asynchronous data",
+    "path": "hc/async_framer.ml",
+    "start": 59,
+    "end": 75,
+    "code": "  let half_period = srl i.bit_period 1 in\n  let bit_period_m1 = i.bit_period -:. 1 in\n  let half_period_m1 = half_period -:. 1 in\n  let fall_edge = prev.value &: ~: (sync_qq.value) in\n  let parity_ok = (parity_acc.value ^: sync_qq.value) ==: i.parity_odd in\n\n  let record_err =\n    [ frame_err <-- vdd\n    ; when_ (frames_err.value <>: ones 8) [ frames_err <-- frames_err.value +:. 1 ]\n    ]\n  in\n  let record_ok =\n    [ word_valid <-- vdd\n    ; word_data <-- shift.value\n    ; when_ (frames_ok.value <>: ones 8) [ frames_ok <-- frames_ok.value +:. 1 ]\n    ]\n  in",
+    "text": "The framer derives sampling intervals from the bit period.",
+    "notes": "The half-period value supports start-bit alignment. The framer checks parity when enabled and records completed words or errors. In disc_top the instantiated default is 8N1 on pin zero.",
+    "question": "Why sample near the middle of a bit?"
+  },
+  {
+    "title": "Build the model",
+    "path": "hc/pin_role_infer.ml",
+    "start": 63,
+    "end": 79,
+    "code": "  let done_ = Variable.reg spec ~width:1 in\n  let valid = Variable.reg spec ~width:1 in\n  let unknown = Variable.reg spec ~width:1 in\n  let link_class = Variable.reg spec ~width:2 in\n  let confidence = Variable.reg spec ~width:4 in\n  let ambig_flags = Variable.reg spec ~width:8 in\n  let pin_clk = Variable.reg spec ~width:4 in\n  let pin_tx_mosi = Variable.reg spec ~width:4 in\n  let pin_rx_miso = Variable.reg spec ~width:4 in\n  let pin_sel = Variable.reg spec ~width:4 in\n  let sel_active_high = Variable.reg spec ~width:1 in\n  let n_data_pins = Variable.reg spec ~width:3 in\n  let mr_words = Array.init 8 ~f:(fun _ -> Variable.reg spec ~width:16) in\n\n  let pin_edge = sync_qq.value ^: prev.value in\n  let any_edge = pin_edge <>:. 0 in\n  let sat_inc (v : Variable.t) =",
+    "text": "Role estimates and status are stored alongside the record words.",
+    "notes": "These registers hold validity, confidence, ambiguity and role fields. Eight 16-bit words form the Model Record. The inference is heuristic and may report ambiguity.",
+    "question": "Which fields should the host check before compiling?"
+  },
+  {
+    "title": "Pack the Model Record",
+    "path": "hc/pin_role_infer.ml",
+    "start": 169,
+    "end": 185,
+    "code": "  let w0 = vdd @: next_unknown @: next_link_class @: next_conf @: next_ambig in\n  let w1 = i.bit_period_cycles in\n  let w2 = zero 16 in\n  let w3 =\n    zero 2\n    @: zero 4\n    @: gnd\n    @: mux2 is_clocked i.ci_sample_edge gnd\n    @: of_int ~width:4 7\n    @: zero 2\n    @: gnd\n    @: is_clocked\n  in\n  let w4 = next_pin_clk @: first_data @: second_data @: next_pin_sel in\n  let w5 = i.ci_active_pins @: next_sel_hi @: data_cnt @: zero 4 in\n  let w6 = zero 16 in\n  let w7 = i.af_frames_ok @: zero 8 in",
+    "text": "The record packs status, timing and role fields into 16-bit words.",
+    "notes": "Word zero concatenates validity, unknown, class, confidence and ambiguity. Word one contains the period and word four packs role fields. Some fields are zero in this implementation, so inspect the source and specification together.",
+    "question": "How would you extend the record without breaking the host?"
+  },
+  {
+    "title": "Decode CPU instructions",
+    "path": "rtl/cpu_core.v",
+    "start": 338,
+    "end": 356,
+    "code": "                OP_LOAD: begin\n                    dec_rd   = if_instr[11:8];\n                    dec_rs1  = if_instr[7:4];\n                    dec_rs2  = 4'd0;\n                    id_mem_read <= 1'b1;\n                    id_reg_write <= 1'b1;\n                end\n                OP_STORE: begin\n                    dec_rd   = 4'd0;\n                    dec_rs1  = if_instr[11:8];\n                    dec_rs2  = if_instr[7:4];\n                    id_mem_write <= 1'b1;\n                end\n                OP_IMM: begin\n                    dec_rd   = if_instr[11:8];\n                    dec_rs1  = 4'd0;\n                    dec_rs2  = 4'd0;\n                    id_imm8  <= if_instr[7:0];\n                    id_funct <= 4'h0; // ADDI",
+    "text": "The decoder selects register operands and memory operations.",
+    "notes": "LOAD selects the destination and base register. STORE selects a base and source and asserts the write control. The pipeline later executes the operation against the memory-mapped peripherals.",
+    "question": "Why does a load need pipeline timing consideration?"
+  },
+  {
+    "title": "Execute the pipeline",
+    "path": "rtl/cpu_core.v",
+    "start": 228,
+    "end": 249,
+    "code": "    // Pipeline control\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            pipe_st <= S_IF;\n        end else if (cpu_running) begin\n            case (pipe_st)\n                S_IF: begin\n                    pipe_st <= S_ID;\n                end\n                S_ID: begin\n                    if (is_branch_instr && branch_cond) begin\n                        pipe_st <= S_IF;  // Branch taken - redirect IF\n                    end else if (id_stall || wait_stall) begin\n                        pipe_st <= S_STALL;\n                    end else begin\n                        pipe_st <= S_EX;\n                    end\n                end\n                S_STALL: begin\n                    if (ex_is_wait && ex_wait_cnt > 0) pipe_st <= S_STALL;\n                    else pipe_st <= S_EX;\n                end",
+    "text": "A state machine advances fetch, decode, execute and writeback.",
+    "notes": "The pipeline can stall for dependencies or a WAIT operation. A taken branch redirects the fetch path. The state machine makes these sequencing decisions explicit.",
+    "question": "What must happen when WAIT stalls execution?"
+  },
+  {
+    "title": "Generate timing",
+    "path": "rtl/timer_coproc.v",
+    "start": 134,
+    "end": 147,
+    "code": "                // NCO phase accumulator\n                phase_acc[i] <= phase_acc[i] + tuning_word[i];\n\n                // NCO output is the default. The two I2S modes below replace\n                // this output with a BCK-derived LRCK or framed serial data.\n                if (mode[i][3:0] != MODE_I2S_TX && mode[i][3:0] != MODE_I2S_LRCK)\n                    nco_clk_out[i] <= phase_acc[i][23];\n\n                if (i == 1 && mode[i][3:0] == MODE_I2S_LRCK) begin\n                    if (!i2s_bck_prev && nco_clk_out[0]) begin\n                        if (i2s_lrck_div_count == 4'd15) begin\n                            i2s_lrck_div_count <= 4'd0;\n                            nco_clk_out[i] <= ~nco_clk_out[i];\n                        end else begin",
+    "text": "A 24-bit phase accumulator creates programmable timing.",
+    "notes": "Each channel adds its tuning word every clock. The most significant phase bit supplies the normal NCO output. I2S modes use additional framing logic, so the simple frequency formula does not describe every mode.",
+    "question": "How does the tuning word determine output frequency?"
+  },
+  {
+    "title": "Route the pins",
+    "path": "rtl/pin_matrix.v",
+    "start": 138,
+    "end": 157,
+    "code": "    // Combinational output mux\n    integer i_comb;\n    always @(*) begin\n        pin_out = {NUM_PINS{1'b0}};\n        pin_oe  = {NUM_PINS{1'b0}};\n\n        for (i_comb = 0; i_comb < NUM_PINS; i_comb = i_comb + 1) begin\n            if (pin_dir[i_comb]) begin // Output mode\n                pin_oe[i_comb] = 1'b1;\n                case (pin_sel[i_comb])\n                    4'h0: pin_out[i_comb] = cpu_pin_out[i_comb];       // CPU\n                    4'h1: pin_out[i_comb] = timer_nco_clk[0];     // Timer0 NCO\n                    4'h2: pin_out[i_comb] = timer_nco_clk[1];     // Timer1 NCO\n                    4'h3: pin_out[i_comb] = timer_nco_clk[2];     // Timer2 NCO\n                    4'h4: pin_out[i_comb] = timer_nco_clk[3];     // Timer3 NCO\n                    4'h5: pin_out[i_comb] = timer_nco_clk[4];     // Timer4 NCO\n                    4'h6: pin_out[i_comb] = timer_nco_clk[5];     // Timer5 NCO\n                    4'h7: pin_out[i_comb] = timer_nco_clk[6];     // Timer6 NCO\n                    4'h8: pin_out[i_comb] = timer_nco_clk[7];     // Timer7 NCO\n                    4'h9: pin_out[i_comb] = timer_pwm_out[0];     // Timer0 PWM",
+    "text": "Direction and source selection determine each output.",
+    "notes": "For output-enabled pins, the mux selects CPU data or a timer source. Input-mode pins have their output enable cleared internally. The package wrapper exposes masked dedicated outputs.",
+    "question": "How would you route a timer to a different pin?"
+  },
+  {
+    "title": "Receive host commands",
+    "path": "rtl/host_if.v",
+    "start": 109,
+    "end": 120,
+    "code": "                            cmd   = shift_reg[15:8];\n                            addr  = shift_reg[31:16];\n                            data  = shift_reg[63:32];\n`ifndef SYNTHESIS\n                            $display(\"t=%0t [HOST_IF] CMD complete: shift_reg=%h cmd=%h addr=%h data=%h\", $time, shift_reg, shift_reg[15:8], shift_reg[31:16], shift_reg[63:32]);\n`endif\n                            write_phase <= 2'd0;\n                            st <= S_EXECUTE;\n                        end\n                    end\n                    if (cs_rise) begin\n                        st <= S_IDLE;",
+    "text": "The SPI host extracts command, address and data from a 64-bit frame.",
+    "notes": "The host interface shifts in a frame and decodes these fields. WRITE sends two 16-bit words to program memory in 16-bit mode. RUN starts execution. This SPI host link is separate from observed protocol signals.",
+    "question": "Which bits belong to the host command?"
+  },
+  {
+    "title": "Read program memory",
+    "path": "rtl/prog_ram.v",
+    "start": 27,
+    "end": 39,
+    "code": "    // Host write (synchronous)\n    always @(posedge clk) begin\n        if (host_wr_en) begin\n            mem[host_wr_addr] <= host_wr_data;\n        end\n    end\n\n    // Sequencer read (registered - 1 cycle latency for block RAM)\n    always @(posedge clk) begin\n        seq_rd_data <= mem[seq_rd_addr];\n    end\n\n    // Initialize to NOP (0x0000 for 16-bit, or OP_NOP for 32-bit)",
+    "text": "Program memory has a synchronous write and registered read.",
+    "notes": "The host writes instructions through one port while the CPU reads through the other. The read has a cycle of latency. On real hardware, explicitly load the program before starting the CPU.",
+    "question": "Why must the CPU account for the registered read?"
+  },
+  {
+    "title": "Compile a configuration",
+    "path": "scripts/model_to_config.py",
+    "start": 42,
+    "end": 58,
+    "code": "def compile_emu_program(config: Dict, transaction: Dict | None = None) -> List[int]:\n    \"\"\"Emit executable 16-bit words that configure emu_top timer/pin registers.\"\"\"\n    words: List[int] = [_lui(1, 0xF000), _ori(1, 0xF000)]\n    for timer_idx, timer in sorted(config[\"timers\"].items()):\n        base = 0xF000 + timer_idx * 16\n        words += _load_const(1, base)\n        tuning = timer[\"tuning_word\"] & 0xFFFFFF\n        words += _load_const(2, tuning & 0xFF)\n        words.append(_store(1, 2, 0))\n        words += _load_const(2, tuning >> 8)\n        words.append(_store(1, 2, 1))\n        words += _load_const(2, timer[\"mode\"])\n        words.append(_store(1, 2, 5))\n\n    words += _load_const(1, 0xF100)\n    dir_mask = sum((int(cfg[\"dir\"]) & 1) << pin for pin, cfg in config[\"pin_matrix\"].items())\n    words += _load_const(2, dir_mask)",
+    "text": "The host compiler emits CPU instructions for timer registers.",
+    "notes": "This Python function builds 16-bit instructions that write tuning and mode registers, then configures the pin matrix. Compilation runs on the host. It produces configuration firmware, and full device behavior can require additional code.",
+    "question": "Which work happens in Python and which happens on the chip?"
+  },
+  {
+    "title": "Check transaction results",
+    "path": "sim/tb_emu_generated_config.v",
+    "start": 62,
+    "end": 75,
+    "code": "        dbg_idx = 5;\n        #1;\n        if (dbg_data[1] !== 1'b0) begin\n            $display(\"FAIL low request sample should deassert ack: %h\", dbg_data); $fatal(1);\n        end\n        dbg_idx = 6;\n        #1;\n        if (pin_oe[0] !== 1'b1 || pin_out[0] !== 1'b1 || dbg_data[1] !== 1'b1) begin\n            $display(\"FAIL high request sample should assert ack: req=%b oe=%b sampled=%h\", pin_out[0], pin_oe[0], dbg_data); $fatal(1);\n        end\n        $display(\"PASS generated Model Record program configured emu_top and completed GPIO low/high request/ack\");\n        $finish;\n    end\nendmodule",
+    "text": "Assertions check the low and high acknowledgement samples.",
+    "notes": "The testbench checks the sampled low response, then verifies the request output and high response. A loopback supplies the response in simulation. This is one integrated transaction and does not prove arbitrary peripheral behavior.",
+    "question": "How would you test a missing or delayed acknowledgement?"
+  },
+  {
+    "title": "Verify an integrated transaction",
+    "path": "sim/tb_emu_generated_config.v",
+    "start": 20,
+    "end": 34,
+    "code": "    emu_top #(.USE_EXTERNAL_HOST(1), .PROG_DEPTH(128)) dut (\n        .clk(clk), .rst_n(rst_n), .pin_in(pin_in),\n        .pin_out(pin_out), .pin_oe(pin_oe),\n        .spi_sck(1'b0), .spi_mosi(1'b0), .spi_miso(miso), .spi_cs_n(1'b1),\n        .ext_host_wr_en(ext_wr), .ext_host_wr_addr(ext_addr), .ext_host_wr_data(ext_data),\n        .ext_host_start(ext_start), .ext_host_prog_len(16'd0),\n        .cpu_running(running), .cpu_error(error),\n        .dbg_reg_idx(dbg_idx), .dbg_reg_data(dbg_data)\n    );\n\n    initial begin\n        if (!$value$plusargs(\"program=%s\", memfile)) begin\n            $display(\"FAIL missing +program=<memfile>\"); $fatal(1);\n        end\n        $readmemh(memfile, image);",
+    "text": "The testbench connects a simulated response to the integrated core.",
+    "notes": "The testbench loads generated words through the external host path. Its pin loopback supplies an acknowledgement, allowing the test to check the low and high responses. The external host is a test interface; the package uses SPI.",
+    "question": "What does this test establish, and what remains untested?"
+  }
+]

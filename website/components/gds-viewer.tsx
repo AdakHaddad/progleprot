@@ -1,9 +1,10 @@
 'use client';
 import { useRef, useState } from 'react';
 import { Download, Maximize2, Minus, Plus } from 'lucide-react';
+import { LayoutExplorer } from './layout-explorer';
 
 const base = process.env.NODE_ENV === 'production' ? '/progleprot' : '';
-export function GdsViewer() {
+function RenderViewer() {
   const [zoom,setZoom] = useState(1);
   const [pan,setPan] = useState({x:0,y:0});
   const drag = useRef<{x:number;y:number;px:number;py:number}|null>(null);
@@ -40,4 +41,11 @@ export function GdsViewer() {
       <a href={base+'/gds_render.png'} download><Download size={14}/> Save PNG</a></figcaption>
     {zoom>1 && <p className="gds-hint">Drag the image or use the arrow keys to pan.</p>}
   </figure>;
+}
+
+export function GdsViewer() {
+  return <div className="physical-exploration">
+    <LayoutExplorer/>
+    <details className="render-reference"><summary>View earlier GDS render</summary><RenderViewer/></details>
+  </div>;
 }

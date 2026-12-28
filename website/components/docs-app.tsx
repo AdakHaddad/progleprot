@@ -23,7 +23,7 @@ const reading: Record<string, {label:string; path:string}[]> = {
   uart: [{label:'Trace generator',path:'ref/trace_gen.py'}, {label:'Configuration compiler',path:'scripts/model_to_config.py'}, {label:'Stress suite',path:'scripts/stress_test.py'}],
   spi: [{label:'Host interface RTL',path:'rtl/host_if.v'}, {label:'Host wrapper test',path:'sim/tb_tt_hostspi.v'}, {label:'Stress suite',path:'scripts/stress_test.py'}],
   i2c: [{label:'Trace compiler',path:'scripts/trace_to_program.py'}, {label:'Example trace',path:'sim/host_trace_fixture.csv'}, {label:'Verification log',path:'verification.md'}],
-  'physical-design': [{label:'Submission write-up',path:'docs/submission.md'}, {label:'Verification log',path:'verification.md'}],
+  'physical-design': [{label:'Layout explorer guide',path:'docs/layout-explorer.md'}, {label:'Submission write-up',path:'docs/submission.md'}, {label:'Verification log',path:'verification.md'}],
   'programming-reference': [{label:'ISA reference',path:'isa.md'}, {label:'Timer RTL',path:'rtl/timer_coproc.v'}, {label:'Pin matrix RTL',path:'rtl/pin_matrix.v'}, {label:'Host interface RTL',path:'rtl/host_if.v'}],
   architecture: [{label:'Architecture specification',path:'architecture.md'}, {label:'ISA reference',path:'isa.md'}, {label:'Model Record specification',path:'model-record.md'}],
   discovery: [{label:'Model Record specification',path:'model-record.md'}, {label:'Configuration compiler',path:'scripts/model_to_config.py'}],

@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
-    "start": "next start"
+    "start": "next start",
+    "prebuild": "python3 ../scripts/build_rtl_excerpts.py"
   },
   "keywords": [],
   "license": "Apache-2.0",

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, NotebookText, Pause, Play, Presentation, X } from 'lucide-react';
 import { guides } from '../lib/guides';
 import { projectDeck } from '../lib/project-deck';
+import excerpts from '../lib/rtl-excerpts.json';
 import { SlideVisual, type VisualKind } from './slide-visual';
 
 function visualFor(slug:string, title:string, index:number):VisualKind {
@@ -19,7 +20,11 @@ function visualFor(slug:string, title:string, index:number):VisualKind {
 }
 export function Presenter({slug, close}:{slug:string;close:()=>void}) {
   const guide=guides.find(g=>g.slug===slug);
-  const deck=guide ? guide.steps.map(s=>({title:s.title,text:s.body,slug})) : projectDeck.map(s=>({...s,slug:'overview'}));
+  const [mode,setMode]=useState<'project'|'code'>('project');
+  const codeMode=!guide && mode==='code';
+  const deck=guide ? guide.steps.map(s=>({title:s.title,text:s.body,slug}))
+    : codeMode ? excerpts.map(s=>({title:s.title,text:s.text,slug:'overview'}))
+    : projectDeck.map(s=>({...s,slug:'overview'}));
   const [index,setIndex]=useState(0);
   const [auto,setAuto]=useState(false);
   const [motion,setMotion]=useState(true);
@@ -48,14 +53,26 @@ export function Presenter({slug, close}:{slug:string;close:()=>void}) {
   function go(i:number) {setAuto(false);setIndex(Math.min(deck.length-1,Math.max(0,i)));}
   const slide=deck[index];
   return <div className="presenter" role="dialog" aria-modal="true" aria-label="Presentation mode" data-motion={motion?'on':'off'}>
-    <div className="present-top"><span><Presentation size={18}/> Presentation mode</span><span className="deck-hint">← → · Home · End · Esc</span><button className="button ghost" onClick={close}><X size={16}/> Exit</button></div>
+    <div className="present-top"><span><Presentation size={18}/> Presentation mode</span>
+      {!guide && <div className="deck-switch" aria-label="Presentation deck">
+        <button aria-pressed={!codeMode} onClick={()=>{setMode('project');setIndex(0);setAuto(false);}}>Project overview</button>
+        <button aria-pressed={codeMode} onClick={()=>{setMode('code');setIndex(0);setAuto(false);}}>Code walkthrough</button>
+      </div>}
+      <span className="deck-hint">← → · Home · End · Esc</span><button className="button ghost" onClick={close}><X size={16}/> Exit</button></div>
     <div className="presentation-stage" key={index}>
-      <div className="slide"><span className="hero-kicker">PROTOCOL EMULATOR / {String(index+1).padStart(2,'0')}</span><h1>{slide.title}</h1><p>{slide.text}</p></div>
-      <SlideVisual kind={!guide ? projectDeck[index].visual : visualFor(slide.slug,slide.title,index)}/>
+      <div className="slide"><span className="hero-kicker">PROTOCOL EMULATOR / {String(index+1).padStart(2,'0')}</span><h1>{slide.title}</h1><p>{slide.text}</p>
+        {!guide && !codeMode && projectDeck[index].visual==='physical' && <a className="button ghost" href={(process.env.NODE_ENV==='production'?'/progleprot':'')+'/guide/physical-design/'} target="_blank" rel="noreferrer">Explore metal &amp; via layers ↗</a>}
+      </div>
+      {codeMode ? <div className="source-excerpt">
+        <div className="source-excerpt-head"><span>{excerpts[index].path}:{excerpts[index].start}–{excerpts[index].end}</span>
+          <a href={'https://github.com/AdakHaddad/progleprot/blob/main/'+excerpts[index].path+'#L'+excerpts[index].start+'-L'+excerpts[index].end} target="_blank" rel="noreferrer">Open source ↗</a></div>
+        <pre><code>{excerpts[index].code.split('\n').map((line,i)=><span className="source-line" key={i}><span className="line-number" aria-hidden="true">{excerpts[index].start+i}</span>{line || ' '}</span>)}</code></pre>
+      </div> : <SlideVisual kind={!guide ? projectDeck[index].visual : visualFor(slide.slug,slide.title,index)}/>}
     </div>
     {!guide && notes && <aside className="speaker-notes" aria-label="Speaker notes">
       <span className="eyebrow"><NotebookText size={15}/> SPEAKER NOTES · visible on this screen</span>
-      <p>{projectDeck[index].notes}</p>
+      <p>{codeMode ? excerpts[index].notes : projectDeck[index].notes}</p>
+      {codeMode && <p className="discussion-question"><strong>Discussion question</strong> · {excerpts[index].question}</p>}
     </aside>}
     <div className="present-bottom"><button className="button ghost" disabled={index===0} onClick={()=>go(index-1)}><ArrowLeft size={16}/> Back</button>
       <div className="presentation-progress"><span>{index+1} / {deck.length}</span><div><i style={{transform:`scaleX(${(index+1)/deck.length})`}}/></div></div>
