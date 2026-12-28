@@ -2,20 +2,27 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Activity, ArrowDown, ArrowLeft, ArrowRight, AudioLines, BookOpen, Check, ChevronRight, CircuitBoard, Code2, Cpu, FileCheck2, GitBranch, Layers3, Menu, PanelTop, Play, Presentation, Search, X } from 'lucide-react';
-import { guides, repo } from '../lib/guides';
+import { guides, protocols, repo } from '../lib/guides';
+import { ProtocolDiagram } from './protocol-diagram';
+import { TraceLab } from './trace-lab';
 import { CodeBlock, DiscoveryLab, FirmwareLab } from './labs';
 import { ChipArt } from './chip-art';
 import { WiringChecklist } from './wiring';
 import { GdsViewer } from './gds-viewer';
 import { Presenter } from './presenter';
 
-const icons = { 'physical-design': CircuitBoard, 'programming-reference': Code2, architecture: Layers3, discovery: Activity, firmware: Code2, pcm5102a: AudioLines, verification: FileCheck2 };
+const icons = { protocols: Activity, 'custom-protocol': Activity, uart: Code2, spi: CircuitBoard, i2c: Activity, 'physical-design': CircuitBoard, 'programming-reference': Code2, architecture: Layers3, discovery: Activity, firmware: Code2, pcm5102a: AudioLines, verification: FileCheck2 };
 type GuideKey = keyof typeof icons;
 const getIcon = (slug: string) => icons[slug as GuideKey] || BookOpen;
 const href = (slug: string) => slug === 'overview' ? '/' : '/guide/' + slug + '/';
 const overview = { slug:'overview', title:'Overview', category:'Start here', description:'Introduction to ProgleProt.' };
 const items = [overview, ...guides];
 const reading: Record<string, {label:string; path:string}[]> = {
+  'custom-protocol': [{label:'Basys3 discovery guide',path:'docs/basys3-discovery.md'}, {label:'Trace compiler',path:'scripts/trace_to_program.py'}, {label:'Model Record specification',path:'model-record.md'}],
+  protocols: [{label:'Model Record specification',path:'model-record.md'}, {label:'Verification log',path:'verification.md'}],
+  uart: [{label:'Trace generator',path:'ref/trace_gen.py'}, {label:'Configuration compiler',path:'scripts/model_to_config.py'}, {label:'Stress suite',path:'scripts/stress_test.py'}],
+  spi: [{label:'Host interface RTL',path:'rtl/host_if.v'}, {label:'Host wrapper test',path:'sim/tb_tt_hostspi.v'}, {label:'Stress suite',path:'scripts/stress_test.py'}],
+  i2c: [{label:'Trace compiler',path:'scripts/trace_to_program.py'}, {label:'Example trace',path:'sim/host_trace_fixture.csv'}, {label:'Verification log',path:'verification.md'}],
   'physical-design': [{label:'Submission write-up',path:'docs/submission.md'}, {label:'Verification log',path:'verification.md'}],
   'programming-reference': [{label:'ISA reference',path:'isa.md'}, {label:'Timer RTL',path:'rtl/timer_coproc.v'}, {label:'Pin matrix RTL',path:'rtl/pin_matrix.v'}, {label:'Host interface RTL',path:'rtl/host_if.v'}],
   architecture: [{label:'Architecture specification',path:'architecture.md'}, {label:'ISA reference',path:'isa.md'}, {label:'Model Record specification',path:'model-record.md'}],
@@ -54,12 +61,13 @@ function Overview({ present }: {present:()=>void}) {
       <div className="hero-footer"><span><span className="tiny-square"/> 16-bit CPU</span><span><span className="tiny-square"/> 8 digital inputs</span><span><span className="tiny-square"/> 50 MHz target</span></div>
     </section>
     <section className="explore-section">
-      <div className="section-heading"><div><span className="eyebrow">LEARNING PATHS</span><h2>Start exploring</h2></div><span className="section-count">03 guides</span></div>
+      <div className="section-heading"><div><span className="eyebrow">LEARNING PATHS</span><h2>Start exploring</h2></div><span className="section-count">04 guides</span></div>
       <div className="card-grid">
         {[
           {slug:'discovery', title:'Discover a signal', desc:'Read a Model Record and explore timing, framing and confidence.', icon:Activity, color:'teal', label:'01 / DISCOVERY'},
           {slug:'firmware', title:'Write firmware', desc:'Edit instructions, inspect the binary and load a program onto the board.', icon:Code2, color:'violet', label:'02 / FIRMWARE'},
-          {slug:'pcm5102a', title:'Connect a real device', desc:'Follow the PCM5102A I2S walkthrough from wiring to scope evidence.', icon:AudioLines, color:'amber', label:'03 / HARDWARE'},
+          {slug:'protocols', title:'Protocol library', desc:'Explore UART, SPI, I²C and I²S walkthroughs.', icon:Activity, color:'teal', label:'03 / PROTOCOLS'},
+          {slug:'pcm5102a', title:'Connect a real device', desc:'Follow the PCM5102A I2S walkthrough from wiring to scope evidence.', icon:AudioLines, color:'amber', label:'04 / HARDWARE'},
         ].map(c=><Link className={'guide-card '+c.color} href={href(c.slug)} key={c.slug}>
           <div className="card-top"><span className="card-icon"><c.icon size={23} strokeWidth={1.8}/></span><ArrowRight size={18} className="card-arrow"/></div>
           <span className="card-label">{c.label}</span><h3>{c.title}</h3><p>{c.desc}</p>
@@ -97,6 +105,9 @@ function GuideContent({ slug, present }: {slug:string;present:()=>void}) {
           <tbody>{current.table.rows.map((row,i)=><tr key={i}>{row.map((cell,j)=>j===0?<th key={j} scope="row">{cell}</th>:<td key={j}>{cell}</td>)}</tr>)}</tbody></table></div>}
         {current.note && <div className="callout">{current.note}</div>}
         {slug==='physical-design' && step===0 && <GdsViewer/>}
+        {slug==='protocols' && step===0 && <div className="protocol-grid">{protocols.map(p=><Link className="guide-card" href={href(p.slug)} key={p.slug}><h3>{p.title} <ArrowRight size={15}/></h3><p>{p.description}</p></Link>)}</div>}
+        {['uart','spi','i2c'].includes(slug) && step===0 && <ProtocolDiagram protocol={slug}/>}
+        {slug==='custom-protocol' && step===3 && <TraceLab/>}
         {slug==='discovery' && step===1 && <DiscoveryLab/>}
         {slug==='firmware' && step===1 && <FirmwareLab/>}
         {slug==='pcm5102a' && step===1 && <WiringChecklist/>}
@@ -139,7 +150,7 @@ export function DocsApp({slug}:{slug:string}) {
       <Link className="brand" href="/" onClick={()=>setMenu(false)}><span className="brand-mark"><CircuitBoard size={25}/></span><span><strong>ProgleProt</strong><small>Documentation</small></span></Link>
       <div className="sidebar-divider"/>
       <nav aria-label="Documentation navigation">
-        {['Start here','Guides','Reference'].map(category=><div className="nav-group" key={category}>
+        {['Start here','Guides','Protocols','Reference'].map(category=><div className="nav-group" key={category}>
           <div className="nav-label">{category}</div>
           {items.filter(i=>i.category===category).map(i=>{const Icon=i.slug==='overview'?PanelTop:getIcon(i.slug);return <Link key={i.slug} href={href(i.slug)} onClick={()=>setMenu(false)} className={'nav-link '+(slug===i.slug?'active':'')} aria-current={slug===i.slug?'page':undefined}><Icon size={18} strokeWidth={1.8}/>{i.title}</Link>;})}
         </div>)}

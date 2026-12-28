@@ -1,5 +1,12 @@
 export type Step = { title: string; body: string; code?: string; note?: string; table?: { headers: string[]; rows: string[][] } };
 export type Guide = { slug: string; title: string; category: string; description: string; steps: Step[] };
+export const protocols = [
+  { slug: 'custom-protocol', title: 'Custom', description: 'Discover and replay an unfamiliar digital signal.' },
+  { slug: 'uart', title: 'UART', description: 'Asynchronous serial framing and baud timing.' },
+  { slug: 'spi', title: 'SPI', description: 'Clocked data, chip select and clock modes.' },
+  { slug: 'i2c', title: 'I²C', description: 'Shared clock and open-drain data signaling.' },
+  { slug: 'pcm5102a', title: 'I²S', description: 'Audio framing and the PCM5102A hardware walkthrough.' },
+];
 export const guides: Guide[] = [
   {
     slug: 'architecture', title: 'Architecture', category: 'Reference',
@@ -35,6 +42,57 @@ export const guides: Guide[] = [
       { title: 'Assemble and verify', body: 'Assemble the edited source into big-endian 16-bit words. The example regression checks the checked-in source against the generator and decodes the resulting I2S stream.', code: 'python3 scripts/asm.py /tmp/my_i2s.s -o /tmp/my_i2s.bin\nmake pcm5102_i2s_test', note: 'The regression tests the checked-in example. Recheck your modified binary and timing separately.' },
       { title: 'Load on Basys3', body: 'Program the Basys3 bitstream first, then use the USB-UART loader. Replace the serial port with the one on your machine. The loader writes words and sends START.', code: 'python3 scripts/uart_load_firmware.py --port /dev/ttyUSB1 \\\n  --firmware /tmp/my_i2s.bin' },
       { title: 'Check register writes', body: 'Timer 0 begins at 0xF000 and each subsequent timer begins 0x10 addresses later. The pin matrix begins at 0xF100. Write direction bits and source selectors deliberately before expecting a signal on an output.', table:{headers:['Address','Purpose'],rows:[['0xF000','Timer 0 tuning low byte'],['0xF001','Timer 0 tuning high 16 bits'],['0xF005','Timer 0 mode'],['0xF100','Set pin direction bits'],['0xF101–0xF102','Pin source selectors'],['0xF104','CPU output bits'],['0xF105','Read pin inputs'],['0xF106','Clear direction bits']]} },
+    ],
+  },
+  {
+    slug: 'protocols', title: 'Protocol library', category: 'Guides',
+    description: 'Choose a protocol to learn its signals, try a repository test and understand the chip’s limits.',
+    steps: [
+      { title: 'Choose a protocol', body: 'UART, SPI, I²C and I²S have different electrical and framing requirements. Open a walkthrough to see the signals and available evidence.' },
+      { title: 'Understand the workflow', body: 'Capture representative digital traffic, inspect the Model Record and its ambiguity flags, then review host-generated configuration before loading firmware. The record describes observed properties and does not encode a complete protocol implementation.' },
+      { title: 'Try the shared tests', body: 'The discovery and configuration tests exercise the emulator in simulation. The host trace test loads a timed vector fixture through simulated SPI.', code: 'make disc\nmake stress\nmake emu_config_test\nmake host_trace_test', note: 'The Basys3 physical demonstration covers I²S with a PCM5102A. Other physical peripheral transactions remain unverified.' },
+    ],
+  },
+  {
+    slug: 'custom-protocol', title: 'Arbitrary protocol guide', category: 'Protocols',
+    description: 'Work from an unfamiliar digital waveform to a reviewed model and a bounded trace replay.',
+    steps: [
+      { title: 'Observe safely', body: 'Start with the device documentation and check voltage levels, ground and signal direction. Use a high-impedance logic analyzer or compatible inputs to observe representative traffic. Keep the device in control of its bus during observation.', note: 'The chip samples digital inputs. Level shifting or external bus drivers may be needed.' },
+      { title: 'Capture representative traffic', body: 'Record several transactions, idle periods and different data values. Identify candidate clock, data and select lines from their timing. For the Basys3 discovery setup, use the board guide and record the pin mapping before reading the Model Record.', code: 'python3 scripts/basys3_read_model.py --port /dev/ttyUSB1 --capture', note: 'This command requires the programmed Basys3 discovery image and compatible wiring. Capture alone does not determine the protocol semantics.' },
+      { title: 'Review the Model Record', body: 'Check valid, unknown, confidence and ambiguity flags. Compare the inferred period and pin roles against your capture. For clocked links, measure the full clock period independently. Do not force a configuration when roles or timing are ambiguous.' },
+      { title: 'Describe a timed trace', body: 'For a known transaction, represent output changes as cycle, pins and oe. Each pins byte gives the eight output values, and each oe byte selects driven bits. Start at cycle zero and end after the last state. The browser lab previews the same bounded record format used by the trace compiler.', code: 'cycle,pins,oe\n0,0xA5,0xFF\n100,0x3C,0x0F\n200,0x55,0x0F' },
+      { title: 'Compile and simulate', body: 'Save your reviewed trace as CSV and set its end cycle. The host trace compiler emits SPI frames for the separate trace-player simulation. Run the fixture test before adapting it to your signal.', code: 'python3 scripts/trace_to_program.py sim/host_trace_fixture.csv --end-cycle 300 --output /tmp/trace.json\nmake host_trace_test', note: 'The trace player is a separate simulation path. These frames are not a general firmware image for the submitted ASIC.' },
+      { title: 'Plan a real transaction', body: 'Write firmware for the actual emulator registers and timing requirements. Verify direction changes, sampling edges, response handling and error cases in the integrated testbench before trying a peripheral. A finite trace can reproduce observed states but cannot infer an arbitrary state machine or respond to unseen inputs.', code: 'make emu_config_test\nmake tt_host_test', note: 'The integrated example verifies a GPIO request/acknowledgement. Arbitrary protocol execution requires additional implementation and verification.' },
+    ],
+  },
+  {
+    slug: 'uart', title: 'UART walkthrough', category: 'Protocols',
+    description: 'Explore asynchronous framing, baud measurement and the generated configuration.',
+    steps: [
+      { title: 'Read an 8N1 frame', body: 'UART idles high. A low start bit is followed by eight data bits, least significant first, and one high stop bit. There is no shared clock.', table: { headers: ['Field', 'Example for 0x55'], rows: [['Start', '0'], ['Data, first to last', '1 0 1 0 1 0 1 0'], ['Stop', '1']] } },
+      { title: 'Measure the baud rate', body: 'At 115200 baud one bit lasts about 8.68 µs. The discovery record reports the estimated bit period in system-clock cycles. Inspect validity and ambiguity before using it.' },
+      { title: 'Generate a configuration', body: 'Use the synthetic UART record to generate a program. The transaction example checks GPIO request and acknowledgement behavior in the integrated emulator.', code: 'python3 scripts/model_to_config.py --demo-uart --transaction --program-bin-out /tmp/uart-config.bin\nmake emu_config_test' },
+      { title: 'Check the evidence', body: 'The stress suite tests asynchronous framing variants with jitter and glitches. The UART echo simulation uses a standalone block. The generated configuration is not a complete general-purpose UART firmware implementation.', code: 'make stress', note: 'A physical UART peripheral transaction has not been verified.' },
+    ],
+  },
+  {
+    slug: 'spi', title: 'SPI walkthrough', category: 'Protocols',
+    description: 'Explore clock polarity, phase, data roles and chip select.',
+    steps: [
+      { title: 'Identify the signals', body: 'SPI commonly uses SCK, MOSI, MISO and active-low CS. The controller supplies the clock. CPOL sets its idle level and CPHA selects the sampling edge.', table: { headers: ['Mode', 'CPOL / CPHA'], rows: [['0', '0 / 0'], ['1', '0 / 1'], ['2', '1 / 0'], ['3', '1 / 1']] } },
+      { title: 'Inspect inferred roles', body: 'The stress suite generates SPI traces in all four modes and checks clock and pin-role inference. Ambiguous roles can remain unresolved when the observed traffic lacks activity.', code: 'make stress' },
+      { title: 'Understand the host port', body: 'The chip also has a separate SPI host interface for loading program RAM. On Tiny Tapeout, uio[0], uio[1] and uio[2] carry host SCK, MOSI and active-low CS. This host port is distinct from the protocol inputs.', code: 'make tt_host_test' },
+      { title: 'Try a timed vector fixture', body: 'The host trace example converts cycle, pin and output-enable values into host frames. Its simulation checks masked output states. Review pin directions before connecting a peripheral.', code: 'python3 scripts/trace_to_program.py sim/host_trace_fixture.csv --end-cycle 300 --output /tmp/trace.json\nmake host_trace_test', note: 'The vector player is a separate simulation path. This does not demonstrate an integrated physical SPI peripheral transaction.' },
+    ],
+  },
+  {
+    slug: 'i2c', title: 'I²C walkthrough', category: 'Protocols',
+    description: 'Read shared-bus signaling and understand the electrical constraints.',
+    steps: [
+      { title: 'Read the bus', body: 'I²C uses SCL and SDA. Both lines are normally pulled high and participants pull them low. A START is SDA falling while SCL is high. A STOP is SDA rising while SCL is high.' },
+      { title: 'Read a byte', body: 'A transfer sends eight bits most significant first, followed by an acknowledgement clock. The receiver pulls SDA low for ACK. Addressing, repeated START and clock stretching require additional behavior.' },
+      { title: 'Check electrical compatibility', body: 'Use appropriate external pull-ups and compatible voltage levels. The Tiny Tapeout wrapper exposes separate inputs and masked outputs. A shared open-drain bus needs suitable external circuitry and verified direction control. Never actively drive SDA or SCL high on a shared bus.', note: 'The wrapper does not provide a general open-drain bus interface.' },
+      { title: 'Explore the available tests', body: 'The trace tools can represent timed pin states and output enables. Inspect the example fixture and run the host trace simulation. A complete physical I²C transaction, including ACK and stretching, remains unverified.', code: 'make host_trace_test\ncat sim/host_trace_fixture.csv' },
     ],
   },
   {
