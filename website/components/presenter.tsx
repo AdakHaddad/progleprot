@@ -34,9 +34,9 @@ export function Presenter({slug, close}:{slug:string;close:()=>void}) {
     const timer=window.setTimeout(()=>{
       if(index===deck.length-1) setAuto(false);
       else setIndex(i=>i+1);
-    },8000);
+    },codeMode ? 30000 : 8000);
     return ()=>window.clearTimeout(timer);
-  },[auto,index,deck.length]);
+  },[auto,index,deck.length,codeMode]);
   useEffect(()=>{
     function key(e:KeyboardEvent) {
       if(e.key==='Escape') close();
@@ -60,7 +60,7 @@ export function Presenter({slug, close}:{slug:string;close:()=>void}) {
       </div>}
       <span className="deck-hint">← → · Home · End · Esc</span><button className="button ghost" onClick={close}><X size={16}/> Exit</button></div>
     <div className="presentation-stage" key={index}>
-      <div className="slide"><span className="hero-kicker">PROTOCOL EMULATOR / {String(index+1).padStart(2,'0')}</span><h1>{slide.title}</h1><p>{slide.text}</p>
+      <div className="slide"><span className="hero-kicker">{codeMode ? 'RTL CODE WALKTHROUGH' : 'PROJECT OVERVIEW'} / {String(index+1).padStart(2,'0')}</span><h1>{slide.title}</h1><p>{slide.text}</p>
         {!guide && !codeMode && projectDeck[index].visual==='physical' && <a className="button ghost" href={(process.env.NODE_ENV==='production'?'/progleprot':'')+'/guide/physical-design/'} target="_blank" rel="noreferrer">Explore metal &amp; via layers ↗</a>}
       </div>
       {codeMode ? <div className="source-excerpt">
@@ -69,8 +69,8 @@ export function Presenter({slug, close}:{slug:string;close:()=>void}) {
         <pre><code>{excerpts[index].code.split('\n').map((line,i)=><span className="source-line" key={i}><span className="line-number" aria-hidden="true">{excerpts[index].start+i}</span>{line || ' '}</span>)}</code></pre>
       </div> : <SlideVisual kind={!guide ? projectDeck[index].visual : visualFor(slide.slug,slide.title,index)}/>}
     </div>
-    {!guide && notes && <aside className="speaker-notes" aria-label="Speaker notes">
-      <span className="eyebrow"><NotebookText size={15}/> SPEAKER NOTES · visible on this screen</span>
+    {!guide && notes && <aside className="speaker-notes" aria-label={codeMode?'Code walkthrough speaker notes':'Project speaker notes'}>
+      <span className="eyebrow"><NotebookText size={15}/> {codeMode?'CODE EXPLANATION · advance when ready':'SPEAKER NOTES · visible on this screen'}</span>
       <p>{codeMode ? excerpts[index].notes : projectDeck[index].notes}</p>
       {codeMode && <p className="discussion-question"><strong>Discussion question</strong> · {excerpts[index].question}</p>}
     </aside>}
