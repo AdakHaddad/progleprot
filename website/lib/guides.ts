@@ -9,6 +9,18 @@ export const protocols = [
 ];
 export const guides: Guide[] = [
   {
+    slug: 'learning-path', title: 'Catch up on the project', category: 'Start here',
+    description: 'A four-session path from chip boundary to evidence, with a Markdown field guide and rehearsal prompts.',
+    steps: [
+      { title: 'Build the big picture', body: 'Begin with the Tiny Tapeout wrapper, then draw the separate paths for discovery, host loading, CPU execution, timer generation and pin routing. Keep the host SPI loader distinct from the protocol pins.', code: 'rtl/tt_um_protocol_emu.v → rtl/emu_top.v' },
+      { title: 'Trace one signal through RTL', body: 'Pick a STORE instruction in the PCM5102A firmware. Follow its decode and address through the CPU write enable, then see the timer or pin register update and trace the resulting waveform to a selected output.', code: 'firmware/pcm5102_i2s.s · rtl/cpu_core.v · rtl/timer_coproc.v · rtl/pin_matrix.v' },
+      { title: 'Learn the discovery boundary', body: 'Read the eight-word Model Record and the inference block. The host compiler can translate supported and reviewed fields into configuration firmware; it does not produce a complete arbitrary protocol state machine automatically.', code: 'model-record.md · scripts/model_to_config.py' },
+      { title: 'Reconstruct why the code changed', body: 'Read a few milestone commits. For each one, name the problem, changed modules, verification and remaining limit. Check the current source after reading historical notes because some design documents preserve earlier proposals.', code: 'git log --oneline -20 · git show --stat 95bee57 · git show --stat f206be8' },
+      { title: 'Practice precise proof claims', body: 'Separate RTL simulation, hosted physical-design checks, FPGA board evidence, layout inspection and fabricated-silicon measurements. The PCM5102A scope result is a Basys3 FPGA demonstration using shared RTL; it is not a post-fabrication ASIC measurement.', note: 'For each claim, point to the exact test, run, image or artifact and say what it leaves untested.' },
+      { title: 'Rehearse without notes', body: 'Use the companion Markdown guide’s three-minute explanation and self-check questions. Then close this guide and open Present from the home page; choose Code walkthrough to practice explaining the curated RTL excerpts to your lecturer.', code: 'docs/learning-guide.md' },
+    ],
+  },
+  {
     slug: 'architecture', title: 'Architecture', category: 'Reference',
     description: 'Follow the path from digital inputs to a Model Record and executable firmware.',
     steps: [

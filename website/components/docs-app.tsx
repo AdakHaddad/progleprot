@@ -11,13 +11,14 @@ import { WiringChecklist } from './wiring';
 import { GdsViewer } from './gds-viewer';
 import { Presenter } from './presenter';
 
-const icons = { protocols: Activity, 'custom-protocol': Activity, uart: Code2, spi: CircuitBoard, i2c: Activity, 'physical-design': CircuitBoard, 'programming-reference': Code2, architecture: Layers3, discovery: Activity, firmware: Code2, pcm5102a: AudioLines, verification: FileCheck2 };
+const icons = { protocols: Activity, 'custom-protocol': Activity, uart: Code2, spi: CircuitBoard, i2c: Activity, 'physical-design': CircuitBoard, 'programming-reference': Code2, architecture: Layers3, discovery: Activity, firmware: Code2, pcm5102a: AudioLines, verification: FileCheck2, 'learning-path': BookOpen };
 type GuideKey = keyof typeof icons;
 const getIcon = (slug: string) => icons[slug as GuideKey] || BookOpen;
 const href = (slug: string) => slug === 'overview' ? '/' : '/guide/' + slug + '/';
 const overview = { slug:'overview', title:'Overview', category:'Start here', description:'Introduction to ProgleProt.' };
 const items = [overview, ...guides];
 const reading: Record<string, {label:string; path:string}[]> = {
+  'learning-path': [{label:'Full study and rehearsal guide',path:'docs/learning-guide.md'}, {label:'Architecture RTL',path:'rtl/emu_top.v'}, {label:'Evidence and limits',path:'docs/submission.md'}],
   'custom-protocol': [{label:'Basys3 discovery guide',path:'docs/basys3-discovery.md'}, {label:'Trace compiler',path:'scripts/trace_to_program.py'}, {label:'Model Record specification',path:'model-record.md'}],
   protocols: [{label:'Model Record specification',path:'model-record.md'}, {label:'Verification log',path:'verification.md'}],
   uart: [{label:'Trace generator',path:'ref/trace_gen.py'}, {label:'Configuration compiler',path:'scripts/model_to_config.py'}, {label:'Stress suite',path:'scripts/stress_test.py'}],
@@ -61,9 +62,10 @@ function Overview({ present }: {present:()=>void}) {
       <div className="hero-footer"><span><span className="tiny-square"/> 16-bit CPU</span><span><span className="tiny-square"/> 8 digital inputs</span><span><span className="tiny-square"/> 50 MHz target</span></div>
     </section>
     <section className="explore-section">
-      <div className="section-heading"><div><span className="eyebrow">LEARNING PATHS</span><h2>Start exploring</h2></div><span className="section-count">04 guides</span></div>
+      <div className="section-heading"><div><span className="eyebrow">LEARNING PATHS</span><h2>Start exploring</h2></div><span className="section-count">05 guides</span></div>
       <div className="card-grid">
         {[
+          {slug:'learning-path', title:'Catch up on the project', desc:'Study the architecture, follow the development, and rehearse the evidence.', icon:BookOpen, color:'violet', label:'00 / STUDY PLAN'},
           {slug:'discovery', title:'Discover a signal', desc:'Read a Model Record and explore timing, framing and confidence.', icon:Activity, color:'teal', label:'01 / DISCOVERY'},
           {slug:'firmware', title:'Write firmware', desc:'Edit instructions, inspect the binary and load a program onto the board.', icon:Code2, color:'violet', label:'02 / FIRMWARE'},
           {slug:'protocols', title:'Protocol library', desc:'Explore UART, SPI, I²C and I²S walkthroughs.', icon:Activity, color:'teal', label:'03 / PROTOCOLS'},
